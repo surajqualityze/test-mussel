@@ -1,0 +1,26 @@
+/*
+ * shadcn/ui variable aliases (THEMING.md). The only file where shadcn's names exist.
+ * Declared on every surface/tone element so they re-resolve against that scope's tokens.
+ * Note the naming collision: shadcn's --accent is a subtle hover tint (aliased below as
+ * --sc-accent → Tailwind `bg-sc-accent`); our --accent is the brand action colour.
+ * --border and --ring already share names with our semantic tokens, so they need no alias.
+ */
+[data-surface],
+[data-tone] {
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--fg);
+  --muted: var(--bg-subtle);
+  --muted-foreground: var(--fg-muted);
+  --sc-accent: var(--accent-subtle);
+  --sc-accent-foreground: var(--fg);
+  --destructive: var(--status-danger-fg);
+  --input: var(--border-strong);
+}

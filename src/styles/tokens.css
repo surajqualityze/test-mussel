@@ -1,0 +1,281 @@
+/*
+ * Mussel Hub design tokens (from the project specification: colour tokens and theming).
+ * Layer 1: primitives (never used by components). Layer 2: semantic tokens, mapped per surface.
+ * Components use only the Tailwind utilities generated from semantic tokens (globals.css @theme).
+ */
+
+:root {
+  /* Neutrals */
+  --neutral-0: #ffffff;
+  --neutral-25: #fafaf8;
+  --neutral-50: #f6f6f4;
+  --neutral-100: #efefec;
+  --neutral-200: #e6e6e2;
+  --neutral-300: #d4d4cf;
+  --neutral-400: #a1a1a6;
+  --neutral-500: #6b6b70;
+  --neutral-600: #5e5e62;
+  --neutral-700: #3f3f43;
+  --neutral-800: #232326;
+  --neutral-850: #1a1a1d;
+  --neutral-900: #141416;
+  --neutral-950: #0b0b0c;
+  --neutral-1000: #050506;
+
+  /* Lime (brand) */
+  --lime-100: #f2fcd0;
+  --lime-200: #e4f98f;
+  --lime-300: #d6f65e;
+  --lime-400: #c8f230;
+  --lime-500: #a9d10f;
+  --lime-700: #4a6600;
+  --lime-800: #3d5300;
+
+  /* Teal / cyan (member app) */
+  --teal-1000: #050b0c;
+  --teal-950: #081314;
+  --teal-900: #0d1a1c;
+  --teal-850: #10252a;
+  --teal-800: #0d2a2c;
+  --teal-700: #123e42;
+  --teal-500: #1e8c88;
+  --cyan-400: #4fd8d0;
+  --cyan-300: #7fe6df;
+  --cyan-ink: #04201f;
+  --teal-fg: #e6f2f1;
+  --teal-fg-muted: #8fa3a5;
+  --teal-fg-subtle: #5f7577;
+
+  /* Status */
+  --green-600: #15803d;
+  --green-400: #4ade80;
+  --amber-700: #b45309;
+  --amber-400: #fbbf24;
+  --red-600: #dc2626;
+  --red-400: #f87171;
+  --blue-600: #2563eb;
+  --blue-400: #60a5fa;
+  /* Light-scope status TEXT steps: ≥ 4.5:1 on white, --neutral-50 and 12% status tints (axe-verified at F1). */
+  --green-800: #166534;
+  --amber-800: #92400e;
+  --red-700: #b91c1c;
+  --blue-700: #1d4ed8;
+
+  /* Charts (validated palettes: DATA-VISUALIZATION.md) */
+  --chart-light-1: #6b9a0a;
+  --chart-light-2: #5b5bd6;
+  --chart-light-3: #00968c;
+  --chart-light-4: #d9692a;
+  --chart-light-5: #b8408a;
+  --chart-light-6: #8a7a12;
+  --chart-dark-1: #7fa80f;
+  --chart-dark-2: #7c7cf0;
+  --chart-dark-3: #1fa9a1;
+  --chart-dark-4: #dc7a3e;
+  --chart-dark-5: #cf5e9f;
+  --chart-dark-6: #b19e2e;
+
+  /* Elevation sets */
+  --shadow-light-xs: 0 1px 2px rgba(11, 11, 12, 0.05);
+  --shadow-light-sm: 0 1px 2px rgba(11, 11, 12, 0.04), 0 2px 8px rgba(11, 11, 12, 0.04);
+  --shadow-light-md: 0 4px 16px rgba(11, 11, 12, 0.06), 0 1px 3px rgba(11, 11, 12, 0.05);
+  --shadow-light-lg: 0 16px 48px rgba(11, 11, 12, 0.12);
+  --shadow-light-neu: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 20px rgba(11, 11, 12, 0.06);
+  --shadow-dark-sm: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-dark-md: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-dark-lg: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-dark-neu: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Shared semantic defaults (light status set) ---------- */
+[data-surface] {
+  --status-success-fg: var(--green-800);
+  --status-warning-fg: var(--amber-800);
+  --status-danger-fg: var(--red-700);
+  --status-info-fg: var(--blue-700);
+  --chart-1: var(--chart-light-1);
+  --chart-2: var(--chart-light-2);
+  --chart-3: var(--chart-light-3);
+  --chart-4: var(--chart-light-4);
+  --chart-5: var(--chart-light-5);
+  --chart-6: var(--chart-light-6);
+  --chart-grid: var(--neutral-100);
+  --chart-axis: var(--neutral-500);
+  --elev-xs: var(--shadow-light-xs);
+  --elev-sm: var(--shadow-light-sm);
+  --elev-md: var(--shadow-light-md);
+  --elev-lg: var(--shadow-light-lg);
+  --elev-neu: var(--shadow-light-neu);
+  --overlay: rgba(5, 5, 6, 0.55); /* [Proposed] value; token defined in COLOR-TOKENS */
+}
+
+/* Status tints derived from the status foreground (bg/border values are [Proposed]). */
+[data-surface],
+[data-tone] {
+  --status-success-bg: color-mix(in oklab, var(--status-success-fg) 12%, transparent);
+  --status-warning-bg: color-mix(in oklab, var(--status-warning-fg) 12%, transparent);
+  --status-danger-bg: color-mix(in oklab, var(--status-danger-fg) 12%, transparent);
+  --status-info-bg: color-mix(in oklab, var(--status-info-fg) 12%, transparent);
+  --status-success-border: color-mix(in oklab, var(--status-success-fg) 32%, transparent);
+  --status-warning-border: color-mix(in oklab, var(--status-warning-fg) 32%, transparent);
+  --status-danger-border: color-mix(in oklab, var(--status-danger-fg) 32%, transparent);
+  --status-info-border: color-mix(in oklab, var(--status-info-fg) 32%, transparent);
+}
+
+/* ---------- 3.1 Website ---------- */
+[data-surface="site"] {
+  color-scheme: light;
+  --bg: var(--neutral-0);
+  --bg-subtle: var(--neutral-50);
+  --bg-inverse: var(--neutral-950);
+  --surface: var(--neutral-0);
+  --surface-raised: var(--neutral-0);
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --fg: var(--neutral-950);
+  --fg-muted: var(--neutral-600);
+  --fg-subtle: var(--neutral-400);
+  --fg-inverse: #f5f5f2;
+  --fg-inverse-muted: var(--neutral-400);
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+  --ring: var(--neutral-950);
+  --accent: var(--lime-400);
+  --accent-hover: var(--lime-200);
+  --accent-pressed: var(--lime-500);
+  --accent-fg: var(--neutral-950);
+  --accent-text: var(--lime-700);
+  --accent-subtle: var(--lime-100);
+}
+
+/* Website black band */
+[data-surface="site"] [data-tone="inverse"] {
+  color-scheme: dark;
+  --bg: var(--neutral-950);
+  --bg-subtle: var(--neutral-900);
+  --surface: var(--neutral-900);
+  --surface-raised: var(--neutral-850);
+  --fg: #f5f5f2;
+  --fg-muted: var(--neutral-400);
+  --fg-subtle: var(--neutral-500);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --ring: var(--lime-400);
+  --accent-text: var(--lime-400);
+  --accent-subtle: rgba(200, 242, 48, 0.12);
+  --accent-hover: var(--lime-300);
+  --status-success-fg: var(--green-400);
+  --status-warning-fg: var(--amber-400);
+  --status-danger-fg: var(--red-400);
+  --status-info-fg: var(--blue-400);
+}
+
+/* ---------- 3.2 Member app (dark only) ---------- */
+[data-surface="member"] {
+  color-scheme: dark;
+  --bg: var(--teal-1000);
+  --bg-subtle: var(--teal-950);
+  --surface: var(--teal-900);
+  --surface-raised: var(--teal-850);
+  --surface-hero: linear-gradient(160deg, var(--teal-800) 0%, var(--teal-1000) 100%);
+  --surface-glass: rgba(16, 37, 42, 0.62);
+  --fg: var(--teal-fg);
+  --fg-muted: var(--teal-fg-muted);
+  --fg-subtle: var(--teal-fg-subtle);
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ring: var(--cyan-300);
+  --accent: var(--cyan-400);
+  --accent-hover: var(--cyan-300);
+  --accent-pressed: var(--teal-500);
+  --accent-fg: var(--cyan-ink);
+  --accent-text: var(--cyan-400);
+  --accent-subtle: rgba(79, 216, 208, 0.12);
+  --accent-gradient: linear-gradient(90deg, #1e8c88 0%, #4fd8d0 100%);
+  --status-success-fg: var(--green-400);
+  --status-warning-fg: var(--amber-400);
+  --status-danger-fg: var(--red-400);
+  --status-info-fg: var(--blue-400);
+  --chart-1: var(--chart-dark-1);
+  --chart-2: var(--chart-dark-2);
+  --chart-3: var(--chart-dark-3);
+  --chart-4: var(--chart-dark-4);
+  --chart-5: var(--chart-dark-5);
+  --chart-6: var(--chart-dark-6);
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: var(--teal-fg-muted);
+  --elev-xs: none;
+  --elev-sm: var(--shadow-dark-sm);
+  --elev-md: var(--shadow-dark-md);
+  --elev-lg: var(--shadow-dark-lg);
+  --elev-neu: var(--shadow-dark-neu);
+}
+
+/* ---------- 3.3 Admin light (default) ---------- */
+[data-surface="admin"] {
+  color-scheme: light;
+  --bg: var(--neutral-50);
+  --bg-subtle: var(--neutral-100);
+  --surface: var(--neutral-0);
+  --surface-raised: var(--neutral-0);
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --fg: var(--neutral-950);
+  --fg-muted: var(--neutral-500);
+  --fg-subtle: var(--neutral-400);
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+  --ring: var(--neutral-950);
+  --accent: var(--lime-400);
+  --accent-hover: var(--lime-300);
+  --accent-pressed: var(--lime-500);
+  --accent-fg: var(--neutral-950);
+  --accent-text: var(--lime-800);
+  --accent-subtle: var(--lime-100);
+}
+
+/*
+ * ---------- 3.4 Admin dark ----------
+ * next-themes sets data-theme on <html>; the gallery can also pin data-theme on the
+ * surface element itself, so both forms are supported. An explicit
+ * data-theme="light" on the surface wins over a dark <html>.
+ */
+[data-theme="dark"] [data-surface="admin"]:not([data-theme="light"]),
+[data-surface="admin"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--neutral-950);
+  --bg-subtle: var(--neutral-1000);
+  --surface: var(--neutral-900);
+  --surface-raised: var(--neutral-850);
+  --surface-glass: rgba(26, 26, 29, 0.7);
+  --fg: #f2f2ef;
+  --fg-muted: var(--neutral-400);
+  --fg-subtle: var(--neutral-500);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ring: var(--lime-400);
+  --accent-text: var(--lime-400);
+  --accent-subtle: rgba(200, 242, 48, 0.12);
+  --status-success-fg: var(--green-400);
+  --status-warning-fg: var(--amber-400);
+  --status-danger-fg: var(--red-400);
+  --status-info-fg: var(--blue-400);
+  --chart-1: var(--chart-dark-1);
+  --chart-2: var(--chart-dark-2);
+  --chart-3: var(--chart-dark-3);
+  --chart-4: var(--chart-dark-4);
+  --chart-5: var(--chart-dark-5);
+  --chart-6: var(--chart-dark-6);
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: var(--neutral-400);
+  --elev-xs: none;
+  --elev-sm: var(--shadow-dark-sm);
+  --elev-md: var(--shadow-dark-md);
+  --elev-lg: var(--shadow-dark-lg);
+  --elev-neu: var(--shadow-dark-neu);
+}
+
+/* Every surface paints its own canvas and text colour. */
+[data-surface],
+[data-tone] {
+  background-color: var(--bg);
+  color: var(--fg);
+}
