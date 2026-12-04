@@ -1,0 +1,80 @@
+// Fictional people for the browser demo (FRONTEND-DATA-STRATEGY §4 "Fictional data").
+// Every phone is in the reserved fake range +91 90000 0xxxx and every email is @example.com, so
+// no demo record can reach a real person. Names are invented.
+
+import type { AppRole } from "@/types/enums";
+import type { UserId } from "@/types/primitives";
+
+/** Fake phone number n (1–99999) in the reserved demo range. */
+export const demoPhone = (n: number) => `+9190000${String(n).padStart(5, "0")}`;
+export const DEMO_PHONE_PATTERN = /^\+9190000\d{5}$/;
+export const DEMO_EMAIL_PATTERN = /^[a-z0-9.+-]+@example\.com$/;
+
+export const personaKeys = ["owner", "receptionist", "memberA", "memberB"] as const;
+export type PersonaKey = (typeof personaKeys)[number];
+
+export interface DemoPersona {
+  key: PersonaKey;
+  label: string;
+  userId: UserId;
+  email: string;
+  fullName: string;
+  staffRoles: AppRole[];
+  /** Index into the generated member list (members sorted by join date) for member personas. */
+  memberIndex: number | null;
+}
+
+/** AUTHENTICATION §3 demo personas. Sign-in arrives in F2d; there is no real security. */
+export const personas: readonly DemoPersona[] = [
+  {
+    key: "owner",
+    label: "Owner",
+    userId: "a1b2c3d4-0001-4000-8000-000000000001" as UserId,
+    email: "owner.demo@example.com",
+    fullName: "Kavya Iyer",
+    staffRoles: ["owner"],
+    memberIndex: null,
+  },
+  {
+    key: "receptionist",
+    label: "Receptionist",
+    userId: "a1b2c3d4-0002-4000-8000-000000000002" as UserId,
+    email: "desk.demo@example.com",
+    fullName: "Arjun Menon",
+    staffRoles: ["receptionist"],
+    memberIndex: null,
+  },
+  {
+    key: "memberA",
+    label: "Member A",
+    userId: "a1b2c3d4-0003-4000-8000-000000000003" as UserId,
+    email: "member.a@example.com",
+    fullName: "Meera Pillai",
+    staffRoles: [],
+    memberIndex: 0,
+  },
+  {
+    key: "memberB",
+    label: "Member B",
+    userId: "a1b2c3d4-0004-4000-8000-000000000004" as UserId,
+    email: "member.b@example.com",
+    fullName: "Rahul Desai",
+    staffRoles: [],
+    memberIndex: 1,
+  },
+];
+
+export const DEMO_MEMBER_COUNT = 40;
+
+const firstNames = [
+  "Aditi", "Neel", "Sana", "Vikram", "Isha", "Karan", "Tara", "Dev", "Nisha", "Rohan",
+  "Anaya", "Kabir", "Pooja", "Siddharth", "Leela", "Yash", "Divya", "Aman", "Ritu", "Farhan",
+  "Gauri", "Manav", "Zoya", "Harsh", "Ira", "Varun", "Esha", "Nikhil", "Mira", "Om",
+  "Shreya", "Tanvi", "Aarav", "Diya", "Kunal", "Lavanya", "Ved", "Prisha",
+];
+const lastNames = ["Bose", "Chawla", "Dutta", "Gill", "Joshi", "Kulkarni", "Mathur", "Naidu", "Rao", "Saxena", "Thakur", "Verma"];
+
+/** 38 invented names after the two member personas; same order every time. */
+export const demoMemberNames: readonly string[] = firstNames.map((f, i) => `${f} ${lastNames[(i * 5) % lastNames.length]}`);
+
+export const emailFor = (fullName: string) => `${fullName.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`;

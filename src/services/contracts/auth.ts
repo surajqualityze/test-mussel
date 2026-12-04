@@ -1,0 +1,50 @@
+// AuthService (AUTHENTICATION; mirrors Supabase Auth in Phase 1B).
+// In Phase 1A the implementation is a demo sign-in with no real security: no password is checked
+// against a real account and nothing is protected (FRONTEND-DATA-STRATEGY §6).
+
+import { z } from "zod";
+import type { Session, SessionChange } from "@/types/domain/identity";
+import { emailSchema, textSchema, type Unsubscribe } from "./common";
+
+/** AUTHENTICATION §8: 10–72 characters (bcrypt limit). */
+export const newPasswordSchema = z
+  .string({ error: "Enter a password." })
+  .min(10, { error: "Use at least 10 characters." })
+  .max(72, { error: "Use at most 72 characters." });
+
+const confirmed = {
+  password: newPasswordSchema,
+  confirmPassword: z.string(),
+};
+const passwordsMatch = (v: { password: string; confirmPassword: string }) => v.password === v.confirmPassword;
+const mismatch = { error: "Passwords don't match.", path: ["confirmPassword"] };
+
+/** Sign-in doesn't re-apply the new-password rules: it only needs something to check. */
+export const signInSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, { error: "Enter your password." }).max(72),
+});
+export type SignInInput = z.output<typeof signInSchema>;
+
+export const requestResetSchema = z.object({ email: emailSchema });
+export type RequestResetInput = z.output<typeof requestResetSchema>;
+
+export const resetPasswordSchema = z.object({ token: textSchema(1, 2048, "Reset link"), ...confirmed }).refine(passwordsMatch, mismatch);
+export type ResetPasswordInput = z.output<typeof resetPasswordSchema>;
+
+export const acceptInviteSchema = z.object({ token: textSchema(1, 2048, "Invite link"), ...confirmed }).refine(passwordsMatch, mismatch);
+export type AcceptInviteInput = z.output<typeof acceptInviteSchema>;
+
+export interface AuthService {
+  /** Null when signed out. */
+  getSession(): Promise<Session | null>;
+  /** INVALID_CREDENTIALS (never says which part was wrong), RATE_LIMITED. */
+  signIn(input: SignInInput): Promise<Session>;
+  signOut(): Promise<void>;
+  /** Always resolves, whether or not the email exists (no account enumeration). */
+  requestReset(input: RequestResetInput): Promise<void>;
+  resetPassword(input: ResetPasswordInput): Promise<void>;
+  /** INVITE_EXPIRED. */
+  acceptInvite(input: AcceptInviteInput): Promise<Session>;
+  subscribe(onChange: (change: SessionChange) => void): Unsubscribe;
+}

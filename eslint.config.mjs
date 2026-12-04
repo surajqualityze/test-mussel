@@ -47,6 +47,28 @@ const gsapBan = {
   message: "GSAP is for the public website only (GSAP-GUIDELINES).",
 };
 
+const contractBoundaryBan = {
+  group: [
+    "react",
+    "react/*",
+    "react-dom",
+    "react-dom/*",
+    "next",
+    "next/*",
+    "@/services/fixtures",
+    "@/services/fixtures/*",
+    "@/features/*",
+    "@/components/*",
+    "@/app/*",
+  ],
+  message:
+    "Contracts, domain types and the error/result helpers must stay independent of React, Next.js, fixtures and UI (FRONTEND-DATA-STRATEGY §7).",
+};
+const storageGlobals = ["localStorage", "sessionStorage", "window", "document", "indexedDB"].map((name) => ({
+  name,
+  message: "Contracts and domain types must not touch browser storage or the DOM (FRONTEND-DATA-STRATEGY §5).",
+}));
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -67,6 +89,33 @@ const eslintConfig = defineConfig([
     // The data boundary itself and tests may import implementations.
     files: ["src/services/**", "src/features/*/data.ts", "tests/**"],
     rules: { "no-restricted-imports": restrictedImports([gsapBan]) },
+  },
+  {
+    // Contracts and domain types are permanent and framework-free (FRONTEND-DATA-STRATEGY §7):
+    // no React/Next, no browser storage, no demo implementation or fixtures.
+    files: ["src/types/**", "src/services/contracts/**", "src/lib/errors.ts", "src/lib/result.ts", "src/lib/iso-date.ts", "src/lib/money.ts", "src/lib/permissions/keys.ts"],
+    rules: {
+      "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan, contractBoundaryBan]),
+      "no-restricted-globals": ["error", ...storageGlobals],
+    },
+  },
+  {
+    // Seed data is read on the server (public plans, gym profile): no demo store, mock code,
+    // React or browser storage (FRONTEND-DATA-STRATEGY §2).
+    files: ["src/services/fixtures/**"],
+    rules: {
+      "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan, contractBoundaryBan]),
+      "no-restricted-globals": ["error", ...storageGlobals],
+    },
+  },
+  {
+    // Mock business rules are pure functions (FRONTEND-DATA-STRATEGY §6): no React/Next, no
+    // browser storage or DOM, no fixtures. "Today" and "now" are always passed in.
+    files: ["src/services/mock/rules/**"],
+    rules: {
+      "no-restricted-imports": restrictedImports([gsapBan, contractBoundaryBan]),
+      "no-restricted-globals": ["error", ...storageGlobals],
+    },
   },
   {
     files: ["src/lib/gsap/**"],

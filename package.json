@@ -17,6 +17,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:tz": "node scripts/test-timezones.ts",
     "test:e2e": "playwright test",
     "check:repo": "node scripts/check-lockfiles.ts"
   },
