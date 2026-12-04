@@ -338,7 +338,7 @@ export function createMockMembersService(rt: Runtime): MembersService {
         gymId,
         toEmail: member.email!,
         template: "member_invite",
-        payload: { token, memberId: member.id, memberCode: member.memberCode, link: `/accept-invite?token=${token}`, demoNotice: "Demo only: this email was not sent." },
+        payload: { token, memberId: member.id, memberCode: member.memberCode, link: `/auth/accept-invite?token=${token}`, demoNotice: "Demo only: this email was not sent." },
         now: a.now,
       });
       return member;

@@ -1,6 +1,6 @@
 // Demo services in memory, with a pinned demo clock, no latency and a fresh seed per test.
 
-import { expect } from "vitest";
+import { afterEach, expect } from "vitest";
 import { ServiceError, type MhErrorCode } from "@/lib/errors";
 import { createClock, gymDateOf } from "@/services/mock/clock";
 import { createMockServices, type MockServices } from "@/services/mock/index";
@@ -8,7 +8,9 @@ import type { SessionChannel } from "@/services/mock/runtime/session-store";
 import { generateDemoData } from "@/services/mock/seed/generate";
 import { createDemoStore } from "@/services/mock/store/demo-store";
 import { memoryStorage, type KeyValueStorage } from "@/services/mock/store/storage";
-import { DEMO_PASSWORD, personas, type PersonaKey } from "@/services/fixtures/people";
+import { validateDemoData } from "@/services/mock/store/validate-import";
+import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { personas, type PersonaKey } from "@/services/fixtures/people";
 import { GYM_ID } from "@/services/fixtures/gym";
 import type { IdempotencyKey, IsoInstant } from "@/types/primitives";
 
@@ -22,6 +24,20 @@ export interface Demo extends MockServices {
   clock: { now: IsoInstant; set(iso: string): void; advance(ms: number): void };
   signIn(persona: PersonaKey): Promise<void>;
 }
+
+/**
+ * Every demo a test creates is checked afterwards (F2e, C-57): whatever the services wrote must
+ * pass the strict record schemas, integrity and business-rule checks, so a scenario exported
+ * from the demo can always be imported again.
+ */
+const created: { store: { getSnapshot(): { data: unknown } } }[] = [];
+afterEach(() => {
+  const all = created.splice(0);
+  for (const d of all) {
+    const check = validateDemoData(d.store.getSnapshot().data);
+    expect(check.ok ? [] : check.problems.slice(0, 5), "demo data left by this test must stay valid").toEqual([]);
+  }
+});
 
 export function demo(options: { storage?: KeyValueStorage; now?: string; sessionChannel?: SessionChannel } = {}): Demo {
   const storage = options.storage ?? memoryStorage();
@@ -37,6 +53,7 @@ export function demo(options: { storage?: KeyValueStorage; now?: string; session
   const demoClock = () => createClock({ fixedNow: clock.now });
   const store = createDemoStore({ storage, now: () => clock.now, seed: () => generateDemoData(gymDateOf(clock.now)) });
   const mock = createMockServices({ store, storage, clock: demoClock, latency: { minMs: 0, maxMs: 0 }, sessionChannel: options.sessionChannel });
+  created.push({ store });
   return {
     ...mock,
     storage,

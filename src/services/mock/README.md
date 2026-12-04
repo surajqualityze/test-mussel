@@ -6,8 +6,67 @@ session live in the visitor's own browser (`localStorage`, C-35); anyone can rea
 the browser's dev tools. Errors carry `origin: "mock"` and `isAuthoritative: false`.
 
 Entry points: `createMockServices(options)` (tests, devtools) and `getBrowserMockServices()` (the
-browser). The website and app reach them only through `src/features/<feature>/data.ts`; lint stops
-any other import (`dataLayerBan`).
+browser). The app reaches them only through `src/features/<feature>/data.ts`; lint stops any other
+import (`dataLayerBan`).
+
+The website has its own, smaller entry: `getWebsiteMock()` in `website.ts` (C-57 E7). It holds the
+leads service alone (no sign-in, demo password, dev tools or other services) and is loaded with
+`import()` by `submitWebsiteEnquiry()` (`src/features/leads/data.ts`) only when a visitor submits, so
+no public page loads mock code up front. Both entries carry the `MH_MOCK_RUNTIME` marker
+(`marker.ts`). `tests/unit/website-boundary.test.ts` checks the import graph and the lint rules;
+`tests/e2e/site-boundary.spec.ts` checks the scripts public pages really load.
+
+## Dev-tools commands (F2e, C-57)
+
+`createMockServices()` returns `{ marker, services, devtools, clockStore }`. `devtools`
+(`runtime/devtools.ts`) is for the `/admin/_dev` pages only and is never part of the contracts:
+
+- **Reset** (E2): a fresh seed, an empty outbox, and every tab signed out (failed sign-ins are
+  forgotten too). The demo clock setting is kept.
+- **Import** (E3): the file is checked in full first (`store/validate-import.ts`: size ≤ 2 MB, JSON,
+  exact schema and seed version, strict records, integrity, the F2c business rules). A refused file
+  changes nothing. An accepted one is saved in one write, then the outbox is cleared and every tab
+  signed out. Nothing is ever repaired. The clock is kept.
+- **Clock**: real time or pinned to an instant, shared by every tab (`store/clock-store.ts`; other
+  tabs follow through the `storage` event on the clock key). Steps, "after closing" (closing time
+  + 5 min) and "Run auto-checkout now" (the Phase 1B 5-minute job, on demand). Jumping ahead can
+  sign people out through idle expiry (AU-4, C-53 D3).
+- **Simulated failures and latency** (E6): this tab only, in memory. Also from the address bar
+  when the tab's services start: `?mockError=MH:FORBIDDEN`, `?mockOffline=1`,
+  `?mockLatency=none|normal|slow` (unknown values are ignored and listed).
+- **"Inside now"** (E9): lists who is inside and checks in the next admissible member (by member
+  code) through the real `attendance.checkIn`, so it needs a staff sign-in.
+- **Diagnostics** and **Check data now** (the import checks run on this tab's data).
+
+**Revisions never go backwards.** Every write, reset, import and reseed takes one more than the
+highest revision saved or seen in the tab.
+
+**Saved data gone from under a tab** (cleared or overwritten with garbage in another tab): a write
+saves nothing and fails with `UNAVAILABLE`; the tab reloads a fresh seed with a notice
+(`replaced-in-other-tab`, or `reset-unreadable` with the old text kept for download). It never
+writes quietly onto a new seed.
+
+**The build marker.** `marker` is always `"MH_MOCK_RUNTIME"`. Because it is a property of the
+returned object, minification keeps it in any bundle that includes the demo services, so build
+checks can find the mock runtime by searching for it (C-37).
+
+**Where the dev tools are served** (`src/lib/env/dev-tools.ts`): locally only for now. Production
+deployments: never (not-found). Vercel previews: only once Deployment Protection for previews is
+confirmed (`PREVIEW_PROTECTION_VERIFIED`, false until then; see DEPLOYMENT.md).
+
+## Two tabs writing at the same moment (C-57 E8)
+
+`localStorage` has no locking between tabs. If two tabs save demo data at almost exactly the same
+moment, **one of the two updates can occasionally be lost** (the later save replaces the copy the
+earlier one wrote). This is accepted for Phase 1A; the demo claims **no concurrency safety**.
+Normal use is safe: every write re-reads what is saved first, so a tab that hasn't reloaded still
+keeps the other tab's earlier changes.
+
+What is guaranteed is that nothing is corrupted: every save is one whole copy of the data that
+passes every import check, including the business rules, and the revision only moves forward.
+`tests/unit/demo/concurrent-writes.test.ts` forces the race (same member checked in twice, two new
+members, two payments competing for one receipt number, an import racing a write) and checks
+exactly that. Phase 1B moves writes to the database, where transactions make this safe.
 
 ## No real abuse protection (C-54)
 

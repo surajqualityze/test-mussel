@@ -47,6 +47,23 @@ const gsapBan = {
   message: "GSAP is for the public website only (GSAP-GUIDELINES).",
 };
 
+// The browser demo's UI (badge, dev tools) belongs to the dev pages and, from F4, the app shells:
+// never the public website, shared components or the root layout (C-57 E5).
+const demoFeatureBan = {
+  group: ["@/features/demo", "@/features/demo/*"],
+  message: "The browser demo's UI is for the dev pages (and the F4 app shells) only, never the website (C-57 E5).",
+};
+// The demo password stays with mock sign-in and the dev tools (C-53 D1, C-57 E7).
+const demoPasswordBan = {
+  group: ["@/services/fixtures/demo-password"],
+  message: "Only mock sign-in and the demo data layer use the demo password (C-53 D1).",
+};
+// Website routes reach demo data through one command only: submitWebsiteEnquiry() (C-57 E7).
+const siteFeatureBan = {
+  group: ["@/features/*", "!@/features/leads", "!@/features/leads/data"],
+  message: "The website may import only @/features/leads/data (submitWebsiteEnquiry, C-57 E7); it loads demo code on submit.",
+};
+
 const contractBoundaryBan = {
   group: [
     "react",
@@ -76,18 +93,38 @@ const eslintConfig = defineConfig([
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
       "no-restricted-syntax": noRawColours,
-      "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan]),
+      "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan, demoFeatureBan, demoPasswordBan]),
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
   {
-    // The website may use GSAP; it still must not touch service implementations.
+    // The website may use GSAP; it still must not touch service implementations, the demo UI or
+    // any feature except the enquiry command. Indirect imports: tests/unit/website-boundary.test.ts.
     files: ["src/app/(site)/**"],
-    rules: { "no-restricted-imports": restrictedImports([dataLayerBan]) },
+    rules: { "no-restricted-imports": restrictedImports([dataLayerBan, demoPasswordBan, siteFeatureBan]) },
   },
   {
-    // The data boundary itself and tests may import implementations.
-    files: ["src/services/**", "src/features/*/data.ts", "tests/**"],
+    // The data boundary itself may import implementations; the demo password only where needed.
+    files: ["src/services/**", "src/features/*/data.ts"],
+    rules: { "no-restricted-imports": restrictedImports([gsapBan, demoFeatureBan, demoPasswordBan]) },
+  },
+  {
+    // The website's enquiry command loads the demo with import() on submit, never statically.
+    files: ["src/features/leads/data.ts"],
+    rules: { "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan, demoFeatureBan, demoPasswordBan]) },
+  },
+  {
+    // The demo's own UI and the dev pages.
+    files: ["src/features/demo/**", "src/app/(admin)/admin/%5Fdev/**"],
+    rules: { "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan]) },
+  },
+  {
+    // Mock sign-in and the demo data layer use the demo password; tests may import anything.
+    files: ["src/services/mock/services/auth.ts", "src/features/demo/data.ts"],
+    rules: { "no-restricted-imports": restrictedImports([gsapBan]) },
+  },
+  {
+    files: ["tests/**"],
     rules: { "no-restricted-imports": restrictedImports([gsapBan]) },
   },
   {

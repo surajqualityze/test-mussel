@@ -25,7 +25,7 @@ import { runIdempotent } from "../rules/idempotency";
 import type { DemoStore } from "../store/demo-store";
 import type { DemoData, MemberRecord, UserRecord } from "../store/records";
 import type { KeyValueStorage } from "../store/storage";
-import { readClockSetting } from "../store/browser-store";
+import { readClockSetting } from "../store/clock-store";
 import { readSessionState, writeSessionState, type SessionChannel, type SessionState, type StoredSession } from "./session-store";
 
 /** AU-4 idle limits, emulated on the demo clock (C-53 D3). */
@@ -40,6 +40,14 @@ export interface Latency {
 }
 /** FRONTEND-DATA-STRATEGY §6: 150–400 ms jitter by default. */
 export const DEFAULT_LATENCY: Latency = { minMs: 150, maxMs: 400 };
+
+/** The dev tools' latency choices (C-57 E6): none, normal (the default) and slow. */
+export const LATENCY_PRESETS = {
+  none: { minMs: 0, maxMs: 0 },
+  normal: DEFAULT_LATENCY,
+  slow: { minMs: 2000, maxMs: 3000 },
+} as const satisfies Record<string, Latency>;
+export type LatencyPreset = keyof typeof LATENCY_PRESETS;
 
 /** Simulated failures for loading and error states (F2e's dev tools set these). */
 export interface Faults {
@@ -77,13 +85,18 @@ export interface Actor {
 
 export function createRuntime(options: MockRuntimeOptions) {
   const { store, storage } = options;
-  const latency = options.latency ?? DEFAULT_LATENCY;
+  let latency: Latency = options.latency ?? DEFAULT_LATENCY;
   const random = options.random ?? Math.random;
   const newId = options.newId ?? (() => crypto.randomUUID());
   const randomBytes = options.randomBytes ?? ((n: number) => crypto.getRandomValues(new Uint8Array(n)));
   const clock = options.clock ?? (() => createClock(readClockSetting(storage)));
   const faults: Faults = { error: null, offline: false };
   const sessionListeners = new Set<() => void>();
+  /** Simulated failures and latency belong to this tab only (E6); the dev tools show them. */
+  const settingsListeners = new Set<() => void>();
+  const settingsChanged = () => {
+    for (const l of [...settingsListeners]) l();
+  };
 
   const data = (): DemoData => store.getSnapshot().data;
 
@@ -229,9 +242,24 @@ export function createRuntime(options: MockRuntimeOptions) {
       sessionListeners.add(listener);
       return () => void sessionListeners.delete(listener);
     },
-    /** Clears simulated failures; a partial object sets only the fields given. */
+    /** Sets simulated failures for this tab; a partial object sets only the fields given. */
     setFaults(next: Partial<Faults>) {
       Object.assign(faults, next);
+      settingsChanged();
+    },
+    /** This tab's simulated latency for every command. */
+    latency: (): Latency => latency,
+    setLatency(next: Latency) {
+      if (!(Number.isInteger(next.minMs) && Number.isInteger(next.maxMs) && next.minMs >= 0 && next.maxMs >= next.minMs)) {
+        throw new RangeError("Latency needs whole milliseconds with 0 ≤ minMs ≤ maxMs.");
+      }
+      latency = { ...next };
+      settingsChanged();
+    },
+    /** Faults or latency changed in this tab. */
+    onSettingsChange(listener: () => void) {
+      settingsListeners.add(listener);
+      return () => void settingsListeners.delete(listener);
     },
   };
 }

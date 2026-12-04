@@ -13,10 +13,12 @@
 // Workouts, progress, expenses, notifications, reports and audit stay contract-only until F8–F10.
 
 import type { Services, DemoServiceName } from "@/services/contracts/services";
-import { getBrowserDemoStorage, getBrowserDemoStore } from "./store/browser-store";
-import { createRuntime, type MockRuntimeOptions, type Runtime } from "./runtime/context";
+import { getBrowserClockStore, getBrowserDemoStorage, getBrowserDemoStore } from "./store/browser-store";
+import { createClockStore, type ClockStore } from "./store/clock-store";
+import { createRuntime, LATENCY_PRESETS, type MockRuntimeOptions } from "./runtime/context";
+import { createDevtools, type Devtools } from "./runtime/devtools";
 import { SESSION_KEY, type SessionChannel } from "./runtime/session-store";
-import { readOutbox } from "./runtime/outbox";
+import { readUrlOptions } from "./runtime/url-options";
 import { createMockAttendanceService } from "./services/attendance";
 import { createMockAuthService } from "./services/auth";
 import { createMockGymService } from "./services/gym";
@@ -26,41 +28,45 @@ import { createMockMembershipsService } from "./services/memberships";
 import { createMockPaymentsService } from "./services/payments";
 import { createMockPermissionsService } from "./services/permissions";
 import { createMockPlansService } from "./services/plans";
+import { MH_MOCK_RUNTIME } from "./marker";
 
-export const MH_MOCK_RUNTIME = "MH_MOCK_RUNTIME";
+export { MH_MOCK_RUNTIME };
 
 export type DemoServices = Pick<Services, DemoServiceName>;
 
 export interface MockServices {
+  /**
+   * Always `"MH_MOCK_RUNTIME"`. It is a property of the object every page using the demo gets,
+   * so minification can't remove it: the marker the build-output checks look for (C-37, C-57).
+   */
+  readonly marker: typeof MH_MOCK_RUNTIME;
   services: DemoServices;
-  /** Dev-tool controls (F2e): simulated failures and the outbox. Never part of the contracts. */
-  devtools: {
-    setFaults: Runtime["setFaults"];
-    readonly faults: Readonly<Runtime["faults"]>;
-    outbox(): ReturnType<typeof readOutbox>;
-  };
+  /** Dev-tool commands (F2e, runtime/devtools.ts). Never part of the contracts. */
+  devtools: Devtools;
+  /** The shared demo clock setting (every tab follows it). */
+  clockStore: ClockStore;
 }
 
-export function createMockServices(options: MockRuntimeOptions): MockServices {
-  const rt = createRuntime(options);
-  return {
-    services: {
-      auth: createMockAuthService(rt),
-      permissions: createMockPermissionsService(rt),
-      gym: createMockGymService(rt),
-      members: createMockMembersService(rt),
-      plans: createMockPlansService(rt),
-      memberships: createMockMembershipsService(rt),
-      payments: createMockPaymentsService(rt),
-      attendance: createMockAttendanceService(rt),
-      leads: createMockLeadsService(rt),
-    },
-    devtools: {
-      setFaults: rt.setFaults,
-      faults: rt.faults,
-      outbox: () => readOutbox(rt.storage),
-    },
+export interface MockServicesOptions extends MockRuntimeOptions {
+  /** The clock setting the dev tools change. Defaults to one over `storage`. */
+  clockStore?: ClockStore;
+}
+
+export function createMockServices(options: MockServicesOptions): MockServices {
+  const clockStore = options.clockStore ?? createClockStore(options.storage);
+  const rt = createRuntime({ ...options, clock: options.clock ?? (() => clockStore.clock()) });
+  const services: DemoServices = {
+    auth: createMockAuthService(rt),
+    permissions: createMockPermissionsService(rt),
+    gym: createMockGymService(rt),
+    members: createMockMembersService(rt),
+    plans: createMockPlansService(rt),
+    memberships: createMockMembershipsService(rt),
+    payments: createMockPaymentsService(rt),
+    attendance: createMockAttendanceService(rt),
+    leads: createMockLeadsService(rt),
   };
+  return { marker: MH_MOCK_RUNTIME, services, devtools: createDevtools(rt, services, clockStore), clockStore };
 }
 
 /** Session changes in other tabs arrive as `storage` events on the session key. */
@@ -80,10 +86,27 @@ function storageSessionChannel(): SessionChannel {
 
 let browserServices: MockServices | null = null;
 
-/** The demo services for this tab. Browser only, after mount (C-51): throws on the server. */
+/** Address-bar options this tab started with that weren't understood (shown by the dev tools). */
+let ignoredUrlOptions: readonly string[] = [];
+export const ignoredMockUrlOptions = () => ignoredUrlOptions;
+
+/**
+ * The demo services for this tab. Browser only, after mount (C-51): throws on the server.
+ * `?mockError=`, `?mockOffline=` and `?mockLatency=` are read once, here (E6).
+ */
 export function getBrowserMockServices(): MockServices {
   if (browserServices) return browserServices;
   const store = getBrowserDemoStore();
-  browserServices = createMockServices({ store, storage: getBrowserDemoStorage(), sessionChannel: storageSessionChannel() });
+  const clockStore = getBrowserClockStore();
+  const url = readUrlOptions(window.location.search);
+  browserServices = createMockServices({
+    store,
+    storage: getBrowserDemoStorage(),
+    clockStore,
+    sessionChannel: storageSessionChannel(),
+    latency: url.latency ? LATENCY_PRESETS[url.latency] : undefined,
+  });
+  browserServices.devtools.setFaults(url.faults);
+  ignoredUrlOptions = url.ignored;
   return browserServices;
 }

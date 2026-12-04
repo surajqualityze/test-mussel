@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { demoKey } from "@/services/mock/store/storage";
-import { DEMO_PASSWORD, personas } from "@/services/fixtures/people";
+import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { personas } from "@/services/fixtures/people";
 import { createClock } from "@/services/mock/clock";
 import { createMockServices } from "@/services/mock/index";
 import { createDemoStore } from "@/services/mock/store/demo-store";

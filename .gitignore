@@ -51,8 +51,12 @@ yarn.lock
 /playwright-report/
 /blob-report/
 
-# Local-only design system and AI engineering environment (kept on the owner's machine, never committed)
-/.design-system/
-/.claude/
-/AGENTS.md
-/CLAUDE.md
+# Design-reference images are other designers' published work: kept locally, never committed.
+# .design-system/02-brand/DESIGN-REFERENCES.md describes what the project takes from each.
+/.design-system/references/*.jpg
+/.design-system/references/*.jpeg
+/.design-system/references/*.png
+/.design-system/references/*.webp
+
+# Claude Code: machine-local settings stay local
+/.claude/settings.local.json

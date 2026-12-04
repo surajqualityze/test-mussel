@@ -7,7 +7,7 @@
 // clock (D3); owner MFA is not.
 
 import { acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, type AuthService } from "@/services/contracts/auth";
-import { DEMO_PASSWORD } from "@/services/fixtures/people";
+import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
 import type { Session, SessionChange } from "@/types/domain/identity";
 import type { IsoInstant, MemberId, UserId } from "@/types/primitives";
 import { addDays, daysBetween, gymDate } from "../rules/calendar";
@@ -83,12 +83,13 @@ export function createMockAuthService(rt: Runtime): AuthService {
           e.template === "password_reset" && e.payload.userId === user.id && !e.payload.usedAt && !e.payload.supersededAt ? { ...e, payload: { ...e.payload, supersededAt: now } } : e,
         );
         writeOutbox(rt.storage, replaced);
+        const resetToken = linkToken(rt.randomBytes);
         addToOutbox(rt.storage, {
           id: rt.newId(),
           gymId: rt.data().gym.id,
           toEmail: email,
           template: "password_reset",
-          payload: { token: linkToken(rt.randomBytes), userId: user.id, usedAt: null, supersededAt: null, demoNotice: "Demo only: this email was not sent." },
+          payload: { token: resetToken, link: `/auth/reset?token=${resetToken}`, userId: user.id, usedAt: null, supersededAt: null, demoNotice: "Demo only: this email was not sent." },
           now,
         });
       }

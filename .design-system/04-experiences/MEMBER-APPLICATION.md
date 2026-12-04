@@ -1,0 +1,86 @@
+# Member Application
+
+Surface: `data-surface="member"` (dark only, v1) · Primary reference 5; supplementary 6–8 · Mobile-first installable PWA at `/app`
+
+## 1. Goals
+1. Get through the desk fast (QR one tap away, always).
+2. Know what to train today and log it effortlessly.
+3. See progress and keep streaks.
+4. Know membership status without asking reception.
+
+## 2. Information architecture
+
+**Bottom nav (5):** Home · Workout · Progress · Attendance · Profile, plus the **QR button** (FAB) beside the nav.
+**App drawer (glass):** Membership & card · Workout library · Workout history · Personal records · Body metrics · Achievements · Goals · Notifications · Announcements · Settings · Help · Sign out. Phase 2: Nutrition · Progress photos · Challenges · My trainer.
+
+| Route | Screen |
+|---|---|
+| `/app` | Home dashboard |
+| `/app/card` | Full-screen QR membership card |
+| `/app/membership` | Membership details, renewal history, payments |
+| `/app/workout` | Today, plan, start; `/app/workout/session/[id]` logger; `/app/workout/history` |
+| `/app/library`, `/app/library/[category]`, `/app/library/exercise/[slug]` | Library |
+| `/app/progress` | Body / Strength / Consistency |
+| `/app/attendance` | Visits calendar and list |
+| `/app/profile` | Profile, goals, settings, privacy |
+| `/app/achievements`, `/app/notifications`, `/app/announcements` | Drawer destinations |
+
+## 3. Shell
+- **Top bar** (56 px + safe area): menu (drawer) left; screen title or greeting; right: notifications bell, and on Home a **"Today ⌄"** scope chip where relevant (ref 5). Transparent at top, glass after scroll with edge blur.
+- **Content:** single column, 16 px gutters, cards radius 20, 12–16 px gaps; bottom padding clears the nav.
+- **Bottom nav + QR FAB:** [COMPONENT-SYSTEM §3](../03-design-system/COMPONENT-SYSTEM.md).
+- **Page transitions:** tab switches cross-fade (150 ms) without slide (tabs are peers); drill-in screens slide from right 24 px + fade (250 ms spring, no bounce); back reverses. Implemented with Motion `AnimatePresence` on the route segment, or same-document View Transitions where supported [Proposed].
+
+## 4. Home dashboard (top to bottom)
+
+| Block | Content | Notes |
+|---|---|---|
+| Greeting | "Good evening, Meera" + date | `app-title` |
+| Membership status strip | Status pill + "Valid until 14 Feb · 73 days left"; grace/expiring in amber with "Renew at reception"; expired in red | Taps to Membership |
+| Live attendance | "Checked in · 7:42 am · 48 min" (open session) or "Last visit: yesterday" | Realtime |
+| **Hero: Today's workout** | Ref 5 hero card: blurred motion photo, `app-hero` title ("Push day"), meta (est. 50 min · 5 exercises), white pill **Start workout** (or **Resume**) | One hero per screen |
+| Streaks row | Gym streak card + Workout streak card | [STREAKS](../05-features/STREAKS-AND-ACHIEVEMENTS.md) |
+| Weekly goal | Ref 6 "balance" slider metaphor or CapsuleMeter: "2 of 3 workouts this week" | |
+| Weekly activity | 7-day bars: workouts completed (cyan) with attendance dots underneath (separate encodings) | |
+| Monthly visits | Dot-matrix number "14" visits this month + mini calendar heat strip | Credits |
+| Fitness progress | MetricRow: weight latest + delta; link to Progress | |
+| Recent achievements | Horizontal row of up to 5 badges | |
+| Announcements | Pinned announcement card (if any) | |
+| Notifications | Bell badge (not a block) | |
+
+Loading: skeletons per block; each block loads independently (Suspense boundaries) so one slow query doesn't blank the page.
+
+## 5. QR membership card (`/app/card`)
+- Opens from the FAB as a full-screen sheet (drag down to dismiss).
+- **White panel** with the QR (≥ 260 px, EC level M, quiet zone), member name, `MH-` code, plan and valid-until, status pill. A teal gradient card frame with the MH monogram surrounds it.
+- Screen brightness can't be set by the web; the UI goes white-on-white around the QR to maximise contrast and requests Wake Lock while open.
+- Actions: **Download** (PNG 1080×1350), **Print card** (CR80 layout), **Add to home screen** hint.
+- Offline: the last fetched token is cached in IndexedDB so the QR shows without network (the server still validates at scan). The cache is cleared on sign-out and replaced when a `my-qr` realtime event or app focus finds a newer credential.
+- If membership is expired: the QR still displays (scan will show the reason at the desk), with a banner "Membership expired on 12 Nov."
+
+## 6. Other screens
+- **Membership:** current plan card with term progress bar (SegmentedBar), start, expiry, days left, status, freeze info; Renewal history timeline; Payments list with receipt links [A-14] (outstanding balance hidden pending Q-07).
+- **Workout:** [WORKOUT-TRACKING](../05-features/WORKOUT-TRACKING.md). Logger is full-height, bottom nav hidden while scrolling down, rest timer capsule.
+- **Library:** [WORKOUT-LIBRARY](../05-features/WORKOUT-LIBRARY.md).
+- **Progress:** [FITNESS-PROGRESS](../05-features/FITNESS-PROGRESS.md).
+- **Attendance:** month calendar with credited days filled cyan (closed days hatched), list of sessions (date, in, out, duration, status: "Completed", "Auto checked out at closing", "Inside now"). Summary: visits this month, average duration (completed visits only), gym streak.
+- **Profile:** photo, name, code, contact (editable fields per MM-5), weekly goal, notification preferences, privacy (download my data, Phase 2 delete request), app version, sign out.
+
+## 7. Visual language
+Tokens: [COLOR-TOKENS §3.2](../03-design-system/COLOR-TOKENS.md). Hero numbers dot-matrix/mono; segmented bars and capsules for progress; thin cyan line charts; photography blurred behind hero cards only; everything else solid teal surfaces. No lime except the logo dot [C-20].
+
+## 8. PWA
+- `manifest.webmanifest`: name "Mussel Hub", short_name "Mussel Hub", `start_url: /app`, `display: standalone`, `background_color: #050B0C`, `theme_color: #050B0C`, icons 192/512 + maskable, shortcuts: "Show my QR" (`/app/card`), "Start workout".
+- Service worker: app-shell and static assets cache-first; API never cached except the QR token (IndexedDB) and library pages (stale-while-revalidate); offline fallback page.
+- Install prompt: a gentle card on the 2nd visit (Android `beforeinstallprompt`; iOS instructions sheet).
+
+## 9. Accessibility
+Bottom nav labels for screen readers; 44 px targets; Dynamic Type up to 200% without overlap; reduced motion and transparency honoured; charts with table alternatives; QR has an accessible name "Your membership QR code" and the member code as text.
+
+## 10. Acceptance criteria
+- [ ] AC-APP-01: From a cold start of the installed PWA, the QR is visible within 2 taps and 1.5 s (cached token).
+- [ ] AC-APP-02: Home shows all §4 blocks from live data; no hardcoded values.
+- [ ] AC-APP-03: Checking in at the desk updates Home's live attendance within 2 s without refresh.
+- [ ] AC-APP-04: The bottom nav and drawer are fully keyboard and screen-reader operable; the drawer traps focus and restores it.
+- [ ] AC-APP-05: Glass surfaces fall back to solid under reduced transparency; motion reduces to cross-fades under reduced motion.
+- [ ] AC-APP-06: Layout correct on 360×780 and 430×932, notch and home-indicator safe.

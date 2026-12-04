@@ -8,7 +8,8 @@ and pure functions, with no browser APIs and no imports from `src/services/mock`
 |---|---|---|
 | `gym.ts` | Gym, default settings, the public gym profile, **demo opening hours** | Public site (profile), demo store |
 | `plans.ts` | Public plan catalogue (no prices), **demo prices and freeze limits**, a demo preset discount | Public site (`publicPlans`), demo store |
-| `people.ts` | Demo personas, the demo password, invented member names, fake phone and email helpers | Demo store, mock sign-in |
+| `people.ts` | Demo personas, invented member names, fake phone and email helpers | Demo store, mock sign-in |
+| `demo-password.ts` | The one documented demo password (C-53 D1), on its own so website code never reaches it | Mock sign-in, dev tools |
 | `leads.ts` | Invented leads for the pipeline | Demo store |
 
 ## Demo-only values (C-51)
@@ -29,7 +30,7 @@ owner answers Q-01 and Q-02.
 | Member B | Rahul Desai | member.b@example.com | Member app; second member (MH-00002) |
 
 Every persona signs in with the shared demo password **`demo-password`** (`DEMO_PASSWORD` in
-`people.ts`, C-53). Members who accept an invite in the demo use the same password: the password
+`demo-password.ts`, kept out of `people.ts` so the website's enquiry code never carries it; C-53, C-57 E7). Members who accept an invite in the demo use the same password: the password
 they choose is checked and then discarded. No password is ever stored.
 
 **There is no real security**: anyone can sign in as any persona, and the demo session sits in

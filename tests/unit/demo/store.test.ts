@@ -73,6 +73,24 @@ describe("demo store: loading", () => {
     },
   );
 
+  it.each([
+    ["another version", (saved: Record<string, unknown>) => JSON.stringify({ ...saved, seedVersion: 1, revision: 7 }), "reset-new-version"],
+    ["broken records", (saved: Record<string, unknown>) => JSON.stringify({ ...saved, revision: 7, data: { members: "oops" } }), "reset-unreadable"],
+  ] as const)("reseeding over %s goes past the saved revision, never back to 0 (C-57)", (_, saved, notice) => {
+    const storage = memoryStorage();
+    setup(storage).store.getSnapshot();
+    storage.set(KEY, saved(JSON.parse(storage.get(KEY)!)));
+    const snap = setup(storage).store.getSnapshot();
+    expect(snap.notice).toBe(notice);
+    expect(snap.revision).toBe(8);
+    expect(JSON.parse(storage.get(KEY)!).revision).toBe(8);
+  });
+
+  it("starts at revision 0 when nothing usable or numbered was saved", () => {
+    expect(setup(memoryStorage({ [KEY]: "{not json" })).store.getSnapshot().revision).toBe(0);
+    expect(setup(memoryStorage({ [KEY]: JSON.stringify({ revision: -3 }) })).store.getSnapshot().revision).toBe(0);
+  });
+
   it("returns the same snapshot object until something changes", () => {
     const { store } = setup();
     const a = store.getSnapshot();
@@ -152,11 +170,12 @@ describe("demo store: writes and tabs", () => {
     const json = a.exportJson();
     const b = setup().store;
     b.getSnapshot();
-    expect(b.importJson(json)).toEqual({ ok: true });
+    // memoryStorage never persists, so an accepted import is "this tab only" here.
+    expect(b.importJson(json)).toEqual({ ok: true, persistent: false });
     expect(b.getSnapshot()).toMatchObject({ notice: "imported" });
     expect(b.getSnapshot().data.members[0].fullName).toBe("Scenario");
-    expect(b.importJson(JSON.stringify({ ...JSON.parse(json), seedVersion: 99 }))).toEqual({ ok: false, reason: "version" });
-    expect(b.importJson("hello")).toEqual({ ok: false, reason: "corrupt" });
+    expect(b.importJson(JSON.stringify({ ...JSON.parse(json), seedVersion: 99 }))).toMatchObject({ ok: false, reason: "version" });
+    expect(b.importJson("hello")).toMatchObject({ ok: false, reason: "not-json" });
   });
 });
 

@@ -1,12 +1,13 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
 // The saved form of demo data (FRONTEND-DATA-STRATEGY §4). `kind` makes an exported file
-// self-identifying. The check is structural (every table present and the right shape of
-// container); records themselves come from our own generator and demo services.
+// self-identifying. `readEnvelope` checks the structure, and on first load every record too
+// (C-57 E4); imports get the full check in `validate-import.ts`.
 
 import { z } from "zod";
 import type { DemoData } from "./records";
 import { demoTables } from "./records";
+import { demoDataSchema } from "./record-schemas";
 
 /** Bump when the stored shape changes; old saved data is then rebuilt from the seed. */
 export const SCHEMA_VERSION = 1;
@@ -50,8 +51,13 @@ export type EnvelopeCheck =
   | { ok: true; envelope: Envelope }
   | { ok: false; reason: "missing" | "corrupt" | "version" };
 
-/** Parses saved text. Never throws: anything unusable is reported so the store can reseed. */
-export function readEnvelope(text: string | null): EnvelopeCheck {
+/**
+ * Parses saved text. Never throws: anything unusable is reported so the store can reseed.
+ * `"structure"` checks the envelope and that every table is there: enough for re-reads during
+ * writes and cross-tab reloads, whose data our own code just wrote. `"records"` also checks every
+ * record against the strict record schemas, as on first load in a tab (C-57 E4).
+ */
+export function readEnvelope(text: string | null, level: "structure" | "records" = "structure"): EnvelopeCheck {
   if (text === null) return { ok: false, reason: "missing" };
   let json: unknown;
   try {
@@ -66,5 +72,6 @@ export function readEnvelope(text: string | null): EnvelopeCheck {
     return { ok: false, reason: outdated ? "version" : "corrupt" };
   }
   if (parsed.data.schemaVersion !== SCHEMA_VERSION || parsed.data.seedVersion !== SEED_VERSION) return { ok: false, reason: "version" };
+  if (level === "records" && !demoDataSchema.safeParse(parsed.data.data).success) return { ok: false, reason: "corrupt" };
   return { ok: true, envelope: parsed.data as unknown as Envelope };
 }
