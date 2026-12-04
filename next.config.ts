@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createMDX from "@next/mdx";
 import { assertDataSourceAllowed } from "./src/lib/env/data-source";
 
 // Fails the build on a production deployment while demo data is the only data source.
@@ -7,6 +8,14 @@ assertDataSourceAllowed();
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // AVIF first, then WebP (PERFORMANCE § Images).
+    formats: ["image/avif", "image/webp"],
+    qualities: [75],
+    // Licensed placeholder photography, listed in src/content/placeholders.json (CONTENT-PLACEHOLDERS).
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" }],
+  },
 };
 
-export default nextConfig;
+// Blog articles are .mdx files imported by src/content/blog/index.ts [A-26, C-45]; routes stay .tsx.
+export default createMDX()(nextConfig);

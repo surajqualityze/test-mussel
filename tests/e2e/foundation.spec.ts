@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { anchorFixedHeader, axeViolations } from "./axe";
 
 // F1 exit: every surface/theme renders primitives, with no console errors (incl. hydration) and no axe violations.
 const routes = [
@@ -24,10 +24,18 @@ for (const { path, surface } of routes) {
     await page.goto(path);
     await expect(page.locator(`[data-surface="${surface}"]`).first()).toBeVisible();
     await page.waitForLoadState("networkidle");
+    if (path === "/") {
+      // Audit the settled page, not the hero entrance mid-fade (opacity lowers measured contrast).
+      await expect(page.locator("[data-hero]")).toHaveAttribute("data-hero-ready", "");
+      await expect(page.locator("[data-hero-card]").last()).toHaveCSS("opacity", "1");
+    }
     expect(errors, errors.join("\n")).toEqual([]);
 
-    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-    expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+    // The fixed site header is anchored in place for the scan (see tests/e2e/axe.ts): the
+    // whole page is still scanned with every rule, and the header is measured against the hero.
+    const restore = surface === "site" ? await anchorFixedHeader(page) : undefined;
+    expect(await axeViolations(page)).toEqual([]);
+    await restore?.();
   });
 }
 

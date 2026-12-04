@@ -1,0 +1,170 @@
+/* Website-only utilities: glass materials, hero scrim and the hero reveal guard. */
+
+/* Glass (GLASSMORPHISM §2–4): blur md, solid fallbacks, solid under reduced transparency. */
+@utility glass-site-light {
+  background-color: var(--glass-site-light);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--neutral-0);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility glass-site-dark {
+  background-color: var(--glass-site-dark);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: rgba(11, 11, 12, 0.94);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--neutral-900);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * Dark glass that may sit half over the photo and half over white (hero tip card on desktop).
+ * Opacity raised from 0.48 so white text keeps ≥ 4.5:1 over the white page (GLASSMORPHISM §4).
+ */
+@utility glass-site-dark-strong {
+  background-color: rgba(11, 11, 12, 0.8);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--neutral-900);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility scrim-hero {
+  background-image: var(--scrim-hero);
+}
+
+@utility scrim-caption {
+  background-image: var(--scrim-caption);
+}
+
+/* Outlined display word behind a heading (home §8, ref 4). Decorative and aria-hidden. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border-strong);
+}
+
+/*
+ * Training-zone track (home §8). A native snap row on phones, under reduced motion and without
+ * JS. From lg, when GSAP pins the section it sets data-pinned and drives the track itself.
+ */
+[data-zones][data-pinned] [data-zones-track] {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+[data-zones][data-pinned] [data-zones-controls] {
+  display: none;
+}
+
+/*
+ * Hero reveal guard (GSAP-GUIDELINES G-4). Only when scripting is on and motion is allowed,
+ * the parts GSAP animates start hidden, so they never flash visible-then-hidden. GSAP sets
+ * their real initial states and then marks the hero `data-hero-ready`, which drops this rule.
+ * Failsafe: if the animation code never loads, everything appears after 3 s anyway.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero]:not([data-hero-ready]) :is([data-hero-line], [data-hero-after], [data-hero-card]),
+  html:has([data-hero]:not([data-hero-ready])) [data-site-header] {
+    opacity: 0;
+    animation: hero-failsafe 0s linear 3s forwards;
+  }
+  [data-hero]:not([data-hero-ready]) [data-hero-media] {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hero-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * Inverse token scope without the canvas paint (tokens.css paints every [data-tone]).
+ * For layers that sit over a photo and must stay see-through: the hero nav, glass cards.
+ */
+[data-tone][data-tone-canvas="none"] {
+  background-color: transparent;
+}
+
+/*
+ * Active rows (home §10, ActiveRows island). Every photo is stacked; the active one shows.
+ * Inactive row names step back to the muted ink; the active number becomes a lime pill.
+ * Six slots cover the configurable list (four today).
+ */
+[data-fit-img] {
+  opacity: 0;
+  scale: 1.04;
+  transition:
+    opacity var(--dur-moderate) var(--ease-out),
+    scale 700ms var(--ease-out);
+}
+[data-fit][data-active="0"] [data-fit-img="0"],
+[data-fit][data-active="1"] [data-fit-img="1"],
+[data-fit][data-active="2"] [data-fit-img="2"],
+[data-fit][data-active="3"] [data-fit-img="3"],
+[data-fit][data-active="4"] [data-fit-img="4"],
+[data-fit][data-active="5"] [data-fit-img="5"] {
+  opacity: 1;
+  scale: 1;
+}
+@media (min-width: 1024px) {
+  [data-fit] [data-row-name] {
+    color: var(--fg-muted);
+  }
+  [data-fit][data-active="0"] [data-row="0"] [data-row-name],
+  [data-fit][data-active="1"] [data-row="1"] [data-row-name],
+  [data-fit][data-active="2"] [data-row="2"] [data-row-name],
+  [data-fit][data-active="3"] [data-row="3"] [data-row-name],
+  [data-fit][data-active="4"] [data-row="4"] [data-row-name],
+  [data-fit][data-active="5"] [data-row="5"] [data-row-name] {
+    color: var(--fg);
+  }
+  [data-fit][data-active="0"] [data-row="0"] [data-row-num],
+  [data-fit][data-active="1"] [data-row="1"] [data-row-num],
+  [data-fit][data-active="2"] [data-row="2"] [data-row-num],
+  [data-fit][data-active="3"] [data-row="3"] [data-row-num],
+  [data-fit][data-active="4"] [data-row="4"] [data-row-num],
+  [data-fit][data-active="5"] [data-row="5"] [data-row-num] {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+
+/*
+ * Blog reading progress (SCROLL-ANIMATIONS § Inner pages): a 2 px bar scrubbed by page scroll
+ * with CSS scroll-driven animation, so no JavaScript ships for it. Browsers without
+ * `animation-timeline` simply don't show the bar.
+ */
+[data-reading-progress] {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  [data-reading-progress] {
+    display: block;
+    transform: scaleX(0);
+    animation: reading-progress linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes reading-progress {
+  to {
+    transform: scaleX(1);
+  }
+}

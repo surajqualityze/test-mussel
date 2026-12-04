@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Resolves relative canonical and Open Graph URLs (SEO §2; domain pending, Q-03).
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "Mussel Hub",
     template: "%s · Mussel Hub",
@@ -16,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: next-themes sets data-theme on <html> before hydration (THEMING).
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

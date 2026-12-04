@@ -85,6 +85,40 @@
   --shadow-dark-md: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --shadow-dark-lg: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --shadow-dark-neu: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 20px rgba(0, 0, 0, 0.4);
+
+  /* Glass materials (GLASSMORPHISM.md §2) */
+  --glass-blur-sm: blur(12px) saturate(160%);
+  --glass-blur-md: blur(20px) saturate(180%);
+  --glass-blur-lg: blur(32px) saturate(180%);
+  --glass-site-light: rgba(255, 255, 255, 0.72);
+  --glass-site-dark: rgba(11, 11, 12, 0.48);
+
+  /*
+   * Website hero scrim (PUBLIC-WEBSITE §3 row 2): ink (--neutral-1000) at alpha, no new hue.
+   * One element, two layers: the side band darkens the headline column (lower-left), the
+   * vertical band keeps the white nav (top) and the copy and CTAs (bottom) legible (≥ 4.5:1).
+   */
+  --scrim-hero:
+    linear-gradient(to right, rgba(5, 5, 6, 0.62) 0%, rgba(5, 5, 6, 0.35) 40%, rgba(5, 5, 6, 0) 70%),
+    linear-gradient(to bottom, rgba(5, 5, 6, 0.5) 0%, rgba(5, 5, 6, 0) 22%, rgba(5, 5, 6, 0.15) 50%, rgba(5, 5, 6, 0.85) 100%);
+  /* Photo caption scrim (home §7 cards, §8 zones): bottom 55 % only, so the label reads ≥ 4.5:1. */
+  --scrim-caption: linear-gradient(to top, rgba(5, 5, 6, 0.78) 0%, rgba(5, 5, 6, 0.35) 30%, rgba(5, 5, 6, 0) 55%);
+
+  /* Motion (MOTION-TOKENS.md) */
+  --dur-instant: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-moderate: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-base: 150ms;
+    --dur-moderate: 150ms;
+  }
 }
 
 /* ---------- Shared semantic defaults (light status set) ---------- */
