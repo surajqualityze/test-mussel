@@ -8,7 +8,7 @@ and pure functions, with no browser APIs and no imports from `src/services/mock`
 |---|---|---|
 | `gym.ts` | Gym, default settings, the public gym profile, **demo opening hours** | Public site (profile), demo store |
 | `plans.ts` | Public plan catalogue (no prices), **demo prices and freeze limits**, a demo preset discount | Public site (`publicPlans`), demo store |
-| `people.ts` | Demo personas, invented member names, fake phone and email helpers | Demo store, mock sign-in (F2d) |
+| `people.ts` | Demo personas, the demo password, invented member names, fake phone and email helpers | Demo store, mock sign-in |
 | `leads.ts` | Invented leads for the pipeline | Demo store |
 
 ## Demo-only values (C-51)
@@ -28,8 +28,12 @@ owner answers Q-01 and Q-02.
 | Member A | Meera Pillai | member.a@example.com | Member app; first member (MH-00001) |
 | Member B | Rahul Desai | member.b@example.com | Member app; second member (MH-00002) |
 
-Personas sign in through the mock auth service (F2d). **There is no real security**: anyone can
-pick any persona.
+Every persona signs in with the shared demo password **`demo-password`** (`DEMO_PASSWORD` in
+`people.ts`, C-53). Members who accept an invite in the demo use the same password: the password
+they choose is checked and then discarded. No password is ever stored.
+
+**There is no real security**: anyone can sign in as any persona, and the demo session sits in
+`localStorage` where browser dev tools can change it.
 
 ## Fictional data rules
 
@@ -37,5 +41,4 @@ pick any persona.
 - Names are invented. QR tokens use the real format (`mh1_` + 43 base64url characters) but come
   from a fixed seed, so they are not secret.
 - Never enter real personal data into the demo.
-- Membership, payment and attendance history is generated in F2c, once the date and status
-  rules are implemented and tested.
+- Membership, payment and attendance history is generated through the mock rules (F2c).

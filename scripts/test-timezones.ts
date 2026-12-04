@@ -6,7 +6,7 @@ const zones = ["America/Los_Angeles", "Pacific/Kiritimati", "UTC", "Asia/Kolkata
 let failed = false;
 for (const zone of zones) {
   console.log(`\n=== machine time zone: ${zone}`);
-  const run = spawnSync("pnpm", ["vitest", "run", "tests/unit/rules", "tests/unit/demo"], {
+  const run = spawnSync("pnpm", ["vitest", "run", "tests/unit/rules", "tests/unit/demo", "tests/unit/services", "tests/contracts"], {
     stdio: "inherit",
     shell: true,
     env: { ...process.env, MH_TEST_TZ: zone },

@@ -44,7 +44,15 @@ export const paymentDetailsSchema = z
 
 /** `recordPaymentSchema` (OFFLINE-PAYMENTS §8), shared by the form, data layer, demo service and server action. */
 export const recordPaymentSchema = z.intersection(
-  z.object({ membershipId: membershipIdSchema, idempotencyKey: idempotencyKeySchema }),
+  z.object({
+    membershipId: membershipIdSchema,
+    idempotencyKey: idempotencyKeySchema,
+    /**
+     * Why the owner accepts more than the outstanding amount (PY-3, `payments.overpay`). The
+     * service requires it only when the amount exceeds the outstanding balance (C-53 D5).
+     */
+    overpayReason: reasonSchema().nullish().transform((v) => v ?? null),
+  }),
   paymentDetailsSchema,
 );
 export type RecordPaymentInput = z.output<typeof recordPaymentSchema>;
@@ -78,7 +86,7 @@ export const paidOnNotInFuture = <S extends z.ZodType<{ paidOn: IsoDate }>>(sche
   schema.refine((v) => v.paidOn <= today, { error: "The payment date can't be in the future.", path: ["paidOn"] });
 
 export interface PaymentsService {
-  /** AMOUNT_EXCEEDS_OUTSTANDING (without `payments.overpay`), PAID_ON_FUTURE, PAID_ON_BACKDATED, REFERENCE_REQUIRED. Issues a receipt number. */
+  /** AMOUNT_EXCEEDS_OUTSTANDING (without `payments.overpay`; with it, REASON_REQUIRED unless `overpayReason`), PAID_ON_FUTURE, PAID_ON_BACKDATED, REFERENCE_REQUIRED. Issues a receipt number. */
   record(gymId: GymId, input: RecordPaymentInput): Promise<Payment>;
   /** REFUND_EXCEEDS_NET_PAID. Refunds share the receipt series (A-15). */
   refund(gymId: GymId, input: RecordRefundInput): Promise<Payment>;

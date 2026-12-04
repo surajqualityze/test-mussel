@@ -24,7 +24,7 @@ export interface DemoPersona {
   memberIndex: number | null;
 }
 
-/** AUTHENTICATION §3 demo personas. Sign-in arrives in F2d; there is no real security. */
+/** AUTHENTICATION §3 demo personas, signed in by the mock auth service; there is no real security. */
 export const personas: readonly DemoPersona[] = [
   {
     key: "owner",
@@ -63,6 +63,12 @@ export const personas: readonly DemoPersona[] = [
     memberIndex: 1,
   },
 ];
+
+/**
+ * DEMO ONLY (C-53 D1): the one documented password every persona signs in with. It is not a
+ * secret and protects nothing; no password is ever stored. Invited members use it too (D2).
+ */
+export const DEMO_PASSWORD = "demo-password";
 
 export const DEMO_MEMBER_COUNT = 40;
 

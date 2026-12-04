@@ -11,6 +11,13 @@ import { assertBrowser, browserStorage, demoKey, type KeyValueStorage } from "./
 import { broadcastChannel, connectTabs } from "./sync";
 
 let store: DemoStore | null = null;
+let tabStorage: KeyValueStorage | null = null;
+
+/** This tab's storage, shared by the data store, the demo session, the clock and the outbox. */
+export function getBrowserDemoStorage(): KeyValueStorage {
+  assertBrowser("The demo data store");
+  return (tabStorage ??= browserStorage());
+}
 
 export function readClockSetting(storage: KeyValueStorage): ClockSetting {
   try {
@@ -24,7 +31,7 @@ export function readClockSetting(storage: KeyValueStorage): ClockSetting {
 export function getBrowserDemoStore(): DemoStore {
   assertBrowser("The demo data store");
   if (store) return store;
-  const storage = browserStorage();
+  const storage = getBrowserDemoStorage();
   const clock = () => createClock(readClockSetting(storage));
   const channel = broadcastChannel();
   store = createDemoStore({ storage, channel, now: () => clock().now(), seed: () => generateDemoData(clock().today()) });

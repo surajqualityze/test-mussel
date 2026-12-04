@@ -41,7 +41,8 @@ export interface Member {
   userId: UserId | null;
   inviteStatus: InviteStatus;
   fullName: string;
-  phone: PhoneE164;
+  /** Null only once the member is anonymised (MM-7, C-54); otherwise always set. */
+  phone: PhoneE164 | null;
   email: string | null;
   dateOfBirth: IsoDate | null;
   gender: Gender | null;
@@ -70,14 +71,16 @@ export interface StaffMemberDetail extends Member {
   qr: QrCredentialSummary | null;
 }
 
-/** A member viewing their own profile (member app). Limited fields, never staff-only data. */
-export type MemberSelf = Pick<
+/**
+ * A member viewing their own profile (member app). Limited fields, never staff-only data.
+ * The phone is always set: an anonymised member has no sign-in (MM-7), so never sees this.
+ */
+export type MemberSelf = { phone: PhoneE164 } & Pick<
   Member,
   | "id"
   | "gymId"
   | "memberCode"
   | "fullName"
-  | "phone"
   | "email"
   | "dateOfBirth"
   | "gender"
@@ -93,6 +96,7 @@ export interface MemberSearchHit {
   id: MemberId;
   memberCode: MemberCode;
   fullName: string;
+  /** Always set: search and lists never return anonymised members (MM-7). */
   phone: PhoneE164;
   photoPath: string | null;
   status: MemberStatus;
