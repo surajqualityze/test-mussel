@@ -24,6 +24,7 @@ import type { DataCheck } from "@/services/mock/store/validate-import";
 import type { AttendanceSessionId, IsoDate } from "@/types/primitives";
 import type { InsideNow, ScanOutcome } from "@/types/domain/attendance";
 import type { Session } from "@/types/domain/identity";
+import { useSession } from "@/features/auth/data";
 
 export type { DemoPersona, PersonaKey } from "@/services/fixtures/people";
 export type { Diagnostics, OutboxLinkStatus, OutboxRow } from "@/services/mock/runtime/devtools";
@@ -109,31 +110,6 @@ export function useSimulation(): Simulation | null {
   );
 }
 
-export type SessionState = { status: "loading" } | { status: "ready"; session: Session | null };
-
-/** Who is signed in to the demo, kept current across tabs, sign-in changes and the clock. */
-export function useDemoSession(): SessionState {
-  const [state, setState] = useState<SessionState>({ status: "loading" });
-  useEffect(() => {
-    let live = true;
-    const refresh = () =>
-      void mock()
-        .services.auth.getSession()
-        .then((session) => live && setState({ status: "ready", session }));
-    refresh();
-    const offAuth = mock().services.auth.subscribe(refresh);
-    const offClock = getBrowserClockStore().subscribe(refresh);
-    const offData = getBrowserDemoStore().subscribe(refresh);
-    return () => {
-      live = false;
-      offAuth();
-      offClock();
-      offData();
-    };
-  }, []);
-  return state;
-}
-
 const outboxListeners = {
   set: new Set<() => void>(),
   add(listener: () => void) {
@@ -196,7 +172,7 @@ export type InsideNowState = { status: "loading" } | { status: "ready"; rows: In
 
 /** Who is inside now, through the real attendance service (needs a staff sign-in). */
 export function useInsideNow(): { state: InsideNowState; refresh: () => void } {
-  const session = useDemoSession();
+  const session = useSession();
   const [tick, setTick] = useState(0);
   useEffect(() => subscribeDemoChanges([demoKey("data")], () => setTick((n) => n + 1)), []);
   const [state, setState] = useState<InsideNowState>({ status: "loading" });

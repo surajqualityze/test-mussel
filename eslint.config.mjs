@@ -119,8 +119,15 @@ const eslintConfig = defineConfig([
     rules: { "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan]) },
   },
   {
-    // Mock sign-in and the demo data layer use the demo password; tests may import anything.
-    files: ["src/services/mock/services/auth.ts", "src/features/demo/data.ts"],
+    // The sign-in screens and the app shells use demo data, so they show the "Demo data" badge
+    // (AC-FDS-03, C-57 E5). They still reach data only through feature data layers.
+    files: ["src/app/(auth)/**", "src/app/(admin)/admin/(shell)/**", "src/app/(admin)/admin/_components/**", "src/app/(member)/**"],
+    rules: { "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan, demoPasswordBan]) },
+  },
+  {
+    // Mock sign-in and the demo data layer use the demo password; the auth data layer hands the
+    // public demo admin sign-in to /login (C-60); tests may import anything.
+    files: ["src/services/mock/services/auth.ts", "src/features/demo/data.ts", "src/features/auth/data.ts"],
     rules: { "no-restricted-imports": restrictedImports([gsapBan]) },
   },
   {

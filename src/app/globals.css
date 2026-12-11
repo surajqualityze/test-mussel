@@ -4,6 +4,7 @@
 @import "../styles/tokens.css";
 @import "../styles/shadcn-aliases.css";
 @import "../styles/site.css";
+@import "../styles/app-surfaces.css";
 
 /*
  * `dark:` in shadcn components means "this scope is dark": the member app, a website
@@ -71,6 +72,7 @@
   --color-chart-grid: var(--chart-grid);
   --color-chart-axis: var(--chart-axis);
   --color-overlay: var(--overlay);
+  --color-brand-dot: var(--brand-dot);
 
   /* shadcn aliases (see styles/shadcn-aliases.css) */
   --color-background: var(--background);

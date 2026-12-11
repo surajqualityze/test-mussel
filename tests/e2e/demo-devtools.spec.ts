@@ -13,6 +13,8 @@ import {
   OUTBOX_KEY,
   openDev,
   openVisits,
+  pinDemoClock,
+  pinDemoClockFromPanel,
   region,
   revision,
   saved,
@@ -66,7 +68,8 @@ test.describe("hydration and saved data", () => {
     expect(errors).toEqual([]);
   });
 
-  test("demo data persists across reloads, and reset restores the seed (AC-FDS-08)", async ({ page }) => {
+  test("demo data persists across reloads, and reset restores the seed (AC-FDS-08)", async ({ context, page }) => {
+    await pinDemoClock(context); // the check-in needs gym hours
     await openDev(page);
     const seededOpen = openVisits(await saved(page)).length;
     await signInAs(page, "Owner");
@@ -132,7 +135,14 @@ test.describe("hydration and saved data", () => {
     await expect(page.getByText("Demo data won't be saved in this browser: it stays in this tab's memory only.")).toBeVisible();
     await expect(diagnostic(page, "Saved in this browser")).toHaveText("No: this tab keeps demo data in memory only");
     await expect(badge(page).getByLabel("not saved in this browser")).toBeVisible();
-    // The demo still works in memory.
+    // The demo still works in memory. The clock can only be pinned in memory too: pin it inside
+    // gym hours, then reset so the in-memory seed is generated for that day.
+    await pinDemoClockFromPanel(page);
+    const panel = region(page, "Demo data");
+    await panel.getByRole("button", { name: "Reset demo data" }).click();
+    await panel.getByRole("button", { name: "Confirm reset" }).click();
+    await expect(page.getByText("Demo data was reset.", { exact: true })).toBeVisible();
+    await expect(region(page, "Demo clock").getByText("Pinned", { exact: true })).toBeVisible();
     await signInAs(page, "Owner");
     await checkInNext(page);
     await expect(region(page, "Inside now (demo helper)").getByText(/checked in \(demo\)\.$/)).toBeVisible();

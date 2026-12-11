@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { demoKey } from "@/services/mock/store/storage";
 import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { demoSignIn } from "@/features/auth/data";
+import { landingAfterSignIn } from "@/features/auth/access";
 import { personas } from "@/services/fixtures/people";
 import { createClock } from "@/services/mock/clock";
 import { createMockServices } from "@/services/mock/index";
@@ -73,6 +75,30 @@ describe("command pipeline (C-53)", () => {
     const g = await d.services.gym.getGym(gymId);
     g.name = "Changed by a screen";
     expect((await d.services.gym.getGym(gymId)).name).not.toBe("Changed by a screen");
+  });
+});
+
+describe("demo sign-in shown on /login (C-80)", () => {
+  it("is the seeded Owner persona with the shared demo password, not a separate account", () => {
+    expect(demoSignIn).toEqual({ email: owner.email, password: DEMO_PASSWORD });
+    expect(owner.staffRoles).toEqual(["owner"]);
+  });
+
+  it("signs in as the Owner with exactly the Owner permissions and lands on /admin", async () => {
+    const d = demo();
+    const session = await d.services.auth.signIn(demoSignIn);
+    expect(session).toMatchObject({ userId: owner.userId, email: owner.email, staffRoles: ["owner"], gymId, memberId: null });
+    expect(await d.services.permissions.myPermissions(gymId)).toEqual([...roleMatrix.owner]);
+    expect(landingAfterSignIn(session, null)).toBe("/admin");
+    expect(landingAfterSignIn(session, "//evil.example/admin")).toBe("/admin");
+  });
+
+  it("has no alias: only persona emails sign in, whatever the password", async () => {
+    const d = demo();
+    for (const email of ["admin@example.com", "owner@example.com"]) {
+      await rejects(d.services.auth.signIn({ email, password: DEMO_PASSWORD }), "INVALID_CREDENTIALS");
+    }
+    expect(await d.services.auth.getSession()).toBeNull();
   });
 });
 

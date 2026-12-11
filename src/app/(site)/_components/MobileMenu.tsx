@@ -9,7 +9,7 @@ import { usePrefersReducedMotion } from "@/lib/motion/use-prefers-reduced-motion
 import { prefetchFor, siteCtas, siteNav } from "@/content/site/home";
 import { isActive } from "./nav";
 import { ArrowPill } from "./ArrowPill";
-import { Logo } from "./Logo";
+import { Logo } from "@/components/shared/Logo";
 
 /**
  * Full-screen mobile menu sheet (COMPONENT-SYSTEM § SiteNav). Loaded on first open.

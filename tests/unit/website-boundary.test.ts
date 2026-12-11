@@ -222,6 +222,7 @@ describe("lint boundary (eslint.config.mjs)", () => {
     ["src/features/leads/data.ts", "@/services/mock/website"],
     ["src/features/leads/data.ts", "@/services/fixtures/demo-password"],
     ["src/services/mock/services/leads.ts", "@/services/fixtures/demo-password"],
+    ["src/app/(auth)/login/LoginForm.tsx", "@/services/fixtures/demo-password"],
   ])("refuses %s importing %s", async (path, spec) => {
     expect(await restricted(path, use(spec))).toHaveLength(1);
   });
@@ -232,6 +233,7 @@ describe("lint boundary (eslint.config.mjs)", () => {
     ["src/features/demo/components/DemoBadge.tsx", "@/features/demo/data"],
     ["src/features/demo/data.ts", "@/services/fixtures/demo-password"],
     ["src/services/mock/services/auth.ts", "@/services/fixtures/demo-password"],
+    ["src/features/auth/data.ts", "@/services/fixtures/demo-password"],
   ])("allows %s importing %s", async (path, spec) => {
     expect(await restricted(path, use(spec))).toEqual([]);
   });

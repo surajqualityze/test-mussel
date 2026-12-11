@@ -1,0 +1,32 @@
+/* Member app and admin utilities (F4.1). Colours come from each surface's tokens (tokens.css). */
+
+/*
+ * Glass chrome (GLASSMORPHISM §2–4): the surface's own glass colour with blur md. Member: bottom
+ * nav, scrolled top bar, drawer. Admin: sticky top bar only. Falls back to the solid raised surface
+ * without backdrop-filter, under reduced transparency, and under increased contrast.
+ */
+@utility glass {
+  background-color: var(--surface-glass);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--surface-raised);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    background-color: var(--surface-raised);
+    border-color: var(--border-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Member canvas: a faint teal glow behind the centred app column on wide screens. */
+@utility member-canvas {
+  background-image: var(--canvas-glow);
+  background-repeat: no-repeat;
+}

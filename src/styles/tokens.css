@@ -93,6 +93,9 @@
   --glass-site-light: rgba(255, 255, 255, 0.72);
   --glass-site-dark: rgba(11, 11, 12, 0.48);
 
+  /* The lime logo dot keeps the brand on every surface, the member app included (C-20). */
+  --brand-dot: var(--lime-400);
+
   /*
    * Website hero scrim (PUBLIC-WEBSITE §3 row 2): ink (--neutral-1000) at alpha, no new hue.
    * One element, two layers: the side band darkens the headline column (lower-left), the
@@ -225,6 +228,8 @@
   --accent-text: var(--cyan-400);
   --accent-subtle: rgba(79, 216, 208, 0.12);
   --accent-gradient: linear-gradient(90deg, #1e8c88 0%, #4fd8d0 100%);
+  /* RESPONSIVE-DESIGN § Member app: above 480 px the column sits on a canvas with a teal glow. */
+  --canvas-glow: radial-gradient(60% 50% at 50% 0%, rgba(30, 140, 136, 0.22) 0%, transparent 100%);
   --status-success-fg: var(--green-400);
   --status-warning-fg: var(--amber-400);
   --status-danger-fg: var(--red-400);

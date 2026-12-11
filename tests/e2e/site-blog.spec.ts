@@ -11,8 +11,8 @@ const articles = [
   { slug: "recovery-basics", title: "Sleep, protein and recovery: the basics", category: "Recovery" },
 ] as const;
 
-/** Routes linked from the site that later milestones build (F3.5c, F4). */
-const UNBUILT = ["/plans", "/free-trial", "/contact", "/login"];
+/** Routes linked from the site that later milestones build (F3.5c). */
+const UNBUILT = ["/plans", "/free-trial", "/contact"];
 
 function consoleErrors(page: Page) {
   const errors: string[] = [];

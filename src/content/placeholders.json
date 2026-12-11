@@ -21,7 +21,8 @@
       "licence": "Unsplash License",
       "licenceUrl": "https://unsplash.com/license",
       "usedIn": [
-        "Home §7 facilities"
+        "Home §7 facilities",
+        "Sign-in screens (desktop photo panel)"
       ],
       "placeholder": true
     },
@@ -117,7 +118,8 @@
       "licence": "Unsplash License",
       "licenceUrl": "https://unsplash.com/license",
       "usedIn": [
-        "Home §8 training zones"
+        "Home §8 training zones",
+        "Member app Home (workout card background, decorative)"
       ],
       "placeholder": true
     },

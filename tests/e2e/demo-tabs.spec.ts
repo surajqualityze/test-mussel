@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { checkInNext, collectErrors, diagnostic, expectDataChecksPass, openDev, openVisits, region, revision, saved, signedInAs, signInAs } from "./demo";
+import { checkInNext, collectErrors, diagnostic, expectDataChecksPass, openDev, openVisits, pinDemoClock, pinDemoClockFromPanel, region, revision, saved, signedInAs, signInAs } from "./demo";
 
 // Two tabs of one browser (one Playwright context: shared localStorage, storage events and
 // BroadcastChannel), as a reviewer would have them (FRONTEND-DATA-STRATEGY §4, C-57).
 
 test.describe("two tabs", () => {
+  // Check-ins need gym hours: every test starts on the pinned demo clock (DEMO_NOW).
+  test.beforeEach(async ({ context }) => pinDemoClock(context));
+
   test("a sign-in, a clock change and a data change in one tab show in the other", async ({ context, page: a }) => {
     const errors = collectErrors(a);
     await openDev(a);
@@ -15,16 +18,23 @@ test.describe("two tabs", () => {
     const owner = await signInAs(a, "Owner");
     await expect.poll(() => signedInAs(b)).toBe(`Signed in as ${owner}`);
 
-    const clockB = region(b, "Demo clock");
-    await region(a, "Demo clock").getByRole("button", { name: "+1 hour" }).click();
-    await expect(clockB.getByText("Pinned", { exact: true })).toBeVisible();
-    await region(a, "Demo clock").getByRole("button", { name: "Back to real time" }).click();
-    await expect(clockB.getByText("Real time", { exact: true })).toBeVisible();
-
+    // The check-in runs on the pinned demo clock, inside gym hours, before the clock goes back to real time.
     await checkInNext(a);
     const checkedIn = (await region(a, "Inside now (demo helper)").getByText(/checked in \(demo\)\.$/).innerText()).replace(/ checked in \(demo\)\.$/, "");
     await expect.poll(() => revision(b)).toBe(await revision(a));
     await expect(b.getByRole("list", { name: "Members inside now" })).toContainText(checkedIn);
+
+    const clockB = region(b, "Demo clock");
+    const demoNowB = () => clockB.getByText(/^Demo now:/).innerText();
+    const before = await demoNowB();
+    await region(a, "Demo clock").getByRole("button", { name: "+1 hour" }).click();
+    await expect.poll(demoNowB).not.toBe(before);
+    await expect(clockB.getByText("Pinned", { exact: true })).toBeVisible();
+    await region(a, "Demo clock").getByRole("button", { name: "Back to real time" }).click();
+    await expect(clockB.getByText("Real time", { exact: true })).toBeVisible();
+    // Pinned again from tab A, with the panel's own control.
+    await pinDemoClockFromPanel(a);
+    await expect(clockB.getByText("Pinned", { exact: true })).toBeVisible();
 
     expect(errors).toEqual([]);
   });
@@ -48,6 +58,7 @@ test.describe("two tabs", () => {
 });
 
 test.describe("simultaneous writes (C-57 E8)", () => {
+  test.beforeEach(async ({ context }) => pinDemoClock(context)); // check-ins need gym hours
   // Accepted limitation: two tabs saving at nearly the same moment can lose one update. What must
   // never happen is corruption: every saved copy passes every record, integrity and business check.
   test("writes from two tabs at the same moment never corrupt the data", async ({ context, page: a }) => {

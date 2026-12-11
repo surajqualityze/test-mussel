@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 // Helpers for the browser-demo specs (F2e.5, C-57). They drive the dev pages the way a reviewer
 // does: the "Demo data" menu, the panels, and localStorage only to read what was saved.
@@ -7,6 +7,41 @@ export const DEV = "/admin/_dev?mockLatency=none";
 export const OUTBOX = "/admin/_dev/outbox?mockLatency=none";
 export const DATA_KEY = "musclehub:demo:v1:data";
 export const OUTBOX_KEY = "musclehub:demo:v1:outbox";
+export const CLOCK_KEY = "musclehub:demo:v1:clock";
+
+/**
+ * A fixed demo "now" inside gym hours: Friday 4 Dec 2026, 10:30 in the gym's time zone (demo
+ * hours 06:00–22:00 Mon–Sat). Specs that check members in pin the demo clock here, so they pass
+ * at any real time of day; the opening-hours rule itself is unchanged.
+ */
+export const DEMO_NOW = "2026-12-04T05:00:00.000Z";
+export const DEMO_NOW_GYM_LOCAL = "2026-12-04T10:30";
+
+/**
+ * Pins the demo clock to DEMO_NOW before any page of this context loads, so the seed is generated
+ * for that day too. Only when nothing is pinned yet: a test that changes the clock keeps its change
+ * across reloads.
+ */
+export async function pinDemoClock(context: BrowserContext) {
+  await context.addInitScript(
+    ([key, now]) => {
+      try {
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify({ fixedNow: now }));
+      } catch {
+        // Storage blocked: the test pins the clock from the panel instead (pinDemoClockFromPanel).
+      }
+    },
+    [CLOCK_KEY, DEMO_NOW] as const,
+  );
+}
+
+/** Pins the demo clock to DEMO_NOW from the "Demo clock" panel, the way a reviewer would. */
+export async function pinDemoClockFromPanel(page: Page) {
+  const panel = region(page, "Demo clock");
+  await panel.getByLabel("Pin the demo clock to (gym-local)").fill(DEMO_NOW_GYM_LOCAL);
+  await panel.getByRole("button", { name: "Pin", exact: true }).click();
+  await expect(panel.getByText("Pinned", { exact: true })).toBeVisible();
+}
 
 /** Console errors and uncaught exceptions, React hydration errors included (AC-FDS-07). */
 export function collectErrors(page: Page): string[] {

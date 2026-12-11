@@ -35,7 +35,7 @@ export function ThemeToggle() {
             )}
           >
             <Icon aria-hidden className="size-4" />
-            {label}
+            <span className="max-sm:sr-only">{label}</span>
           </button>
         );
       })}

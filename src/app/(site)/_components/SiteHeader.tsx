@@ -10,7 +10,7 @@ import { clsx as cn } from "clsx";
 import { prefetchFor, siteCtas, siteNav } from "@/content/site/home";
 import { isActive } from "./nav";
 import { ArrowPill } from "./ArrowPill";
-import { Logo } from "./Logo";
+import { Logo } from "@/components/shared/Logo";
 
 const loadMobileMenu = () => import("./MobileMenu");
 const MobileMenu = dynamic(() => loadMobileMenu().then((mod) => mod.MobileMenu), { ssr: false });
