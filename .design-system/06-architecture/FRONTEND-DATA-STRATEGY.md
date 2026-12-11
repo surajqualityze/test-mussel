@@ -73,7 +73,7 @@ export interface AttendanceService {
 | `MembershipsService` | `preview/sell/renew/freeze/extend/cancel_membership`, `member_validity` |
 | `PaymentsService` | `record_payment/refund/reverse/waive`, `member_payments`, `get_receipt` |
 | `AttendanceService` | `attendance_*` functions, live subscription |
-| `WorkoutsService` | library, templates, plans, sessions, `log_sets`, PRs |
+| `WorkoutsService` | library, templates, plans, sessions, `log_sets`, PRs, plus `workout(id)` and `currentWorkout(member)` reads [C-65]. Phase 1A demo: the member-facing part only (exercise, templates, active plan, start, log, finish, abandon, history) |
 | `ProgressService` | body metrics, streaks, achievements |
 | `LeadsService` | `submit_lead`, pipeline |
 | `ExpensesService`, `NotificationsService`, `ReportsService`, `AuditService` | matching functions |
@@ -120,6 +120,7 @@ In Phase 1B, generated database types are mapped to domain types inside `src/ser
 5. **Dates:** the "demo today" and mock clock are resolved on the client after mount, so no server-vs-client date mismatch appears in markup.
 6. **Theme** (admin light/dark) uses `next-themes`, which already handles the pre-hydration class without flashing.
 7. **Verification:** Playwright fails any route that logs a React hydration error (AC-FDS-07).
+8. **The demo runtime loads on demand [C-63].** The auth and member data layers never import `@/services/mock` statically. They call `loadMockRuntime()` (`src/services/mock/load.ts`), which fetches the runtime with one `import()` the first time any data is needed and returns the same services and stores to every caller. Hooks stay "loading" (an accessible `role="status"` skeleton or gate message) until it arrives, then subscribe and refresh, so cross-tab sync and the demo clock work as before. If the download fails, the session gate and the login form show an alert with "Try again"; data blocks show their own "Try again". Retrying goes through the same loader, so there is never a second runtime; nothing retries on its own, and the session check resumes when any caller's retry succeeds. The drawer and the demo menu, also loaded on first use, handle a failed download the same way (`src/lib/use-on-demand.ts`). The demo badge's menu and dev tools (`src/features/demo/data.ts`) load the same runtime when opened. The website's enquiry form already worked this way (§6, C-57 E7). Phase 1B creates the Supabase client at the same seam.
 
 ## 6. Mock implementation details
 

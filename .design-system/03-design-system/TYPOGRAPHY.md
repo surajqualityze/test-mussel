@@ -6,7 +6,7 @@
 |---|---|---|
 | **Geist Sans** (variable, 100–900) | Everything | `next/font` via the `geist` package (`GeistSans`), `display: swap`, CSS variable `--font-sans` |
 | **Geist Mono** (variable) | Codes (`MH-00001`, receipt numbers), tabular data in exports | `GeistMono`, variable `--font-mono` |
-| **Dot-matrix numerals** [Proposed] | Member app hero stats (ref 5, ref 10) | Use **Geist Pixel** (verified at F1: `geist` 1.9.2 ships `geist/font/pixel`; load it only when F9 needs it); otherwise render hero numbers in Geist Mono 500 with `font-variant-numeric: tabular-nums`. Never a third-party novelty font. |
+| **Dot-matrix numerals** [Proposed] | Member app hero stats (ref 5, ref 10) | Use **Geist Pixel** (verified at F1: `geist` 1.9.2 ships `geist/font/pixel`; load it only when F9 needs it); otherwise render hero numbers in Geist Mono 500 with `font-variant-numeric: tabular-nums`. Never a third-party novelty font. **Member app (C-62, F4.2.1):** hero numbers use **Geist Sans 600 with `tabular-nums`**, not Geist Mono: Mono's slashed zero reads as "Ø" in streaks like "0 days". Geist Pixel stays a possible later refinement, checked for a plain zero first. |
 
 Fallback stack: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. Use `next/font`'s `adjustFontFallback` so the fallback metrics match and there is no layout shift on swap.
 

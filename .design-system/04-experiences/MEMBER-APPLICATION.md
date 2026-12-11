@@ -50,6 +50,8 @@ Surface: `data-surface="member"` (dark only, v1) · Primary reference 5; supplem
 
 Loading: skeletons per block; each block loads independently (Suspense boundaries) so one slow query doesn't blank the page.
 
+**Phase 1A build (F4.2.1, C-62).** Built from live demo data: greeting, membership status strip (expiring ≤ 7 days, a queued renewal shown instead of "Renew at reception"), live attendance, gym streak (`progress.memberStreaks`), this week (Mon–Sun, closed days hatched) and visits this month. The workout hero shows the same plan day for today as the Workout tab (WT-7), or "No plan yet" when the gym hasn't assigned a plan (2026-12-11: it was a fixed empty state from F4.2.1, which contradicted the Workout tab once F4.2.2b shipped). **Not shown until their data exists:** the workout streak card, weekly goal, workout bars, fitness progress, achievements, announcements and the bell badge. No "Today ⌄" scope chip (nothing to scope yet). Each block loads and fails on its own, with "Try again". **Phase 1B optimization:** closed days for the week and month grids come from one `gym.dayHours` call per date (about 37 local calls, acceptable for the demo); with Supabase this becomes a single range read of weekly hours plus overrides.
+
 ## 5. QR membership card (`/app/card`)
 - Opens from the FAB as a full-screen sheet (drag down to dismiss).
 - **White panel** with the QR (≥ 260 px, EC level M, quiet zone), member name, `MH-` code, plan and valid-until, status pill. A teal gradient card frame with the MH monogram surrounds it.
@@ -61,6 +63,7 @@ Loading: skeletons per block; each block loads independently (Suspense boundarie
 ## 6. Other screens
 - **Membership:** current plan card with term progress bar (SegmentedBar), start, expiry, days left, status, freeze info; Renewal history timeline; Payments list with receipt links [A-14] (outstanding balance hidden pending Q-07).
 - **Workout:** [WORKOUT-TRACKING](../05-features/WORKOUT-TRACKING.md). Logger is full-height, bottom nav hidden while scrolling down, rest timer capsule.
+  - **Phase 1A build (F4.2.2b, C-65).** `/app/workout`: a workout in progress first (resume banner), then today's plan day as the hero (WT-7) and the whole plan, or "No plan yet". `/app/workout/day/[planDayId]`: the day's exercises in order with sets × reps, rest and notes. `/app/workout/day/[planDayId]/exercise/[exerciseId]`: exercise detail with that day's target. Start and Resume are visible but disabled until the logger (F4.2.2c). Drill-in screens keep the Workout tab active and title. Not yet: "Repeat last workout", "From library", "Empty workout" (D6), page-transition motion.
 - **Library:** [WORKOUT-LIBRARY](../05-features/WORKOUT-LIBRARY.md).
 - **Progress:** [FITNESS-PROGRESS](../05-features/FITNESS-PROGRESS.md).
 - **Attendance:** month calendar with credited days filled cyan (closed days hatched), list of sessions (date, in, out, duration, status: "Completed", "Auto checked out at closing", "Inside now"). Summary: visits this month, average duration (completed visits only), gym streak.

@@ -2,6 +2,8 @@
 
 Curated starter list for the global library [C-19]. Media are placeholders until provided or licensed. Full instruction text (steps, breathing, mistakes, safety, variations) is written per exercise in a single content file written once during implementation: `src/services/fixtures/exercises.json` in Phase 1A (kept permanently [C-37]), which becomes the source for `supabase/seed/exercises.json` in Phase 1B [C-31], following the content template below. **Instructional content must be reviewed by a certified trainer at the gym before publishing** (flag `is_published = false` until reviewed).
 
+> **Phase 1A demo exception [C-65, D3], mock only.** The browser demo publishes ten exercises (Full Body A and B) with general text written for the demo, labelled "Demo content · not reviewed by a trainer". This does not change the rule above: real gym content, and anything seeded in Phase 1B, stays unpublished until a certified trainer reviews it.
+
 Legend: Diff = B beginner / I intermediate / A advanced. Default = sets × reps · rest.
 
 ## Content template (per exercise)

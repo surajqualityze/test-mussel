@@ -1,9 +1,9 @@
 # MuscleHub — Design System & Product Specification
 
-> **Status:** Phase 0 (documentation). No application code exists yet. Next phase: **1A, Frontend** (mock data).
+> **Status (2026-12-11):** Phase 1A, Frontend (demo data), in progress: F1, F2, F3, F4.1, F4.2.1 and F4.2.2a approved; F4.2.2b built and awaiting review ([PROGRESS-TRACKER](09-development/PROGRESS-TRACKER.md)). *Superseded line, kept for history: "Phase 0 (documentation). No application code exists yet."*
 > **Architecture (C-31…C-33):** Supabase is the confirmed *future* backend but is **deferred**. The current phase has no Supabase packages, clients, migrations or env vars, and the app must run without it ([FRONTEND-DATA-STRATEGY](06-architecture/FRONTEND-DATA-STRATEGY.md)); demo data lives in browser `localStorage`, and nothing (website included) launches to production before Phase 1B. Next.js lives at the **repository root** with code in `src/` ([PROJECT-STRUCTURE](08-engineering/PROJECT-STRUCTURE.md)). **pnpm only** (pnpm 10, Node.js 22 LTS): never npm or yarn. Decisions C-31…C-39.
 > **Spelling (C-79, 2026-12-11):** the brand is **MuscleHub** (it replaces "Mussel Hub", C-01). Domain `musclehub.com`. Code, spec and Figma were renamed on 2026-12-11. Only the GitHub repository (`test-mussel`) and the local folder (`mussel-hub`) keep the old name. Any other "Mussel Hub" you find is a leftover; rename it.
-> **Last updated:** 2026-12-03
+> **Last updated:** 2026-12-11
 
 This directory is the **single source of truth** for building MuscleHub, a gym management and fitness tracking platform with three connected experiences:
 

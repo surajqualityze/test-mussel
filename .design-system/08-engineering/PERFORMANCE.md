@@ -12,6 +12,21 @@
 
 Home budget note [C-41]: measured as the gzip size of every JS file the home page loads, excluding the deferred GSAP chunk. The framework floor alone (React DOM + Next.js runtime, measured on F1's static home) is 134.4 KB, so the original 130 KB was unreachable. 160 KB is a strict target: measured and reported after every F3 milestone; raised again only with evidence and owner approval. Keep prioritising code splitting, lazy loading and minimal client JS.
 
+App route note [C-63]: app routes are reported as three figures, and nothing is left out of them for loading late.
+- **Initial**: the gzip size of the `<script src>` files in the route's HTML (the `nomodule` polyfill excluded, as for Home). This is what the 180 KB member-app budget applies to.
+- **Home-ready**: initial plus every script fetched until the screen is usable. For `/app` that is the demo runtime (services, store, seed, rules, zod), which Home's data needs.
+- **Interaction-specific**: what loads on first use of something, such as the drawer or the demo menu.
+
+Measured on a production build, 2026-12-05 (C-63, final, including the load-failure handling):
+
+| Route | Initial | Loaded after hydration | Total when ready | On first use |
+|---|---|---|---|---|
+| `/` | 154,199 B | 49,695 B (GSAP and section motion, deferred by design) | 203,894 B | — |
+| `/app` (Member Home) | **173,331 B** (was 275,780 B) | 77,801 B: demo runtime 41,603, zod 32,042, badge status and helpers 4,156 | **251,132 B** (was 275,780 B) | drawer 15,973 B; demo menu 17,898 B (its "Dev tools" link isn't prefetched) |
+| `/login` | 214,164 B (the forms validate with zod) | 69,068 B (demo runtime for the session check and the badge) | 283,232 B | demo menu as above |
+
+The deferred runtime is Phase 1A only: Phase 1B replaces it with the Supabase client behind the same loader (`src/services/mock/load.ts`), and the Home-ready figure must be measured again then. `tests/unit/app-first-load.test.ts` fails if the runtime, zod, the drawer or the demo menu return to the member app's first load.
+
 ## Browser support policy
 **Baseline Widely available** features need no fallback (modern-web-guidance). Newer features (View Transitions, `text-wrap: pretty`, `@starting-style`, `BarcodeDetector`, Wake Lock) are progressive enhancements with fallbacks. Policy recorded in `AGENTS.md`. Minimum targets: last 2 versions of Chrome/Edge/Firefox, Safari 16.4+ (iOS PWA), Samsung Internet current.
 

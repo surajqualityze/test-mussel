@@ -46,6 +46,7 @@ Member (start, log, finish, history, personal templates), Owner (library templat
 > **Phase note** [C-31]: this section describes the **target** backend (Supabase, Phase 1B). In the current frontend phase the same behaviour is emulated for the UI by the mock service layer ([FRONTEND-DATA-STRATEGY](../06-architecture/FRONTEND-DATA-STRATEGY.md)). The mock is not production functionality, and database-enforced guarantees (RLS, constraints, concurrency, scheduled jobs, email) are verified only in Phase 1B.
 
 - `log_sets(p_gym, p_session, p_sets jsonb)` upserts by `client_id` (batch), validates ownership, returns PR events.
+- **WT-4 activity time** [C-65]: no column and no contract field; `auto_close_stale_workouts()` derives it per in-progress workout as `last_activity_at = greatest(started_at, max(set_logs.updated_at))` over that workout's set logs (the Phase 1A demo stores the same value as `lastActivityAt`). So: no sets logged → `started_at`; warm-up and working sets both count (any insert or update of a set row moves `updated_at`, a retried upsert included); several updates to sets → the latest one; viewing a workout writes nothing and doesn't count. Only `in_progress` workouts are considered; completed and abandoned ones are never touched again. A workout closed as **completed** gets `completed_at = last_activity_at`. Not captured (pending owner decision, C-65): a batch that changes only exercise rows (notes, an exercise added with no sets), and deleting a set, since a deleted row leaves no `updated_at`.
 - PR trigger on `set_logs` (completed, non-warm-up): compare with the current PR rows; supersede and insert.
 - **Offline:** set mutations are written to IndexedDB first with `client_id`s, shown immediately, then flushed in order when online (`log_sets` batches). The server is idempotent by `client_id`; conflicts (same `client_id`) resolve last-write-wins by `updated_at`. Starting/finishing a workout offline queues the same way.
 
@@ -53,6 +54,7 @@ Member (start, log, finish, history, personal templates), Owner (library templat
 Weight 0–500 kg (0.25 increments allowed), reps 0–200, RPE 1–10 in 0.5 steps, duration 1 s–3 h, distance 1–50,000 m. Set numbers contiguous per exercise log (renumbered on delete).
 
 ## 9. Error states
+Codes [C-65]: `MH:WORKOUT_IN_PROGRESS` (WT-1, with the id of the workout to resume), `MH:WORKOUT_NOT_FOUND` (unknown id, or another member's workout), `MH:WORKOUT_NOT_IN_PROGRESS` (logging to, finishing or abandoning a workout that has already ended).
 Sync failure → item stays queued with retry/backoff; a persistent failure shows "Couldn't save 2 sets. Tap to retry." Session not found (deleted elsewhere) → offer "Save as new workout".
 
 ## 10. Edge cases

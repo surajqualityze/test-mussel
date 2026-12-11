@@ -14,13 +14,13 @@ Surface: `data-surface="admin"`, light and dark [C-20] · References 9–10 · D
 | — | Overview | Owner, Receptionist (operational view) |
 | Front desk | Scanner · Attendance | Owner, Receptionist |
 | People | Members · Leads | Owner, Receptionist |
-| Business | Memberships · Plans · Payments · Expenses · Reports | Memberships: both; Plans/Payments ledger/Expenses/Reports: Owner |
+| Business | Memberships · Plans · Payments · Expenses · Reports | Memberships: both; Reports: both (Receptionist: operational reports only, `reports.operational`; money reports need `reports.financial`, Owner) [C-59]; Plans/Payments ledger/Expenses: Owner |
 | Content | Exercises · Templates · Announcements | Owner (Trainer P2: Exercises, Templates) |
 | System | Settings · Staff · Audit log | Owner |
 
 Top bar: page title + breadcrumb, ⌘K command palette, theme toggle, notifications, profile menu (switch to member app if dual role, sign out). The gym switcher slot is reserved (multi-gym Future).
 
-Default landing: Owner → Overview; Receptionist → **Scanner** (their primary tool).
+Default landing: Owner → Overview; Receptionist → **Scanner** (their primary tool). Until F7 builds the scanner, `/admin/scanner` is a "coming soon" screen and the Scanner nav item is disabled [C-59].
 
 ## 3. Overview
 

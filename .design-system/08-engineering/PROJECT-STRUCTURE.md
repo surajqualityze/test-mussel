@@ -46,15 +46,18 @@ src/
 │   │   ├── blog/ blog/[slug]/ blog/category/[category]/
 │   │   ├── contact/ free-trial/ privacy/ terms/
 │   │   └── _components/              site-only sections (Hero, FloatingInfoCards, Bento…)
-│   ├── (auth)/                       login, forgot-password, auth/callback, auth/accept-invite, auth/reset
+│   ├── (auth)/                       login, forgot-password, auth/callback (1B), auth/accept-invite, auth/reset; website surface, demo badge
 │   ├── (member)/app/                 member PWA: data-surface="member"
-│   │   ├── layout.tsx                shell: top bar, bottom nav, drawer
-│   │   ├── page.tsx                  Home
+│   │   ├── layout.tsx                member surface + viewport
+│   │   ├── (shell)/                  route group (no URL segment): SessionGate + MemberShell (top bar, bottom nav, drawer) [C-59]
+│   │   │   └── page.tsx              Home
 │   │   ├── card/ membership/ workout/ library/ progress/ attendance/ profile/ …
 │   │   └── _components/
 │   ├── (admin)/admin/                admin: data-surface="admin" + theme
-│   │   ├── layout.tsx                sidebar, top bar, permissions context
-│   │   ├── page.tsx                  Overview
+│   │   ├── layout.tsx                admin surface + theme
+│   │   ├── (shell)/                  route group (no URL segment): SessionGate + AdminShell (sidebar, top bar); every page except %5Fdev and %5Fdesign [C-59]
+│   │   │   ├── page.tsx              Overview
+│   │   │   └── scanner/ …            module pages
 │   │   ├── scanner/ attendance/ members/[id]/ leads/ memberships/ plans/
 │   │   ├── payments/ expenses/ reports/[report]/ exercises/ templates/
 │   │   ├── announcements/ settings/[section]/ staff/ audit/
