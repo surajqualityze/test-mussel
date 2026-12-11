@@ -88,7 +88,7 @@ export const MH_ERRORS = {
 
   // Attendance
   SESSION_NOT_OPEN: { module: "attendance", enforcedBy: "database", message: "This visit is already closed." },
-  INVALID_QR: { module: "attendance", enforcedBy: "database", message: "This isn't a valid Mussel Hub member QR." },
+  INVALID_QR: { module: "attendance", enforcedBy: "database", message: "This isn't a valid MuscleHub member QR." },
   QR_REVOKED: { module: "attendance", enforcedBy: "database", message: "This QR was replaced. Ask the member to open the latest QR." },
 } as const satisfies Record<string, CatalogueEntry>;
 

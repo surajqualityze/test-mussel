@@ -3,14 +3,14 @@ import { posts, visibleCategories } from "@/content/blog";
 import { JournalListing } from "../_components/blog/JournalListing";
 import { PageHero } from "../_components/PageHero";
 
-const description = "Practical articles on strength training, recovery and getting started at the gym, from Mussel Hub.";
+const description = "Practical articles on strength training, recovery and getting started at the gym, from MuscleHub.";
 
 export const metadata: Metadata = {
   title: "Journal",
   description,
   alternates: { canonical: "/blog" },
-  openGraph: { type: "website", title: "Journal · Mussel Hub", description, url: "/blog", siteName: "Mussel Hub", locale: "en_IN" },
-  twitter: { card: "summary", title: "Journal · Mussel Hub", description },
+  openGraph: { type: "website", title: "Journal · MuscleHub", description, url: "/blog", siteName: "MuscleHub", locale: "en_IN" },
+  twitter: { card: "summary", title: "Journal · MuscleHub", description },
 };
 
 /** /blog (PUBLIC-WEBSITE §2 Blog, SEO §6): every visible article, newest featured. */

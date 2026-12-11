@@ -1,6 +1,6 @@
 # Storage Strategy
 
-> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that Mussel Hub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A, media uses `public/placeholders/` and in-memory object URLs.
+> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that MuscleHub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A, media uses `public/placeholders/` and in-memory object URLs.
 
 ## Buckets (Supabase Storage)
 

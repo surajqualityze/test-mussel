@@ -130,7 +130,7 @@ Tables: `member_qr_credentials`, `scan_events`, `attendance_sessions`, `daily_at
 
 ### QR credential and payload
 - Token: `mh1_` + base64url(32 random bytes) = 256-bit secret. Encoded **as-is** in the QR (alphanumeric mode not applicable; byte mode, about 47 chars, EC level M, version ~4).
-- The `mh1_` prefix lets the scanner reject non-Mussel-Hub QR codes client-side before calling the server, and allows a future format version.
+- The `mh1_` prefix lets the scanner reject non-MuscleHub QR codes client-side before calling the server, and allows a future format version.
 - No member ID, name, phone or expiry date in the payload. Validity is always decided by the server at scan time.
 - Generated in `create_member` [R-MEM-03]; regenerated via `regenerate_member_qr` (revokes the old one first, same transaction).
 
@@ -172,7 +172,7 @@ Tables: `member_qr_credentials`, `scan_events`, `attendance_sessions`, `daily_at
 | Camera unavailable | "Camera not available. Use search to check members in." |
 | Network offline | Scanner pauses: "Offline. Check-ins need a connection." No offline check-in (validity must be server-checked). Manual paper fallback note shown. |
 | Timeout > 5 s | "Still checking…" then "Couldn't reach the server. Try again." Retry re-sends the same request id; the server is idempotent per duplicate window. |
-| Non-Mussel-Hub QR | "This isn't a Mussel Hub member QR." (client-side, not logged as a scan) |
+| Non-MuscleHub QR | "This isn't a MuscleHub member QR." (client-side, not logged as a scan) |
 | `forbidden` | "Your account can't check members in." |
 
 ## 10. Edge cases

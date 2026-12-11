@@ -12,10 +12,10 @@ import { SpaceIntro } from "./_components/SpaceIntro";
 import { TrainingFit } from "./_components/TrainingFit";
 import { TrainingZones } from "./_components/TrainingZones";
 
-// SEO title pattern is "Mussel Hub · Gym in {Locality}, {City}" (SEO §2); the locality is not
+// SEO title pattern is "MuscleHub · Gym in {Locality}, {City}" (SEO §2); the locality is not
 // supplied yet (Q-01), so the title stays generic until it is.
 export const metadata: Metadata = {
-  title: { absolute: "Mussel Hub · Premium strength gym" },
+  title: { absolute: "MuscleHub · Premium strength gym" },
   description: "A premium strength gym for people who show up. Book a free trial day.",
 };
 

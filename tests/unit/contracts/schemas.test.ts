@@ -147,7 +147,7 @@ describe("gym settings (GYM-SETTINGS §8)", () => {
     fails(weekHoursSchema, [...week.slice(0, 6), { ...week[0] }]);
   });
   it("checks PIN, coordinates and https links", () => {
-    const base = { name: "Mussel Hub", address: {}, latitude: null, longitude: null, phone: "", whatsapp: "", email: "" };
+    const base = { name: "MuscleHub", address: {}, latitude: null, longitude: null, phone: "", whatsapp: "", email: "" };
     expect(gymProfileSchema.safeParse(base).success).toBe(true);
     fails(gymProfileSchema, { ...base, address: { postalCode: "12345" } }, "address.postalCode");
     fails(gymProfileSchema, { ...base, latitude: 91 }, "latitude");
@@ -233,7 +233,7 @@ describe("attendance (QR-ATTENDANCE §8)", () => {
 });
 
 describe("leads (LEADS-AND-ENQUIRIES §8, LD-2)", () => {
-  const lead = { gymSlug: "mussel-hub", type: "enquiry", fullName: "Ravi", phone: "+91 90000 00002", consent: true };
+  const lead = { gymSlug: "musclehub", type: "enquiry", fullName: "Ravi", phone: "+91 90000 00002", consent: true };
   it("accepts a minimal enquiry", () => expect(leadSubmissionSchema.parse(lead)).toMatchObject({ phone: "+919000000002", email: null, message: null }));
   it.each([
     [{ ...lead, consent: false }, "consent"],
@@ -281,8 +281,8 @@ describe("schemas are idempotent", () => {
     ["createMember", createMemberSchema, member],
     ["recordPayment", recordPaymentSchema, { membershipId: id(7), idempotencyKey: id(8), amount: 150_000, method: "upi", paidOn: today, reference: " UTR 123456 ", notes: " " }],
     ["sellMembership", sellMembershipSchema, { memberId: id(3), planId: id(4), startDate: today, idempotencyKey: id(5), discount: { type: "custom", kind: "percent", value: 10, reason: " Festival offer " } }],
-    ["leadSubmission", leadSubmissionSchema, { gymSlug: "mussel-hub", type: "free_trial", fullName: " Ravi ", phone: "9000000002", email: " R@Example.com ", consent: true }],
-    ["gymProfile", gymProfileSchema, { name: "Mussel Hub", address: { postalCode: "" }, latitude: 12.97, longitude: 77.59, phone: "9000000003", whatsapp: null, email: null }],
+    ["leadSubmission", leadSubmissionSchema, { gymSlug: "musclehub", type: "free_trial", fullName: " Ravi ", phone: "9000000002", email: " R@Example.com ", consent: true }],
+    ["gymProfile", gymProfileSchema, { name: "MuscleHub", address: { postalCode: "" }, latitude: 12.97, longitude: 77.59, phone: "9000000003", whatsapp: null, email: null }],
     ["attendanceCorrection", attendanceCorrectionSchema, { reason: " Missed scan ", change: { kind: "close", sessionId: id(10), checkOutAt: "2026-12-04T20:00:00+05:30" } }],
   ];
   it.each(cases)("%s", (_name, schema, input) => {

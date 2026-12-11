@@ -258,7 +258,7 @@ function ProblemList({ problems, total }: { problems: DemoProblem[]; total: numb
 const REJECTIONS: Record<Extract<ImportResult, { ok: false }>["reason"], string> = {
   "too-large": "The file is too large.",
   "not-json": "The file isn't valid JSON.",
-  "not-demo": "This isn't a Mussel Hub demo data file.",
+  "not-demo": "This isn't a MuscleHub demo data file.",
   version: "The file was made by another version of the demo.",
   invalid: "The file has problems, so nothing was imported.",
 };
@@ -301,7 +301,7 @@ export function DataPanel() {
             setFeedback(result.ok ? { ok: true, text: "Demo data reset. The outbox was cleared and every tab signed out; the clock was kept." } : { ok: false, text: result.message });
           }}
         />
-        <Button size="sm" variant="secondary" onClick={() => downloadText(`mussel-hub-demo-${new Date().toISOString().slice(0, 10)}.json`, exportDemo())}>
+        <Button size="sm" variant="secondary" onClick={() => downloadText(`musclehub-demo-${new Date().toISOString().slice(0, 10)}.json`, exportDemo())}>
           <Download aria-hidden />
           Export demo data
         </Button>

@@ -9,7 +9,7 @@ Capture website and walk-in enquiries, follow up, and measure conversion to memb
 Anonymous visitor (submit), Owner and Receptionist (manage), Owner (export, conversion reports).
 
 ## 3. User flows
-- **Website forms:** `/contact` (enquiry) and `/free-trial` (free trial) + compact enquiry on `/plans`. Fields: name*, phone*, email, interested plan, preferred time (Morning / Afternoon / Evening), message, consent checkbox* ("I agree to be contacted by Mussel Hub about my enquiry"). Success state replaces the form inline: "Thanks, {first name}. We'll call you within one working day." + WhatsApp link if configured.
+- **Website forms:** `/contact` (enquiry) and `/free-trial` (free trial) + compact enquiry on `/plans`. Fields: name*, phone*, email, interested plan, preferred time (Morning / Afternoon / Evening), message, consent checkbox* ("I agree to be contacted by MuscleHub about my enquiry"). Success state replaces the form inline: "Thanks, {first name}. We'll call you within one working day." + WhatsApp link if configured.
 - **Manual lead:** admin → Leads → New (walk-in, phone, WhatsApp, referral, social).
 - **Pipeline:** board or list views by status: New → Contacted → Trial scheduled → Trial done → Converted / Lost. Drag or a select changes status (logs activity). Follow-up date; overdue follow-ups highlighted.
 - **Activity:** notes and call logs on the lead timeline.

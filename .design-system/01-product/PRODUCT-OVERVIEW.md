@@ -1,8 +1,8 @@
 # Product Overview
 
-## What Mussel Hub is
+## What MuscleHub is
 
-Mussel Hub is a gym operating system for one independent Indian gym at launch, with room to grow to several gyms and branches. It replaces three things the gym does today with paper, WhatsApp and spreadsheets:
+MuscleHub is a gym operating system for one independent Indian gym at launch, with room to grow to several gyms and branches. It replaces three things the gym does today with paper, WhatsApp and spreadsheets:
 
 1. **Being found and chosen.** A premium, SEO-strong website that wins local searches ("gym near me", "gym in <area>") and turns visitors into enquiries.
 2. **Running the floor.** Each member gets a unique QR card. Reception scans it to check the member in and out, and the system knows who is inside, who is valid, and who owes money.

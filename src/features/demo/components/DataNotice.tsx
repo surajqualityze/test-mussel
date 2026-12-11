@@ -32,7 +32,7 @@ export function DataNotice() {
         {persistentNote && <p>{persistentNote}</p>}
       </div>
       {unreadable && (
-        <Button size="sm" variant="secondary" onClick={() => downloadText("mussel-hub-unreadable-demo-data.txt", unreadable, "text/plain")}>
+        <Button size="sm" variant="secondary" onClick={() => downloadText("musclehub-unreadable-demo-data.txt", unreadable, "text/plain")}>
           <Download aria-hidden />
           Download what was saved
         </Button>

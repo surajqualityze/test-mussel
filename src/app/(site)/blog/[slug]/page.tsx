@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       title: post.title,
       description: post.description,
       url,
-      siteName: "Mussel Hub",
+      siteName: "MuscleHub",
       locale: "en_IN",
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,

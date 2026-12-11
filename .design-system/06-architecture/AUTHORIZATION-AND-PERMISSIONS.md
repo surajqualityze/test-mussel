@@ -1,6 +1,6 @@
 # Authorization and Permissions
 
-> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that Mussel Hub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A the role matrix in §2 is mirrored in `src/lib/permissions/matrix.ts` and used **for UI gating only**. There is no real enforcement until Phase 1B, so mock deployments must never hold real personal data.
+> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that MuscleHub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A the role matrix in §2 is mirrored in `src/lib/permissions/matrix.ts` and used **for UI gating only**. There is no real enforcement until Phase 1B, so mock deployments must never hold real personal data.
 
 Permissions are enforced **in Postgres** [C-28]. The UI hides what a user can't do, purely for clarity. Hiding is never the control.
 

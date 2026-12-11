@@ -18,7 +18,7 @@ import { articleJsonLd, blogSitemapEntries, jsonLdString, ogImage } from "@/cont
 import { siteUrl } from "@/lib/site-url";
 
 const post = (slug: string, date: string, draft: boolean, category: CategoryName = "Training"): PostMeta => ({
-  slug, title: slug, description: "d", date, author: "Mussel Hub team", category, cover: "blogOverload", readMinutes: 3, tags: [], draft,
+  slug, title: slug, description: "d", date, author: "MuscleHub team", category, cover: "blogOverload", readMinutes: 3, tags: [], draft,
 });
 
 describe("blog index (A-26, C-45)", () => {
@@ -101,12 +101,12 @@ describe("blog SEO (SEO §2–4)", () => {
   });
 
   it("never uses localhost or a deployment URL on production", () => {
-    const prod = { VERCEL_ENV: "production", VERCEL_URL: "mussel-abc.vercel.app" };
+    const prod = { VERCEL_ENV: "production", VERCEL_URL: "muscle-abc.vercel.app" };
     expect(() => siteUrl(prod)).toThrow(/NEXT_PUBLIC_SITE_URL/);
     expect(() => siteUrl({ ...prod, NEXT_PUBLIC_SITE_URL: "http://localhost:3000" })).toThrow();
-    expect(() => siteUrl({ ...prod, NEXT_PUBLIC_SITE_URL: "https://mussel-abc.vercel.app" })).toThrow();
+    expect(() => siteUrl({ ...prod, NEXT_PUBLIC_SITE_URL: "https://muscle-abc.vercel.app" })).toThrow();
     expect(() => siteUrl({ ...prod, NEXT_PUBLIC_SITE_URL: "not a url" })).toThrow();
-    expect(siteUrl({ ...prod, NEXT_PUBLIC_SITE_URL: "https://musselhub.example/" })).toBe("https://musselhub.example");
+    expect(siteUrl({ ...prod, NEXT_PUBLIC_SITE_URL: "https://musclehub.example/" })).toBe("https://musclehub.example");
   });
 
   it("gives drafts no structured data", () => {
@@ -120,8 +120,8 @@ describe("blog SEO (SEO §2–4)", () => {
       headline: "p",
       datePublished: "2026-01-01",
       dateModified: "2026-02-01",
-      author: { "@type": "Organization", name: "Mussel Hub" },
-      publisher: { "@type": "Organization", name: "Mussel Hub" },
+      author: { "@type": "Organization", name: "MuscleHub" },
+      publisher: { "@type": "Organization", name: "MuscleHub" },
       url: "https://example.test/blog/p",
     });
     expect(JSON.stringify(ld)).not.toMatch(/rating|review|Person/i);

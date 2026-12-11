@@ -5,7 +5,7 @@
 // Browser only: using it on the server throws (C-51). Importing it is fine, because client
 // components are also rendered on the server; nothing reads storage until after mount.
 
-export const DEMO_PREFIX = "mussel-hub:demo:v1:";
+export const DEMO_PREFIX = "musclehub:demo:v1:";
 export const demoKey = (name: "data" | "session" | "clock" | "outbox") => `${DEMO_PREFIX}${name}`;
 
 export interface KeyValueStorage {
@@ -29,7 +29,7 @@ export function memoryStorage(initial: Record<string, string> = {}): KeyValueSto
 export function assertBrowser(what: string): void {
   if (typeof window === "undefined") {
     throw new Error(
-      `Mussel Hub: ${what} runs in the browser only. Demo data lives in localStorage and must be read after mount, ` +
+      `MuscleHub: ${what} runs in the browser only. Demo data lives in localStorage and must be read after mount, ` +
         "never during server rendering (FRONTEND-DATA-STRATEGY §5).",
     );
   }

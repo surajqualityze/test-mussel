@@ -32,7 +32,7 @@ describe("demo store: loading", () => {
     const snap = store.getSnapshot();
     expect(snap).toMatchObject({ status: "ready", revision: 0, notice: "seeded" });
     expect(snap.data.members).toHaveLength(40);
-    expect(JSON.parse(storage.get(KEY)!)).toMatchObject({ kind: "mussel-hub-demo", schemaVersion: SCHEMA_VERSION, seedVersion: SEED_VERSION });
+    expect(JSON.parse(storage.get(KEY)!)).toMatchObject({ kind: "musclehub-demo", schemaVersion: SCHEMA_VERSION, seedVersion: SEED_VERSION });
   });
 
   it("reuses saved data on the next visit", () => {
@@ -63,7 +63,7 @@ describe("demo store: loading", () => {
     expect(snap.data.memberships.length).toBeGreaterThan(0);
   });
 
-  it.each([["{not json"], [JSON.stringify({ kind: "something-else" })], [JSON.stringify({ kind: "mussel-hub-demo", schemaVersion: 1, seedVersion: SEED_VERSION, createdAt: "x", revision: 0, data: { members: "oops" } })]])(
+  it.each([["{not json"], [JSON.stringify({ kind: "something-else" })], [JSON.stringify({ kind: "musclehub-demo", schemaVersion: 1, seedVersion: SEED_VERSION, createdAt: "x", revision: 0, data: { members: "oops" } })]])(
     "rebuilds instead of crashing on unreadable data %#",
     (text) => {
       const storage = memoryStorage({ [KEY]: text });

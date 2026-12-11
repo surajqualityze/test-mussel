@@ -1,6 +1,6 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
-// The demo clock setting, saved under `mussel-hub:demo:v1:clock` (FRONTEND-DATA-STRATEGY §6):
+// The demo clock setting, saved under `musclehub:demo:v1:clock` (FRONTEND-DATA-STRATEGY §6):
 // real time, or "now" pinned to a fixed instant. Every tab of this browser shares it: a change
 // here notifies this tab at once, and other tabs through the `storage` event on the clock key
 // (C-57, F2e). Reset and import leave it as it is (E2, E3).

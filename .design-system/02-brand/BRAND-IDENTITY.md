@@ -4,9 +4,9 @@
 
 ## Name
 
-- **Mussel Hub.** Two words, both capitalised, intentional spelling [C-01]. The name is a deliberate pun; it is never "corrected".
+- **MuscleHub.** One word, capital M and H [C-79]. It replaces the earlier name "Mussel Hub" (C-01, superseded).
 - Short form in tight UI: **MH** (monogram, favicon, app icon). The member code prefix `MH-` shares it.
-- Code identifiers: `mussel-hub` (repo, package), `musselhub` (no separator only where a separator is illegal).
+- Code identifiers: `musclehub` (package name, slugs, storage keys, file names), `MuscleHub` where PascalCase is needed. The GitHub repository (`test-mussel`) and the local folder (`mussel-hub`) keep their old names until the owner renames them.
 
 ## Positioning
 
@@ -30,7 +30,7 @@
 
 ## Interim wordmark [Proposed]
 
-- Geist Sans, weight 700, tracking `-0.04em`, set as `MUSSEL HUB` uppercase **or** `.mussel hub` lowercase with a lime dot. The lime-dot device echoes reference 1's `.T` motif without copying it.
+- Geist Sans, weight 700, tracking `-0.04em`, set as `MUSCLEHUB` uppercase **or** `.musclehub` lowercase with a lime dot. The lime-dot device echoes reference 1's `.T` motif without copying it.
 - Monogram: `MH` in Geist 700, tracking `-0.06em`, on a lime square with radius 22% (app icon) or a near-black circle (favicon).
 - Clear space: the cap height on all sides. Minimum width 88 px (wordmark) and 16 px (monogram).
 - **Never:** outline it, add gradients, stretch it, or put lime text on white (contrast fails; see [COLOR-TOKENS](../03-design-system/COLOR-TOKENS.md)).

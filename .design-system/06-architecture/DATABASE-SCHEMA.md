@@ -1,6 +1,6 @@
 # Database Schema
 
-> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that Mussel Hub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. Domain types in `src/types/domain/<area>.ts` are derived from this schema now; the migrations are written in Phase 1B.
+> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that MuscleHub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. Domain types in `src/types/domain/<area>.ts` are derived from this schema now; the migrations are written in Phase 1B.
 
 PostgreSQL on Supabase. This is a **design**, not a migration: no migration files are created in Phase 0. Column types are normative; names may be refined but changes must be reflected here first.
 
@@ -91,7 +91,7 @@ outbox_status       : queued | sending | sent | failed
 |---|---|---|
 | id | uuid pk | |
 | slug | citext unique not null | |
-| name | text not null | "Mussel Hub" |
+| name | text not null | "MuscleHub" |
 | legal_name | text | Receipts |
 | timezone | text not null default `'Asia/Kolkata'` | |
 | currency | char(3) not null default `'INR'` | |

@@ -1,6 +1,6 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is Supabase Auth (Phase 1B).
 //
-// The demo session, saved under `mussel-hub:demo:v1:session` (C-35). It holds who is signed in
+// The demo session, saved under `musclehub:demo:v1:session` (C-35). It holds who is signed in
 // and when they were last active, plus recent failed sign-ins for the emulated rate limit
 // (C-53 D3). Anyone can edit it with browser dev tools: it protects nothing.
 

@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   // Resolves relative canonical and Open Graph URLs (SEO §2; domain pending, Q-03).
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Mussel Hub",
-    template: "%s · Mussel Hub",
+    default: "MuscleHub",
+    template: "%s · MuscleHub",
   },
-  description: "Mussel Hub gym platform (Phase 1A frontend build).",
+  description: "MuscleHub gym platform (Phase 1A frontend build).",
   // Phase 1A: nothing is launched publicly [C-34]; keep every route out of search indexes.
   robots: { index: false, follow: false },
 };

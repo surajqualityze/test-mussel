@@ -14,7 +14,7 @@ export const SCHEMA_VERSION = 1;
 /** Bump when the seed data changes. 2: membership, payment and attendance history (C-52). */
 export const SEED_VERSION = 2;
 
-export const DEMO_KIND = "mussel-hub-demo";
+export const DEMO_KIND = "musclehub-demo";
 
 const tableShape = Object.fromEntries(demoTables.map((t) => [t, z.array(z.record(z.string(), z.unknown()))])) as Record<
   (typeof demoTables)[number],

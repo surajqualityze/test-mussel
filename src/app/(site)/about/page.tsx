@@ -11,7 +11,7 @@ import { SiteMotion } from "../_components/SiteMotion";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Mussel Hub is a strength gym for everyone who walks in, from first session to personal best.",
+  description: "MuscleHub is a strength gym for everyone who walks in, from first session to personal best.",
 };
 
 /**

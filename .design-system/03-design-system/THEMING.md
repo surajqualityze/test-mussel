@@ -31,7 +31,7 @@ The website is light-first with explicit black **sections** (a section sets `dat
 
 shadcn components read `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`, `--border`, `--input`, `--ring`, `--chart-1…5`, `--sidebar-*`. **We alias them once**, per surface, to our semantic tokens:
 
-| shadcn | Mussel Hub semantic |
+| shadcn | MuscleHub semantic |
 |---|---|
 | `--background` | `--bg` |
 | `--foreground` | `--fg` |

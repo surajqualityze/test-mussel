@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/category/[ca
     title,
     description: category.description,
     alternates: { canonical: url },
-    openGraph: { type: "website", title: `${title} · Mussel Hub`, description: category.description, url, siteName: "Mussel Hub", locale: "en_IN" },
-    twitter: { card: "summary", title: `${title} · Mussel Hub`, description: category.description },
+    openGraph: { type: "website", title: `${title} · MuscleHub`, description: category.description, url, siteName: "MuscleHub", locale: "en_IN" },
+    twitter: { card: "summary", title: `${title} · MuscleHub`, description: category.description },
   };
 }
 

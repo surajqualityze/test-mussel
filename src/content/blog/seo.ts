@@ -21,7 +21,7 @@ export function ogImage(post: PostMeta) {
  */
 export function articleJsonLd(post: PostMeta, env?: Env) {
   if (post.draft) return null;
-  const org = { "@type": "Organization", name: "Mussel Hub", url: absoluteUrl("/", env) };
+  const org = { "@type": "Organization", name: "MuscleHub", url: absoluteUrl("/", env) };
   const url = absoluteUrl(`/blog/${post.slug}`, env);
   return {
     "@context": "https://schema.org",
@@ -33,7 +33,7 @@ export function articleJsonLd(post: PostMeta, env?: Env) {
     dateModified: post.updated ?? post.date,
     // Only the house byline is a known entity; any other author is left out rather than guessed
     // as a Person or an Organization.
-    ...(post.author === "Mussel Hub team" && { author: org }),
+    ...(post.author === "MuscleHub team" && { author: org }),
     publisher: org,
     mainEntityOfPage: url,
     url,

@@ -50,7 +50,7 @@ export async function headerBackdropContrast(page: Page): Promise<BackdropContra
   const targets = await page.evaluate(() => {
     const header = document.querySelector<HTMLElement>("[data-site-header]")!;
     const items = [
-      ...header.querySelectorAll<HTMLElement>('a[aria-label="Mussel Hub home"] span:last-child, nav[aria-label="Primary"] a, a[href="/login"]'),
+      ...header.querySelectorAll<HTMLElement>('a[aria-label="MuscleHub home"] span:last-child, nav[aria-label="Primary"] a, a[href="/login"]'),
     ].filter((el) => el.getClientRects().length > 0 && el.offsetParent !== null);
     return items.map((el) => {
       const r = el.getBoundingClientRect();

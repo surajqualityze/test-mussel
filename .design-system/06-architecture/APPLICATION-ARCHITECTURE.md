@@ -13,7 +13,7 @@ Browser / PWA ──►│ Next.js App Router (repo root, code in src/)         
                  │  (in the browser)        SessionGate (client-side demo gating)        │
                  └──────────────────────────────────┬───────────────────────────────────┘
                                                     ▼  after mount only (hydration-safe)
-                 Browser localStorage  "mussel-hub:demo:v1:*"  seeded from src/services/fixtures
+                 Browser localStorage  "musclehub:demo:v1:*"  seeded from src/services/fixtures
                  cross-tab live updates via storage events + BroadcastChannel
                  No database, no Supabase, no server-side data store, no email, no scheduled jobs.
                  "Demo data" badge on every page that uses demo data.
@@ -73,7 +73,7 @@ Each group has its own root layout that sets `data-surface` ([THEMING](../03-des
 - **Every query and RPC takes `gym_id` explicitly.** No implicit "the gym".
 - **Future multi-gym:**
   - Add `organizations` (id, name) and `gyms.organization_id`.
-  - Resolution by subdomain (`<gym>.musselhub.in`) or path (`/g/<slug>/…`) in `src/proxy.ts`, stored in a request header and a cookie for staff with multiple gyms.
+  - Resolution by subdomain (`<gym>.musclehub.com`) or path (`/g/<slug>/…`) in `src/proxy.ts`, stored in a request header and a cookie for staff with multiple gyms.
   - Staff can hold roles at several gyms (`gym_staff` already keyed by `gym_id, user_id`). A gym switcher appears in the admin sidebar when a user has more than one.
   - Members are per gym (`members.gym_id`). A person at two branches has two member rows linked to one `user_id`. Cross-branch access ("all-branch plans") becomes a plan attribute later, checked in `member_validity()`.
   - Organisation-level owner role and consolidated reports aggregate across `gym_id`s the user owns.

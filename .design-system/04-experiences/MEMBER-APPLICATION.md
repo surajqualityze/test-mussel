@@ -70,7 +70,7 @@ Loading: skeletons per block; each block loads independently (Suspense boundarie
 Tokens: [COLOR-TOKENS §3.2](../03-design-system/COLOR-TOKENS.md). Hero numbers dot-matrix/mono; segmented bars and capsules for progress; thin cyan line charts; photography blurred behind hero cards only; everything else solid teal surfaces. No lime except the logo dot [C-20].
 
 ## 8. PWA
-- `manifest.webmanifest`: name "Mussel Hub", short_name "Mussel Hub", `start_url: /app`, `display: standalone`, `background_color: #050B0C`, `theme_color: #050B0C`, icons 192/512 + maskable, shortcuts: "Show my QR" (`/app/card`), "Start workout".
+- `manifest.webmanifest`: name "MuscleHub", short_name "MuscleHub", `start_url: /app`, `display: standalone`, `background_color: #050B0C`, `theme_color: #050B0C`, icons 192/512 + maskable, shortcuts: "Show my QR" (`/app/card`), "Start workout".
 - Service worker: app-shell and static assets cache-first; API never cached except the QR token (IndexedDB) and library pages (stale-while-revalidate); offline fallback page.
 - Install prompt: a gentle card on the 2nd visit (Android `beforeinstallprompt`; iOS instructions sheet).
 

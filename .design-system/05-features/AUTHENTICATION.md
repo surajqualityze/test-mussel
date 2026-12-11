@@ -12,7 +12,7 @@ Anonymous (sign-in pages), Member, Receptionist, Owner, Trainer (P2). Owner mana
 ### Member invitation [C-12]
 1. Staff create the member (email required for an invite) → **Send invite** (default on).
 2. Server action checks `members.invite`, calls Supabase Auth admin `inviteUserByEmail(email, { data: { gym_id, member_id }, redirectTo: /auth/accept-invite })`, sets `members.user_id`, `invite_status = invited`.
-3. Member opens the email (Resend-delivered, Mussel Hub branded) → `/auth/accept-invite` → sets password (min 10 chars, strength meter, HIBP leaked check) → accepts privacy terms and health-data consent (Q-04) → `invite_status = accepted`, `health_consent_at` set → lands on `/app` with a 3-card welcome (QR card, today's workout, install app).
+3. Member opens the email (Resend-delivered, MuscleHub branded) → `/auth/accept-invite` → sets password (min 10 chars, strength meter, HIBP leaked check) → accepts privacy terms and health-data consent (Q-04) → `invite_status = accepted`, `health_consent_at` set → lands on `/app` with a 3-card welcome (QR card, today's workout, install app).
 4. Invite expiry 7 days [A-18]; **Resend invite** issues a new link (old invalid).
 
 ### Sign in
@@ -59,7 +59,7 @@ Profile → Sign out (current device) / Sign out everywhere. **Never** triggered
 
 ### 7a. Phase 1A: mock authentication (current, not production)
 - All auth screens are built for real: login, forgot password, reset, accept invite, and the signed-out, expired and invalid-link states. They post to `AuthService` ([FRONTEND-DATA-STRATEGY](../06-architecture/FRONTEND-DATA-STRATEGY.md)).
-- `MockAuthService` accepts the documented demo personas (Owner, Receptionist, Member A, Member B). The demo session is stored in `localStorage` (`mussel-hub:demo:v1:session`) [C-35].
+- `MockAuthService` accepts the documented demo personas (Owner, Receptionist, Member A, Member B). The demo session is stored in `localStorage` (`musclehub:demo:v1:session`) [C-35].
 - Invite and reset emails are not sent. The link appears in the dev outbox viewer so the accept-invite and reset screens can be exercised.
 - Coarse routing (`/admin/*` staff, `/app/*` members) is done client-side by a `SessionGate` in each surface layout, after mount (hydration-safe). `src/proxy.ts` can't read `localStorage`, so it does no auth work in Phase 1A. Local development has no sign-in barrier beyond picking a demo persona [C-36].
 - MFA (AU-5) and idle timeouts (AU-4) are shown as UI states only.

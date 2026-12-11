@@ -23,7 +23,7 @@ function consoleErrors(page: Page) {
 
 async function expectCleanPage(page: Page, errors: string[]) {
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page).toHaveTitle(/· Mussel Hub$/);
+  await expect(page).toHaveTitle(/· MuscleHub$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await page.waitForLoadState("networkidle");
   expect(errors, errors.join("\n")).toEqual([]);
@@ -39,7 +39,7 @@ test.describe("Journal pages", () => {
     const errors = consoleErrors(page);
     const res = await page.goto("/blog");
     expect(res?.status()).toBe(200);
-    await expect(page).toHaveTitle("Journal · Mussel Hub");
+    await expect(page).toHaveTitle("Journal · MuscleHub");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/blog$/);
     await expect(page.getByRole("navigation", { name: "Breadcrumb" }).locator('[aria-current="page"]')).toHaveText("Journal");
 
@@ -70,7 +70,7 @@ test.describe("Journal pages", () => {
     const errors = consoleErrors(page);
     const res = await page.goto("/blog/category/training");
     expect(res?.status()).toBe(200);
-    await expect(page).toHaveTitle("Training articles · Mussel Hub");
+    await expect(page).toHaveTitle("Training articles · MuscleHub");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /lifts, sets, reps/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/blog\/category\/training$/);
     await expect(page.locator("[data-featured-post]")).toHaveAttribute("data-featured-post", "progressive-overload");
@@ -90,7 +90,7 @@ test.describe("Journal pages", () => {
       const res = await page.goto(`/blog/${a.slug}`);
       expect(res?.status()).toBe(200);
       await expect(page.locator("h1")).toHaveText(a.title);
-      await expect(page).toHaveTitle(`${a.title} · Mussel Hub`);
+      await expect(page).toHaveTitle(`${a.title} · MuscleHub`);
 
       const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
       await expect(crumbs.getByRole("link")).toHaveText(["Home", "Journal", a.category]);
@@ -114,7 +114,7 @@ test.describe("Journal pages", () => {
       expect(hrefs).toHaveLength(6);
       expect(new Set(hrefs).size).toBe(3);
       for (const href of hrefs) await expect(page.locator(`[data-article-body] h2${href}`)).toHaveCount(1);
-      await expect(page.getByRole("complementary", { name: "About the author" })).toContainText("Mussel Hub team");
+      await expect(page.getByRole("complementary", { name: "About the author" })).toContainText("MuscleHub team");
       await expect(page.getByRole("navigation", { name: "Newer and older articles" }).getByRole("link")).not.toHaveCount(0);
       await expect(page.locator("[data-related]")).toHaveCount(2);
       await expect(page.locator(`[data-related="${a.slug}"]`)).toHaveCount(0);

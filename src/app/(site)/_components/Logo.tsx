@@ -10,11 +10,11 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
-      aria-label="Mussel Hub home"
+      aria-label="MuscleHub home"
       className={cn("inline-flex items-baseline gap-1 rounded-xs text-heading-md font-bold tracking-[-0.04em]", className)}
     >
       <span aria-hidden className="inline-block size-2.5 translate-y-px rounded-full bg-accent" />
-      <span aria-hidden>mussel hub</span>
+      <span aria-hidden>musclehub</span>
     </Link>
   );
 }

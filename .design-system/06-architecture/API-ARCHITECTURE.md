@@ -1,6 +1,6 @@
 # API Architecture
 
-> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that Mussel Hub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. Service contracts in `src/services/contracts/` take their inputs, outputs and `MH:` error codes from the RPC catalogue below.
+> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that MuscleHub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. Service contracts in `src/services/contracts/` take their inputs, outputs and `MH:` error codes from the RPC catalogue below.
 
 There is **no separate REST API service**. The "API" is three layers:
 

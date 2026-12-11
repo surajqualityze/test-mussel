@@ -60,7 +60,7 @@ No other UI libraries without an entry in the decisions log.
 
 ### Why Supabase over PocketBase
 
-| Criterion | Supabase (Postgres) | PocketBase (SQLite) | Weight for Mussel Hub |
+| Criterion | Supabase (Postgres) | PocketBase (SQLite) | Weight for MuscleHub |
 |---|---|---|---|
 | Relational integrity | Full FKs, CHECK, partial unique indexes, **exclusion constraints** (no overlapping memberships), transactions with row/advisory locks | FKs and unique indexes; no exclusion constraints; single-writer SQLite | **Critical**: one-credit-per-day, one-open-session, non-overlapping memberships must be DB-enforced |
 | Security model | RLS per row, enforced for every client path, testable with pgTAP | Collection API rules (expressive but app-layer, per collection) | **Critical** [C-28] |

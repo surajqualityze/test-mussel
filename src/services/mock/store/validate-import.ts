@@ -1,7 +1,7 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
 // Full checking of demo data before it is accepted (C-57 E3, F2e). An import passes, in order:
-//   1. size (≤ 2 MB, before parsing)   2. JSON   3. identity: a Mussel Hub demo envelope of
+//   1. size (≤ 2 MB, before parsing)   2. JSON   3. identity: a MuscleHub demo envelope of
 //   exactly this schema and seed version (no migrations in Phase 1A)   4. every record against
 //   the strict record schemas   5. integrity (unique ids, references, gym, counters)
 //   6. the F2c business-rule invariants (`checkDemoInvariants`, unchanged).
@@ -98,7 +98,7 @@ export function validateDemoImport(text: string): ImportCheck {
   }
   if (prototypeKey) return reject("invalid", [{ path: "", message: 'the file contains a "__proto__" key, which demo data never has' }]);
   if (typeof json !== "object" || json === null || Array.isArray(json) || (json as { kind?: unknown }).kind !== DEMO_KIND) {
-    return reject("not-demo", [{ path: "kind", message: `this isn't a Mussel Hub demo data file (expected kind "${DEMO_KIND}")` }]);
+    return reject("not-demo", [{ path: "kind", message: `this isn't a MuscleHub demo data file (expected kind "${DEMO_KIND}")` }]);
   }
   const versions = json as { schemaVersion?: unknown; seedVersion?: unknown };
   if (versions.schemaVersion !== SCHEMA_VERSION || versions.seedVersion !== SEED_VERSION) {

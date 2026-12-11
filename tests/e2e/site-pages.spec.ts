@@ -35,7 +35,7 @@ for (const { path, crumb, placeholder } of pages) {
       await expect(crumbs.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
       await expect(crumbs.locator('[aria-current="page"]')).toHaveText(crumb);
       await expect(page.locator(`[data-placeholder="${placeholder}"]`).first()).toBeVisible();
-      await expect(page).toHaveTitle(/· Mussel Hub$/);
+      await expect(page).toHaveTitle(/· MuscleHub$/);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
       await page.waitForLoadState("networkidle");
       expect(errors, errors.join("\n")).toEqual([]);

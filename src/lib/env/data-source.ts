@@ -17,7 +17,7 @@ export function isProductionDeployment(env: Env = process.env): boolean {
 export function assertDataSourceAllowed(env: Env = process.env): void {
   if (isProductionDeployment(env) && resolveDataSource(env) === "mock") {
     throw new Error(
-      "Mussel Hub: production builds are blocked while the data source is mock (decisions C-31, C-34). " +
+      "MuscleHub: production builds are blocked while the data source is mock (decisions C-31, C-34). " +
         "Production launch requires the Supabase backend (Phase 1B).",
     );
   }

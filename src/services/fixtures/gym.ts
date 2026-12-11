@@ -6,12 +6,12 @@ import type { Gym, GymSettings, OpeningHours, PublicGymProfile } from "@/types/d
 import type { GymId, LocalTime } from "@/types/primitives";
 
 export const GYM_ID = "6d1f6c2a-3b0e-4f53-9a51-0c7b7a1e2d01" as GymId;
-export const GYM_SLUG = "mussel-hub";
+export const GYM_SLUG = "musclehub";
 
 export const gym: Gym = {
   id: GYM_ID,
   slug: GYM_SLUG,
-  name: "Mussel Hub",
+  name: "MuscleHub",
   legalName: null,
   timezone: "Asia/Kolkata",
   currency: "INR",

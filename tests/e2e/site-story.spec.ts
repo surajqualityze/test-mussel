@@ -44,7 +44,7 @@ test("the footer carries navigation, CTAs, labelled placeholders, legal links an
   await expect(footer.getByRole("list", { name: "Social media" }).getByRole("link")).toHaveCount(0);
   await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
   await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
-  await expect(footer).toContainText(`© ${new Date().getFullYear()} Mussel Hub`);
+  await expect(footer).toContainText(`© ${new Date().getFullYear()} MuscleHub`);
 });
 
 test.describe("without JavaScript", () => {

@@ -10,21 +10,21 @@ Goal: rank for local gym searches in the gym's locality and city, and for fitnes
 ## 2. Metadata strategy (Next.js Metadata API)
 | Page | Title pattern (≤ 60 chars) | Description (≤ 155 chars) |
 |---|---|---|
-| Home | `Mussel Hub · Gym in {Locality}, {City}` | Premium strength & fitness gym in {locality}. Open {hours}. Book a free trial. |
-| Plans | `Gym Membership Plans & Prices · Mussel Hub {City}` | Monthly, quarterly, half-yearly and annual plans… |
-| Facilities | `Gym Facilities & Equipment · Mussel Hub` | |
-| Trainers | `Personal Trainers · Mussel Hub {City}` | |
-| Programs | `Training Programs · Mussel Hub`; detail `{Program} Program · Mussel Hub` | |
-| Blog post | `{Post title} · Mussel Hub` | Post description |
-| Contact | `Contact & Timings · Mussel Hub {Locality}` | Address, phone, hours |
-| Free trial | `Free Trial Day · Mussel Hub {City}` | |
+| Home | `MuscleHub · Gym in {Locality}, {City}` | Premium strength & fitness gym in {locality}. Open {hours}. Book a free trial. |
+| Plans | `Gym Membership Plans & Prices · MuscleHub {City}` | Monthly, quarterly, half-yearly and annual plans… |
+| Facilities | `Gym Facilities & Equipment · MuscleHub` | |
+| Trainers | `Personal Trainers · MuscleHub {City}` | |
+| Programs | `Training Programs · MuscleHub`; detail `{Program} Program · MuscleHub` | |
+| Blog post | `{Post title} · MuscleHub` | Post description |
+| Contact | `Contact & Timings · MuscleHub {Locality}` | Address, phone, hours |
+| Free trial | `Free Trial Day · MuscleHub {City}` | |
 
-- `metadataBase` = `NEXT_PUBLIC_SITE_URL`; title template `%s · Mussel Hub`. Implemented in `src/lib/site-url.ts` (F3.5b [C-48]): local builds fall back to localhost and previews to their Vercel URL; a production deployment fails the build unless the variable names the real domain.
+- `metadataBase` = `NEXT_PUBLIC_SITE_URL`; title template `%s · MuscleHub`. Implemented in `src/lib/site-url.ts` (F3.5b [C-48]): local builds fall back to localhost and previews to their Vercel URL; a production deployment fails the build unless the variable names the real domain.
 - **Canonical** on every page (`alternates.canonical`), absolute, no query strings; blog pagination canonical to itself.
-- **Open Graph:** `og:type` (website / article), title, description, `og:image` 1200×630 generated per page via `opengraph-image.tsx` (brand layout: black, lime dot, title), `og:locale en_IN`, `og:site_name Mussel Hub`.
+- **Open Graph:** `og:type` (website / article), title, description, `og:image` 1200×630 generated per page via `opengraph-image.tsx` (brand layout: black, lime dot, title), `og:locale en_IN`, `og:site_name MuscleHub`.
 - **Twitter:** `summary_large_image`, same image.
 - `/app`, `/admin`, `/login`, `/auth/*`: `robots: { index: false, follow: false }` plus `X-Robots-Tag` header.
-- Brand spelling: "Mussel Hub" everywhere, with no misspelt variants in copy or metadata ([README](../README.md) rule). If Search Console later shows people searching a misspelling, the owner decides whether to add a clarifying line. That would be a new decision-log entry.
+- Brand spelling: "MuscleHub" everywhere, with no misspelt variants in copy or metadata ([README](../README.md) rule). If Search Console later shows people searching a misspelling, the owner decides whether to add a clarifying line. That would be a new decision-log entry.
 
 ## 3. Sitemap and robots
 - F3.5b status [C-48]: `src/app/sitemap.ts` exists with blog entries only (published posts, their categories, `/blog`); static pages, programs and `robots.ts` come in F3.5d.

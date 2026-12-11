@@ -1,7 +1,7 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
 // The browser demo data store (FRONTEND-DATA-STRATEGY §4). One saved envelope under
-// `mussel-hub:demo:v1:data`. Each write reads the envelope, applies the change, writes it all
+// `musclehub:demo:v1:data`. Each write reads the envelope, applies the change, writes it all
 // back with the next revision and notifies subscribers here and in other tabs.
 // Loading is lazy: nothing touches storage until the first read after mount.
 

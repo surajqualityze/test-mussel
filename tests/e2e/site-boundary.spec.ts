@@ -22,7 +22,7 @@ const PUBLIC = [
 
 const MARKER = "MH_MOCK_RUNTIME";
 const DEMO_PASSWORD = "demo-password";
-const DEMO_STORAGE = "mussel-hub:demo:";
+const DEMO_STORAGE = "musclehub:demo:";
 
 interface Loaded {
   scripts: number;

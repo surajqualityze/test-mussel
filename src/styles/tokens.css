@@ -1,5 +1,5 @@
 /*
- * Mussel Hub design tokens (from the project specification: colour tokens and theming).
+ * MuscleHub design tokens (from the project specification: colour tokens and theming).
  * Layer 1: primitives (never used by components). Layer 2: semantic tokens, mapped per surface.
  * Components use only the Tailwind utilities generated from semantic tokens (globals.css @theme).
  */

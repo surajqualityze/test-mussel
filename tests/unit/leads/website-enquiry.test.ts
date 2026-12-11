@@ -25,7 +25,7 @@ async function load(search = "?mockLatency=none"): Promise<{ data: Data; saved: 
   const items = stubBrowser(search);
   const data = await import("@/features/leads/data");
   const saved = () => {
-    const raw = items.get("mussel-hub:demo:v1:data");
+    const raw = items.get("musclehub:demo:v1:data");
     if (!raw) throw new Error("nothing saved");
     return (JSON.parse(raw) as { data: DemoData }).data;
   };
@@ -62,7 +62,7 @@ describe("submitWebsiteEnquiry", () => {
     const result = await data.submitWebsiteEnquiry(enquiry({ consent: false }) as never);
     expect(result).toMatchObject({ ok: false, code: "VALIDATION", origin: "mock" });
     expect(!result.ok && result.fieldErrors?.consent).toBe("Please agree to be contacted so the gym can reply.");
-    const before = items.get("mussel-hub:demo:v1:data");
+    const before = items.get("musclehub:demo:v1:data");
     // Validation fails before any write: whatever was seeded is unchanged.
     expect(before === undefined || !(JSON.parse(before) as { data: DemoData }).data.leads.some((l) => l.phone === "+919000077001")).toBe(true);
   });
@@ -88,7 +88,7 @@ describe("submitWebsiteEnquiry", () => {
     const { data, items } = await load();
     const result = await data.submitWebsiteEnquiry(enquiry({ website: "http://spam.example" }));
     expect(result).toEqual({ ok: true, data: { notice: data.DEMO_ENQUIRY_NOTICE } });
-    const raw = items.get("mussel-hub:demo:v1:data");
+    const raw = items.get("musclehub:demo:v1:data");
     expect(raw === undefined || !(JSON.parse(raw) as { data: DemoData }).data.leads.some((l) => l.phone === "+919000077001")).toBe(true);
   });
 

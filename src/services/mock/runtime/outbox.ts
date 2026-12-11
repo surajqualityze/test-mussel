@@ -1,6 +1,6 @@
 // MOCK RUNTIME: UI emulation only. No email or WhatsApp is ever sent in Phase 1A.
 //
-// The demo outbox, saved under `mussel-hub:demo:v1:outbox` (FRONTEND-DATA-STRATEGY §6): invite
+// The demo outbox, saved under `musclehub:demo:v1:outbox` (FRONTEND-DATA-STRATEGY §6): invite
 // and password-reset messages are recorded here, so their links can be followed from the dev-only
 // outbox page (F2e). Entries hold fictional personal data and demo tokens; they are never sent.
 

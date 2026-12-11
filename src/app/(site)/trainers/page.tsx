@@ -9,7 +9,7 @@ import { SiteMotion } from "../_components/SiteMotion";
 
 export const metadata: Metadata = {
   title: "Personal Trainers",
-  description: "Meet the coaching team at Mussel Hub. Trainer profiles are coming soon.",
+  description: "Meet the coaching team at MuscleHub. Trainer profiles are coming soon.",
 };
 
 /**

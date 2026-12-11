@@ -1,4 +1,4 @@
-# Mussel Hub: agent instructions
+# MuscleHub: agent instructions
 
 - **Source of truth:** `.design-system/README.md`. If code and the spec disagree, the spec (and `01-product/DECISIONS-LOG.md`) wins; update the spec in the same change if you must deviate.
 - **Current phase:** 1A, Frontend. Work milestone by milestone (`.design-system/09-development/DEVELOPMENT-PHASES.md`); don't start the next milestone until the current one is verified.

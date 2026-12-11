@@ -40,7 +40,7 @@ Notification rows: icon by kind, title, one-line body, relative time ("2 h"), un
 
 > **Phase note** [C-31]: this section describes the **target** backend (Supabase, Phase 1B). In the current frontend phase the same behaviour is emulated for the UI by the mock service layer ([FRONTEND-DATA-STRATEGY](../06-architecture/FRONTEND-DATA-STRATEGY.md)). The mock is not production functionality, and database-enforced guarantees (RLS, constraints, concurrency, scheduled jobs, email) are verified only in Phase 1B.
 
-Notifications are rows created by domain functions and jobs; realtime pushes them to the bell. Emails go through the outbox ([BACKGROUND-JOBS](../06-architecture/BACKGROUND-JOBS.md)) with `dedupe_key` preventing duplicates. Email templates: React Email components rendered in the Edge Function [Proposed], plain-text alternative always included, sender `Mussel Hub <hello@{domain}>` (Q-03), SPF/DKIM/DMARC configured.
+Notifications are rows created by domain functions and jobs; realtime pushes them to the bell. Emails go through the outbox ([BACKGROUND-JOBS](../06-architecture/BACKGROUND-JOBS.md)) with `dedupe_key` preventing duplicates. Email templates: React Email components rendered in the Edge Function [Proposed], plain-text alternative always included, sender `MuscleHub <hello@{domain}>` (Q-03), SPF/DKIM/DMARC configured.
 
 ## 8. Validation
 Announcement title 3–80, body ≤ 2000, publish_at ≥ now − 5 min, expires_at > publish_at.

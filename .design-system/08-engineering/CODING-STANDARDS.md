@@ -57,7 +57,8 @@ Adopted from `dietrichgebert/ponytail` (the "laziest senior dev" ruleset), appli
 | Permissions | `module.action` | `payments.refund` |
 | Error codes | `MH:UPPER_SNAKE` | `MH:FREEZE_LIMIT_EXCEEDED` |
 | Env vars | UPPER_SNAKE | `NEXT_PUBLIC_SITE_URL` |
-| Brand in code | `mussel-hub`, `MusselHub` (never "muscle") | |
+| Brand in UI and copy | `MuscleHub` (C-79; was "Mussel Hub") | |
+| Brand in code | `musclehub`, `MuscleHub` | `musclehub:demo:v1:` storage keys, gym slug `musclehub` |
 
 ## 7. Formatting and lint
 Prettier (default + `prettier-plugin-tailwindcss`), ESLint (Next.js config + `@typescript-eslint` strict + `jsx-a11y` + import rules above). CI fails on lint errors and type errors.

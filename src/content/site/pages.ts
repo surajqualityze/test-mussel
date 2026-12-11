@@ -11,11 +11,11 @@ export const aboutPage = {
   eyebrow: "About",
   title: "A gym built around",
   titleMuted: "the people who show up.",
-  intro: "Mussel Hub is a strength gym for everyone who walks in, whether it's your first session or your hundredth.",
+  intro: "MuscleHub is a strength gym for everyone who walks in, whether it's your first session or your hundredth.",
   image: "communityLead" satisfies ImageKey,
   story: {
     title: "Our story",
-    placeholder: "The founder's story, and why Mussel Hub exists, will be published here once the gym shares it.",
+    placeholder: "The founder's story, and why MuscleHub exists, will be published here once the gym shares it.",
   },
   /** Gym milestones (year + line). Hidden until the owner supplies real ones. */
   timeline: [] as readonly { year: string; line: string }[],
@@ -43,7 +43,7 @@ export const trainersPage = {
   eyebrow: "Trainers",
   title: "Coaches you'll",
   titleMuted: "train with.",
-  intro: "Profiles of the coaching team will appear here. Until then, here's what coaching looks like at Mussel Hub.",
+  intro: "Profiles of the coaching team will appear here. Until then, here's what coaching looks like at MuscleHub.",
   /** Coming-soon cards (CONTENT-PLACEHOLDERS: silhouette + "Trainer profile coming soon"). */
   comingSoonCards: 3,
   cta: { title: "Meet the team on a free trial day.", label: "Book a free trial", href: "/free-trial" },

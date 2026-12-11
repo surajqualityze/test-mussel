@@ -5,8 +5,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 export const DEV = "/admin/_dev?mockLatency=none";
 export const OUTBOX = "/admin/_dev/outbox?mockLatency=none";
-export const DATA_KEY = "mussel-hub:demo:v1:data";
-export const OUTBOX_KEY = "mussel-hub:demo:v1:outbox";
+export const DATA_KEY = "musclehub:demo:v1:data";
+export const OUTBOX_KEY = "musclehub:demo:v1:outbox";
 
 /** Console errors and uncaught exceptions, React hydration errors included (AC-FDS-07). */
 export function collectErrors(page: Page): string[] {

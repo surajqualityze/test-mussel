@@ -40,8 +40,8 @@ const cases: [string, () => string, ImportRejection, RegExp][] = [
   // The file itself.
   ["a file over 2 MB", () => JSON.stringify({ ...exported(), padding: "x".repeat(MAX_IMPORT_BYTES) }), "too-large", /limit is 2 MB/],
   ["text that isn't JSON", () => "{ not json", "not-json", /isn't valid JSON/],
-  ["a JSON array", () => "[]", "not-demo", /isn't a Mussel Hub demo/],
-  ["JSON null", () => "null", "not-demo", /isn't a Mussel Hub demo/],
+  ["a JSON array", () => "[]", "not-demo", /isn't a MuscleHub demo/],
+  ["JSON null", () => "null", "not-demo", /isn't a MuscleHub demo/],
   ["another app's file", () => JSON.stringify({ ...exported(), kind: "something-else" }), "not-demo", /expected kind/],
   ["an older schema version", () => JSON.stringify({ ...exported(), schemaVersion: SCHEMA_VERSION - 1 }), "version", /needs schema 1 \/ seed 2/],
   ["a newer seed version", () => JSON.stringify({ ...exported(), seedVersion: SEED_VERSION + 1 }), "version", /no migrations/],

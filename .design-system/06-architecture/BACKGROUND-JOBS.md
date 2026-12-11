@@ -1,6 +1,6 @@
 # Background Jobs
 
-> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that Mussel Hub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A no jobs run; dev-only controls simulate them ("Run auto-checkout now", mock clock).
+> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that MuscleHub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A no jobs run; dev-only controls simulate them ("Run auto-checkout now", mock clock).
 
 All jobs that change business data run **inside Postgres via `pg_cron`** [C-24, T-04]. They do not depend on a browser, a Vercel deployment or a Node process being up. Outbound side-effects (email) use an outbox and an Edge Function.
 

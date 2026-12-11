@@ -22,7 +22,7 @@ import {
 
 /** `mh1_` + 43 base64url characters, checked before sending (QR-ATTENDANCE §8). */
 export const QR_TOKEN_PATTERN = /^mh1_[A-Za-z0-9_-]{43}$/;
-export const qrTokenSchema = z.string().regex(QR_TOKEN_PATTERN, { error: "This isn't a Mussel Hub member QR." }).brand<"QrToken">();
+export const qrTokenSchema = z.string().regex(QR_TOKEN_PATTERN, { error: "This isn't a MuscleHub member QR." }).brand<"QrToken">();
 
 export const scanSchema = z.object({
   token: qrTokenSchema,

@@ -10,7 +10,7 @@ Personas are archetypes built from the confirmed context (an independent Indian 
 - **Today:** Tracks fees in a register and an Excel sheet. Learns who has expired only when they show up. Can't say what last month's profit was without an afternoon of reconciling.
 - **Goals:** Know daily collections, who is expiring this week, how many members actually come in, and whether the gym is profitable.
 - **Frustrations:** Reception forgetting to record UPI payments; members arguing about their expiry date; numbers that don't match.
-- **Needs from Mussel Hub:** An overview that is right; an expiring-soon list he can call down; an audit trail when numbers look odd; settings he controls (hours, grace days, plans).
+- **Needs from MuscleHub:** An overview that is right; an expiring-soon list he can call down; an audit trail when numbers look odd; settings he controls (hours, grace days, plans).
 - **Design implication:** Desktop dashboard, dense but calm. Every KPI drills down to the rows behind it. Financial screens are owner-only.
 
 ## 2. Priya — Receptionist

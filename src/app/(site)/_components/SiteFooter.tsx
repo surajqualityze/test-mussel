@@ -91,11 +91,11 @@ export async function SiteFooter() {
           className="mt-20 flex items-baseline gap-[0.04em] text-[min(19.5rem,calc((100vw-3rem)/5.1))] sm:text-[min(19.5rem,calc((100vw-4.5rem)/5.1))] lg:text-[min(19.5rem,calc((100vw-7.5rem)/5.1))] leading-[0.78] font-bold tracking-[-0.06em] whitespace-nowrap select-none lg:mt-28"
         >
           <span className="inline-block size-[0.16em] translate-y-[-0.02em] rounded-full bg-accent" />
-          mussel hub
+          musclehub
         </p>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-border py-8 text-body-sm text-fg-muted md:flex-row md:items-center md:justify-between">
-          <p>© {year} Mussel Hub. All rights reserved.</p>
+          <p>© {year} MuscleHub. All rights reserved.</p>
           <ul className="flex gap-6">
             {footer.legal.map((l) => (
               <li key={l.label}>

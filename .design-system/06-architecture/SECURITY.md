@@ -1,6 +1,6 @@
 # Security
 
-> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that Mussel Hub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A the security controls that apply are the frontend ones (headers/CSP, input validation, dependency audit with `pnpm audit`, no secrets in the client). Mock auth provides no real security.
+> **Target architecture: deferred to Phase 1B** [C-31]. This document specifies the Supabase backend that MuscleHub will use. None of it is installed, configured or required in the current phase (Phase 1A, frontend). Until then, the UI runs on the mock service layer described in [FRONTEND-DATA-STRATEGY](FRONTEND-DATA-STRATEGY.md), whose contracts mirror this design. In Phase 1A the security controls that apply are the frontend ones (headers/CSP, input validation, dependency audit with `pnpm audit`, no secrets in the client). Mock auth provides no real security.
 
 ## 1. Threat model (summary)
 
