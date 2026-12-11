@@ -11,6 +11,8 @@ and pure functions, with no browser APIs and no imports from `src/services/mock`
 | `people.ts` | Demo personas, invented member names, fake phone and email helpers | Demo store, mock sign-in |
 | `demo-password.ts` | The one documented demo password (C-53 D1), on its own so website code never reaches it | Mock sign-in, dev tools |
 | `leads.ts` | Invented leads for the pipeline | Demo store |
+| `exercises.json` | Ten demo exercises (Full Body A and B) in EXERCISE-STARTER-CATALOG's content format; general text, no media, **not reviewed by a trainer** [C-65] | Demo store; source for the Phase 1B seed (C-37) |
+| `workouts.ts` | Workout categories, fixed exercise ids, the two library templates, Member A's plan days, the demo-content label | Demo store |
 
 ## Demo-only values (C-51)
 
@@ -32,6 +34,9 @@ owner answers Q-01 and Q-02.
 Every persona signs in with the shared demo password **`demo-password`** (`DEMO_PASSWORD` in
 `demo-password.ts`, kept out of `people.ts` so the website's enquiry code never carries it; C-53, C-57 E7). Members who accept an invite in the demo use the same password: the password
 they choose is checked and then discarded. No password is ever stored.
+
+`/login` shows the Owner's demo sign-in (`owner.demo@example.com` with the shared demo password) for
+testers (C-80; it replaced a separate demo admin alias).
 
 **There is no real security**: anyone can sign in as any persona, and the demo session sits in
 `localStorage` where browser dev tools can change it.

@@ -6,17 +6,21 @@
 //
 // F2b seeds gym, settings, hours, plans, users, staff, members, QR credentials and leads. F2c
 // adds membership, payment and attendance history through the mock rules (seed/history.ts,
-// C-51, C-52), so no seeded date, balance or receipt number is computed by hand.
+// C-51, C-52), so no seeded date, balance or receipt number is computed by hand. F4.2.2a (C-65,
+// seed version 3) adds the demo workout library, two library templates and one plan for Member A;
+// no workout history, records or weights are seeded.
 
 import { addDays } from "@/lib/iso-date";
 import { defaultSettings, demoOpeningHours, gym } from "@/services/fixtures/gym";
 import { leadSeeds } from "@/services/fixtures/leads";
 import { DEMO_MEMBER_COUNT, demoMemberNames, demoPhone, emailFor, personas } from "@/services/fixtures/people";
 import { demoPlanDiscounts, demoPlans } from "@/services/fixtures/plans";
+import { DEMO_PLAN_NAME, demoExercises, demoPlanDays, demoWorkoutTemplates, workoutCategories } from "@/services/fixtures/workouts";
 import { genders } from "@/types/enums";
 import type { StaffRole } from "@/types/domain/identity";
 import type { Lead, LeadActivity } from "@/types/domain/leads";
-import type { IsoDate, LeadActivityId, LeadId, MemberCode, MemberId, PhoneE164, QrCredentialId, QrToken, UserId } from "@/types/primitives";
+import type { MemberWorkoutPlan } from "@/types/domain/workouts";
+import type { IsoDate, LeadActivityId, LeadId, MemberCode, MemberId, PhoneE164, QrCredentialId, QrToken, UserId, WorkoutPlanDayId, WorkoutPlanId } from "@/types/primitives";
 import { gymInstant } from "../clock";
 import type { DemoData, MemberRecord, QrCredentialRecord, UserRecord } from "../store/records";
 import { seedHistory } from "./history";
@@ -180,9 +184,38 @@ export function generateDemoData(today: IsoDate, seed = DEFAULT_SEED): DemoData 
     scannerDevices: [],
     leads,
     leadActivities,
+    workoutCategories: structuredClone([...workoutCategories]),
+    exercises: demoExercises(),
+    workoutTemplates: demoWorkoutTemplates(owner.userId as UserId),
+    workoutPlans: seedWorkoutPlans(members, today, createRng(seed + 2), owner.userId as UserId),
+    workoutSessions: [],
     idempotency: [],
   };
   // A separate random stream, so adding history leaves the F2b records unchanged.
   seedHistory(data, today, createRng(seed + 1), { owner: owner.userId as UserId, desk: (staffPersonas[1]?.userId ?? owner.userId) as UserId });
   return data;
+}
+
+/**
+ * C-65: Member A gets the library rotation, assigned by the gym (the owner persona: D2, no
+ * trainer); Member B and everyone else have no plan, so the empty state can be reviewed. Its own
+ * random stream, so earlier records stay as they were.
+ */
+function seedWorkoutPlans(members: readonly MemberRecord[], today: IsoDate, rng: ReturnType<typeof createRng>, assignedBy: UserId): MemberWorkoutPlan[] {
+  const memberA = personas.find((p) => p.key === "memberA")!;
+  const meera = members.find((m) => m.userId === memberA.userId);
+  if (!meera) return [];
+  return [
+    {
+      id: rng.uuid() as WorkoutPlanId,
+      gymId: gym.id,
+      memberId: meera.id,
+      name: DEMO_PLAN_NAME,
+      assignedBy,
+      startsOn: today,
+      endsOn: null,
+      isActive: true,
+      days: demoPlanDays.map((d) => ({ ...d, id: rng.uuid() as WorkoutPlanDayId })),
+    },
+  ];
 }

@@ -317,7 +317,7 @@ describe("diagnostics and checks", () => {
     const a = tab();
     a.store.write((d) => void (d.leads[0].message = "x"));
     const diag = a.devtools.diagnostics();
-    expect(diag).toMatchObject({ schemaVersion: 1, seedVersion: 2, revision: 1, persistent: false, notice: null, quotaChars: 5 * 1024 * 1024, clock: { fixedNow: null } });
+    expect(diag).toMatchObject({ schemaVersion: 2, seedVersion: 3, revision: 1, persistent: false, notice: null, quotaChars: 5 * 1024 * 1024, clock: { fixedNow: null } });
     expect(diag.storedChars.data).toBeGreaterThan(100_000);
     expect(diag.storedChars.clock).toBe(0);
   });

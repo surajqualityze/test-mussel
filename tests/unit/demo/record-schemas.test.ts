@@ -41,6 +41,11 @@ describe("record schemas match the record types", () => {
     same<z.output<typeof s.scannerDeviceSchema>, Row<"scannerDevices">>(true);
     same<z.output<typeof s.leadSchema>, Row<"leads">>(true);
     same<z.output<typeof s.leadActivitySchema>, Row<"leadActivities">>(true);
+    same<z.output<typeof s.workoutCategorySchema>, Row<"workoutCategories">>(true);
+    same<z.output<typeof s.exerciseSchema>, Row<"exercises">>(true);
+    same<z.output<typeof s.workoutTemplateSchema>, Row<"workoutTemplates">>(true);
+    same<z.output<typeof s.workoutPlanSchema>, Row<"workoutPlans">>(true);
+    same<z.output<typeof s.workoutSessionSchema>, Row<"workoutSessions">>(true);
     same<z.output<typeof s.idempotencySchema>, Row<"idempotency">>(true);
     same<z.output<typeof s.demoDataSchema>, DemoData>(true);
     // The check isn't vacuous: a missing field or a different type is caught.

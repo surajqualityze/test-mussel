@@ -23,3 +23,22 @@ export const addDays = (date: IsoDate, days: number): IsoDate =>
 
 /** Whole days from `a` to `b` (positive when b is later). */
 export const daysBetween = (a: IsoDate, b: IsoDate): number => Math.round((toUtc(b) - toUtc(a)) / DAY_MS);
+
+/** Days in a month (month 1–12). */
+export function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** ISO weekday of a calendar date: Monday = 1 … Sunday = 7. */
+export function isoWeekday(date: IsoDate): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
+  const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return (dow === 0 ? 7 : dow) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+}
+
+/** Monday of the ISO week (Mon–Sun) containing the date. */
+export const isoWeekStart = (date: IsoDate): IsoDate => addDays(date, 1 - isoWeekday(date));
+
+/** First day of the month containing the date, and the last. */
+export const monthStart = (date: IsoDate): IsoDate => `${date.slice(0, 8)}01` as IsoDate;
+export const monthEnd = (date: IsoDate): IsoDate =>
+  `${date.slice(0, 8)}${String(daysInMonth(Number(date.slice(0, 4)), Number(date.slice(5, 7)))).padStart(2, "0")}` as IsoDate;

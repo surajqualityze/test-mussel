@@ -43,8 +43,10 @@ const cases: [string, () => string, ImportRejection, RegExp][] = [
   ["a JSON array", () => "[]", "not-demo", /isn't a MuscleHub demo/],
   ["JSON null", () => "null", "not-demo", /isn't a MuscleHub demo/],
   ["another app's file", () => JSON.stringify({ ...exported(), kind: "something-else" }), "not-demo", /expected kind/],
-  ["an older schema version", () => JSON.stringify({ ...exported(), schemaVersion: SCHEMA_VERSION - 1 }), "version", /needs schema 1 \/ seed 2/],
+  ["an older schema version", () => JSON.stringify({ ...exported(), schemaVersion: SCHEMA_VERSION - 1 }), "version", /made by demo data schema 1 \/ seed 3; this demo needs schema 2 \/ seed 3/],
   ["a newer seed version", () => JSON.stringify({ ...exported(), seedVersion: SEED_VERSION + 1 }), "version", /no migrations/],
+  // An export made before workouts (F4.2.1: schema 1 / seed 2) is refused, naming both versions (C-65).
+  ["an export from before workouts", () => JSON.stringify({ ...exported(), schemaVersion: 1, seedVersion: 2 }), "version", /made by demo data schema 1 \/ seed 2; this demo needs schema 2 \/ seed 3\. .*no migrations/],
   ["an extra envelope field", () => JSON.stringify({ ...exported(), extra: true }), "invalid", /extra|Unrecognized/i],
   ["a missing revision", () => JSON.stringify({ ...exported(), revision: undefined }), "invalid", /^revision$/],
   // Records.

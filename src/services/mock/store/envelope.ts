@@ -9,10 +9,17 @@ import type { DemoData } from "./records";
 import { demoTables } from "./records";
 import { demoDataSchema } from "./record-schemas";
 
-/** Bump when the stored shape changes; old saved data is then rebuilt from the seed. */
-export const SCHEMA_VERSION = 1;
-/** Bump when the seed data changes. 2: membership, payment and attendance history (C-52). */
-export const SEED_VERSION = 2;
+/**
+ * Bump when the stored shape changes; old saved data is then rebuilt from the seed (no migrations
+ * in Phase 1A). 2: the five workout tables (C-65).
+ */
+export const SCHEMA_VERSION = 2;
+/**
+ * Bump when the seed data changes. 2: membership, payment and attendance history (C-52).
+ * 3: the workout library, templates and Member A's plan (C-65). With schema 2, saved schema 1 /
+ * seed 2 data is rebuilt once, with the "new version" notice.
+ */
+export const SEED_VERSION = 3;
 
 export const DEMO_KIND = "musclehub-demo";
 

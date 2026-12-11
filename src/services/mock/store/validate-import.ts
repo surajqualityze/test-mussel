@@ -4,7 +4,8 @@
 //   1. size (≤ 2 MB, before parsing)   2. JSON   3. identity: a MuscleHub demo envelope of
 //   exactly this schema and seed version (no migrations in Phase 1A)   4. every record against
 //   the strict record schemas   5. integrity (unique ids, references, gym, counters)
-//   6. the F2c business-rule invariants (`checkDemoInvariants`, unchanged).
+//   6. the F2c business-rule invariants (`checkDemoInvariants`, unchanged) and the workout
+//   invariants (`checkWorkoutInvariants`, C-65).
 // It stops at the first stage that fails, reports every problem found there, and never repairs
 // anything: invalid financial, membership or attendance records are refused, not adjusted.
 
@@ -12,6 +13,7 @@ import { z } from "zod";
 import { DEMO_KIND, SCHEMA_VERSION, SEED_VERSION, type Envelope } from "./envelope";
 import { checkIntegrity, type DemoProblem } from "./integrity";
 import { checkDemoInvariants } from "./invariants";
+import { checkWorkoutInvariants } from "./workout-invariants";
 import { demoDataSchema } from "./record-schemas";
 import type { DemoData } from "./records";
 
@@ -57,7 +59,7 @@ export function validateDemoData(value: unknown): DataCheck {
   if (integrity.length > 0) return { ok: false, problems: integrity.slice(0, MAX_REPORTED_PROBLEMS), total: integrity.length };
   let invariants: DemoProblem[];
   try {
-    invariants = checkDemoInvariants(data).map((message) => {
+    invariants = [...checkDemoInvariants(data), ...checkWorkoutInvariants(data)].map((message) => {
       const rule = ruleIn(message);
       return rule ? { path: "", message, rule } : { path: "", message };
     });

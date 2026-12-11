@@ -12,7 +12,7 @@
 //     "backend"  – the real backend (Phase 1B onward).
 // Scan rejections are not errors: they are `ScanOutcome.result` values.
 
-export type ErrorModule = "general" | "auth" | "members" | "memberships" | "payments" | "attendance";
+export type ErrorModule = "general" | "auth" | "members" | "memberships" | "payments" | "attendance" | "workouts";
 export type EnforcedBy = "database" | "auth" | "server";
 export type ErrorOrigin = "mock" | "backend";
 
@@ -90,6 +90,11 @@ export const MH_ERRORS = {
   SESSION_NOT_OPEN: { module: "attendance", enforcedBy: "database", message: "This visit is already closed." },
   INVALID_QR: { module: "attendance", enforcedBy: "database", message: "This isn't a valid MuscleHub member QR." },
   QR_REVOKED: { module: "attendance", enforcedBy: "database", message: "This QR was replaced. Ask the member to open the latest QR." },
+
+  // Workouts (WORKOUT-TRACKING §5, §9; added with F4.2.2a, C-65)
+  WORKOUT_IN_PROGRESS: { module: "workouts", enforcedBy: "database", message: "You already have a workout in progress. Resume, finish or abandon it first." },
+  WORKOUT_NOT_FOUND: { module: "workouts", enforcedBy: "database", message: "We couldn't find that workout. It may have been removed." },
+  WORKOUT_NOT_IN_PROGRESS: { module: "workouts", enforcedBy: "database", message: "This workout has already ended." },
 } as const satisfies Record<string, CatalogueEntry>;
 
 export type MhErrorCode = keyof typeof MH_ERRORS;

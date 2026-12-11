@@ -1,5 +1,5 @@
 // Workout library, templates, plans and logging (DATABASE-SCHEMA §8, WORKOUT-LIBRARY,
-// WORKOUT-TRACKING). Contract-only in F2: demo services arrive with F9.
+// WORKOUT-TRACKING). Contract-only in F2; the member-facing demo service came with F4.2.2a (C-65).
 
 import type { Difficulty, Equipment, ExerciseMechanics, PrKind, TrackingType, WorkoutStatus } from "@/types/enums";
 import type {

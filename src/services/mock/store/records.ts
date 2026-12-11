@@ -11,6 +11,7 @@ import type { Member, QrCredentialSummary } from "@/types/domain/members";
 import type { Membership, MembershipAdjustment, MembershipPlan, PlanDiscount } from "@/types/domain/memberships";
 import type { Payment } from "@/types/domain/payments";
 import type { AttendanceAdjustment, AttendanceSession, DailyCredit, ScanEvent, ScannerDevice } from "@/types/domain/attendance";
+import type { Exercise, MemberWorkoutPlan, WorkoutCategory, WorkoutSession, WorkoutTemplate } from "@/types/domain/workouts";
 import type { AppRole } from "@/types/enums";
 import type { IsoInstant, MemberId, QrToken, UserId } from "@/types/primitives";
 
@@ -30,6 +31,16 @@ export interface QrCredentialRecord extends QrCredentialSummary {
   token: QrToken;
   createdBy: UserId | null;
   revokedBy: UserId | null;
+}
+
+/**
+ * A workout as stored (C-65). `lastActivityAt` is when it was started or last had sets logged:
+ * the "untouched" clock for WT-4's six-hour auto-abandon. Phase 1B derives it as
+ * `greatest(started_at, max(set_logs.updated_at))` (WORKOUT-TRACKING §7); the contract's
+ * `WorkoutSession` doesn't carry it.
+ */
+export interface WorkoutSessionRecord extends WorkoutSession {
+  lastActivityAt: IsoInstant;
 }
 
 /** The first result of an idempotent command, replayed on retry. */
@@ -65,6 +76,12 @@ export interface DemoData {
   scannerDevices: ScannerDevice[];
   leads: Lead[];
   leadActivities: LeadActivity[];
+  /** Workouts (C-65, F4.2.2a). Templates and plans keep their rows nested, as the contract does. */
+  workoutCategories: WorkoutCategory[];
+  exercises: Exercise[];
+  workoutTemplates: WorkoutTemplate[];
+  workoutPlans: MemberWorkoutPlan[];
+  workoutSessions: WorkoutSessionRecord[];
   idempotency: IdempotencyRecord[];
 }
 
@@ -88,5 +105,10 @@ export const demoTables = [
   "scannerDevices",
   "leads",
   "leadActivities",
+  "workoutCategories",
+  "exercises",
+  "workoutTemplates",
+  "workoutPlans",
+  "workoutSessions",
   "idempotency",
 ] as const satisfies readonly (keyof DemoData)[];

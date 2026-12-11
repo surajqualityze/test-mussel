@@ -57,6 +57,24 @@ export function checkIntegrity(data: DemoData): DemoProblem[] {
   const leads = unique("leads", data.leads, (l) => l.id);
   unique("leadActivities", data.leadActivities, (a) => a.id);
   unique("idempotency", data.idempotency, (r) => r.key, "key");
+  // Workouts (C-65). Nested rows are unique across the whole table, as their database ids are.
+  const categories = unique("workoutCategories", data.workoutCategories, (c) => c.id);
+  unique("workoutCategories", data.workoutCategories, (c) => `${c.gymId ?? "global"}|${c.slug}`, "slug");
+  const exercises = unique("exercises", data.exercises, (e) => e.id);
+  unique("exercises", data.exercises, (e) => `${e.gymId ?? "global"}|${e.slug}`, "slug"); // WL validation: unique slug per scope
+  const templates = unique("workoutTemplates", data.workoutTemplates, (t) => t.id);
+  unique("workoutTemplates", data.workoutTemplates.flatMap((t) => t.exercises), (x) => x.id, "template exercise id");
+  unique("workoutPlans", data.workoutPlans, (p) => p.id);
+  const planDays = unique("workoutPlans", data.workoutPlans.flatMap((p) => p.days), (d) => d.id, "plan day id");
+  unique("workoutSessions", data.workoutSessions, (w) => w.id);
+  const logs = data.workoutSessions.flatMap((w) => w.exercises);
+  const sets = logs.flatMap((l) => l.sets);
+  // `client_id` is unique per table (DATABASE-SCHEMA §8): sessions, exercise logs and set logs.
+  unique("workoutSessions", data.workoutSessions, (w) => w.clientId, "clientId");
+  unique("workoutSessions", logs, (l) => l.id, "exercise log id");
+  unique("workoutSessions", logs, (l) => l.clientId, "exercise log clientId");
+  unique("workoutSessions", sets, (x) => x.id, "set log id");
+  unique("workoutSessions", sets, (x) => x.clientId, "set log clientId");
   unique("staff", data.staff, (s) => `${s.userId}|${s.role}`, "userId and role");
   unique("hours", data.hours, (h) => h.weekday, "weekday");
   unique("overrides", data.overrides, (o) => o.date, "date");
@@ -178,6 +196,34 @@ export function checkIntegrity(data: DemoData): DemoProblem[] {
   data.leadActivities.forEach((a, i) => {
     ref(`leadActivities[${i}].leadId`, a.leadId, leads, "lead");
     ref(`leadActivities[${i}].actorUserId`, a.actorUserId, users, "user");
+  });
+  /** Library rows are global (no gym) or this gym's (WL-1). */
+  const globalOrOwn = (path: string, value: string | null) => {
+    if (value !== null) ownGym(path, value);
+  };
+  data.workoutCategories.forEach((c, i) => globalOrOwn(`workoutCategories[${i}].gymId`, c.gymId));
+  data.exercises.forEach((e, i) => {
+    globalOrOwn(`exercises[${i}].gymId`, e.gymId);
+    ref(`exercises[${i}].categoryId`, e.categoryId, categories, "workout category");
+  });
+  data.workoutTemplates.forEach((t, i) => {
+    ownGym(`workoutTemplates[${i}].gymId`, t.gymId);
+    ref(`workoutTemplates[${i}].createdBy`, t.createdBy, users, "user");
+    ref(`workoutTemplates[${i}].ownerMemberId`, t.ownerMemberId, members, "member");
+    t.exercises.forEach((x, j) => ref(`workoutTemplates[${i}].exercises[${j}].exerciseId`, x.exerciseId, exercises, "exercise"));
+  });
+  data.workoutPlans.forEach((p, i) => {
+    ownGym(`workoutPlans[${i}].gymId`, p.gymId);
+    ref(`workoutPlans[${i}].memberId`, p.memberId, members, "member");
+    ref(`workoutPlans[${i}].assignedBy`, p.assignedBy, users, "user");
+    p.days.forEach((d, j) => ref(`workoutPlans[${i}].days[${j}].templateId`, d.templateId, templates, "workout template"));
+  });
+  data.workoutSessions.forEach((w, i) => {
+    ownGym(`workoutSessions[${i}].gymId`, w.gymId);
+    ref(`workoutSessions[${i}].memberId`, w.memberId, members, "member");
+    ref(`workoutSessions[${i}].templateId`, w.templateId, templates, "workout template");
+    ref(`workoutSessions[${i}].planDayId`, w.planDayId, planDays, "plan day");
+    w.exercises.forEach((l, j) => ref(`workoutSessions[${i}].exercises[${j}].exerciseId`, l.exerciseId, exercises, "exercise"));
   });
 
   // The gym as a whole ---------------------------------------------------------------------------

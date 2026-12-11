@@ -1,10 +1,12 @@
 // WorkoutsService (library, templates, plans, logging, PRs; WORKOUT-LIBRARY, WORKOUT-TRACKING).
-// CONTRACT ONLY in F2: no demo implementation until F9 (C-49).
+// Contract only in F2 (C-49). C-65 (F4.2.2a): a demo implementation of the member-facing part,
+// and two reads added for the workout screen (`workout`, `currentWorkout`). The F2 methods are
+// unchanged.
 
 import { z } from "zod";
 import { difficulties, equipmentTypes } from "@/types/enums";
 import type { Exercise, MemberWorkoutPlan, PersonalRecord, WorkoutCategory, WorkoutSession, WorkoutTemplate } from "@/types/domain/workouts";
-import type { ExerciseId, GymId, MemberId } from "@/types/primitives";
+import type { ExerciseId, GymId, MemberId, WorkoutSessionId } from "@/types/primitives";
 import {
   clientIdSchema,
   exerciseIdSchema,
@@ -102,4 +104,8 @@ export interface WorkoutsService {
   abandonWorkout(gymId: GymId, input: FinishWorkoutInput): Promise<WorkoutSession>;
   history(gymId: GymId, memberId: MemberId, page: PageRequest): Promise<Page<WorkoutSession>>;
   personalRecords(gymId: GymId, memberId: MemberId): Promise<PersonalRecord[]>;
+  /** One workout with all its sets (C-65). `WORKOUT_NOT_FOUND` if there is no such workout. */
+  workout(gymId: GymId, workoutSessionId: WorkoutSessionId): Promise<WorkoutSession>;
+  /** The member's workout in progress, or null: there is at most one (WT-1, C-65). */
+  currentWorkout(gymId: GymId, memberId: MemberId): Promise<WorkoutSession | null>;
 }

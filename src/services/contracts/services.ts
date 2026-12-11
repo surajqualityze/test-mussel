@@ -3,8 +3,10 @@
 // schemas and input types are imported from each contract file directly.
 //
 // Phase 1A demo services (C-49): auth, permissions, gym, members, plans, memberships, payments,
-// attendance, leads (F2b–F2e). Contract only until their feature milestones: workouts, progress
-// (F9), expenses, reports (F8), notifications, audit (F10). PublicSiteService is separate: it runs
+// attendance, leads (F2b–F2e), plus progress.memberStreaks (C-62) and the member-facing part of
+// workouts (C-65) for the member app. Contract only until their feature milestones: the rest of
+// workouts (library browse, favourites, plan assignment, records) and progress, expenses,
+// reports (F8), notifications, audit (F10). PublicSiteService is separate: it runs
 // on the server with deterministic data and is never part of browser demo state.
 
 import type { AttendanceService } from "./attendance";

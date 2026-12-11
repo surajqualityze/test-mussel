@@ -10,7 +10,8 @@
 // - Demo records aren't real: payments and receipts are not financial records, and the demo
 //   scanner controls no door.
 // - Production builds stay blocked while the data source is mock (next.config.ts).
-// Workouts, progress, expenses, notifications, reports and audit stay contract-only until F8–F10.
+// Expenses, notifications, reports and audit stay contract-only until their milestones; progress
+// offers only `memberStreaks` (C-62), and workouts only the member-facing part (C-65).
 
 import type { Services, DemoServiceName } from "@/services/contracts/services";
 import { getBrowserClockStore, getBrowserDemoStorage, getBrowserDemoStore } from "./store/browser-store";
@@ -28,11 +29,18 @@ import { createMockMembershipsService } from "./services/memberships";
 import { createMockPaymentsService } from "./services/payments";
 import { createMockPermissionsService } from "./services/permissions";
 import { createMockPlansService } from "./services/plans";
+import { createMockProgressService, type DemoProgressService } from "./services/progress";
+import { createMockWorkoutsService, type DemoWorkoutsService } from "./services/workouts";
 import { MH_MOCK_RUNTIME } from "./marker";
 
 export { MH_MOCK_RUNTIME };
 
-export type DemoServices = Pick<Services, DemoServiceName>;
+/**
+ * The demo services: the F2 set, plus the one Progress read the member app's Home needs (C-62)
+ * and the member-facing part of WorkoutsService (C-65). Phase 1B provides the full services;
+ * screens only call what is listed here.
+ */
+export type DemoServices = Pick<Services, DemoServiceName> & { progress: DemoProgressService; workouts: DemoWorkoutsService };
 
 export interface MockServices {
   /**
@@ -65,6 +73,8 @@ export function createMockServices(options: MockServicesOptions): MockServices {
     payments: createMockPaymentsService(rt),
     attendance: createMockAttendanceService(rt),
     leads: createMockLeadsService(rt),
+    progress: createMockProgressService(rt),
+    workouts: createMockWorkoutsService(rt),
   };
   return { marker: MH_MOCK_RUNTIME, services, devtools: createDevtools(rt, services, clockStore), clockStore };
 }

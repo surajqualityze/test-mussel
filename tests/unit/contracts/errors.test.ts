@@ -13,7 +13,10 @@ const SPEC_CODES = [
   "ALREADY_REVERSED", "NOT_REVERSIBLE", "WAIVER_EXCEEDS_OUTSTANDING",
   "SESSION_NOT_OPEN", "INVALID_QR", "QR_REVOKED", "FORBIDDEN", "VALIDATION",
 ];
-const APPROVED_ADDITIONS = ["NOT_FOUND", "UNAUTHENTICATED", "RATE_LIMITED", "UNAVAILABLE", "INVALID_CREDENTIALS", "INVITE_EXPIRED", "IDEMPOTENCY_KEY_REUSED" /* C-52 */];
+const APPROVED_ADDITIONS = [
+  "NOT_FOUND", "UNAUTHENTICATED", "RATE_LIMITED", "UNAVAILABLE", "INVALID_CREDENTIALS", "INVITE_EXPIRED", "IDEMPOTENCY_KEY_REUSED" /* C-52 */,
+  "WORKOUT_IN_PROGRESS", "WORKOUT_NOT_FOUND", "WORKOUT_NOT_IN_PROGRESS" /* C-65 D4 */,
+];
 
 describe("error catalogue (APPLICATION-ARCHITECTURE §6)", () => {
   it("holds exactly the spec codes plus the approved additions", () => {
@@ -33,6 +36,13 @@ describe("error catalogue (APPLICATION-ARCHITECTURE §6)", () => {
     for (const code of SPEC_CODES.filter((c) => c !== "VALIDATION")) expect(MH_ERRORS[code as keyof typeof MH_ERRORS].enforcedBy, code).toBe("database");
     expect(MH_ERRORS.INVALID_CREDENTIALS.enforcedBy).toBe("auth");
     expect(MH_ERRORS.VALIDATION.enforcedBy).toBe("server");
+  });
+
+  it("marks the workout codes (C-65) as database-enforced, in the workouts module", () => {
+    for (const code of ["WORKOUT_IN_PROGRESS", "WORKOUT_NOT_FOUND", "WORKOUT_NOT_IN_PROGRESS"] as const) {
+      expect(MH_ERRORS[code].enforcedBy, code).toBe("database");
+      expect(MH_ERRORS[code].module, code).toBe("workouts");
+    }
   });
 
   it("keeps the wording the feature docs specify", () => {

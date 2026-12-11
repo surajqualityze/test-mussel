@@ -12,6 +12,9 @@ import {
   adjustmentKinds,
   appRoles,
   attendanceAdjustmentKinds,
+  difficulties,
+  equipmentTypes,
+  exerciseMechanics,
   checkinSources,
   checkoutSources,
   durationUnits,
@@ -27,6 +30,8 @@ import {
   scanMethods,
   scanResults,
   sessionStatuses,
+  trackingTypes,
+  workoutStatuses,
 } from "@/types/enums";
 
 // Primitives -------------------------------------------------------------------------------------
@@ -364,6 +369,132 @@ export const leadActivitySchema = z.strictObject({
   createdAt: isoInstant,
 });
 
+// Workouts (C-65, DATABASE-SCHEMA §8) ---------------------------------------------------------------
+
+/** Ranges are the column checks (DATABASE-SCHEMA §8) and WORKOUT-TRACKING §8. */
+const reps = count(200);
+const restSeconds = count(600);
+
+export const workoutCategorySchema = z.strictObject({
+  id: id<"WorkoutCategoryId">(),
+  gymId: id<"GymId">().nullable(),
+  slug: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$/, { error: "must be a slug" }),
+  name: nonEmpty,
+  description: text.nullable(),
+  imagePath: text.nullable(),
+  sortOrder: z.number().int(),
+});
+
+export const exerciseSchema = z.strictObject({
+  id: id<"ExerciseId">(),
+  gymId: id<"GymId">().nullable(),
+  slug: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/, { error: "must be a slug" }),
+  name: nonEmpty,
+  categoryId: id<"WorkoutCategoryId">(),
+  primaryMuscle: nonEmpty,
+  secondaryMuscles: z.array(nonEmpty),
+  equipment: z.array(z.enum(equipmentTypes)),
+  difficulty: z.enum(difficulties),
+  mechanics: z.enum(exerciseMechanics),
+  imagePath: text.nullable(),
+  videoUrl: z.url({ protocol: /^https$/, error: "must be an https link" }).nullable(),
+  instructions: z.array(nonEmpty),
+  defaultSets: count(20).min(1).nullable(),
+  defaultRepsMin: reps.nullable(),
+  defaultRepsMax: reps.nullable(),
+  defaultRestSeconds: restSeconds.nullable(),
+  breathing: text.nullable(),
+  commonMistakes: z.array(nonEmpty),
+  safetyNotes: z.array(nonEmpty),
+  trackingType: z.enum(trackingTypes),
+  isPublished: z.boolean(),
+});
+
+const templateExerciseSchema = z.strictObject({
+  id: id<"TemplateExerciseId">(),
+  exerciseId: id<"ExerciseId">(),
+  position: count(1_000),
+  targetSets: count(20).min(1),
+  targetRepsMin: reps.nullable(),
+  targetRepsMax: reps.nullable(),
+  targetWeightKg: z.number().min(0).max(500).nullable(),
+  targetSeconds: count(3 * 60 * 60).min(1).nullable(),
+  restSeconds: restSeconds.nullable(),
+  notes: text.nullable(),
+});
+
+export const workoutTemplateSchema = z.strictObject({
+  id: id<"WorkoutTemplateId">(),
+  gymId: id<"GymId">(),
+  name: nonEmpty,
+  description: text.nullable(),
+  goal: text.nullable(),
+  estMinutes: count(600).min(1).nullable(),
+  createdBy: id<"UserId">().nullable(),
+  ownerMemberId: id<"MemberId">().nullable(),
+  isLibrary: z.boolean(),
+  archivedAt: isoInstant.nullable(),
+  exercises: z.array(templateExerciseSchema),
+});
+
+const planDaySchema = z.strictObject({
+  id: id<"WorkoutPlanDayId">(),
+  dayIndex: count(1_000),
+  weekday: z.number().int().min(1).max(7).nullable(),
+  label: nonEmpty,
+  templateId: id<"WorkoutTemplateId">(),
+});
+
+export const workoutPlanSchema = z.strictObject({
+  id: id<"WorkoutPlanId">(),
+  gymId: id<"GymId">(),
+  memberId: id<"MemberId">(),
+  name: nonEmpty,
+  assignedBy: id<"UserId">(),
+  startsOn: isoDate,
+  endsOn: isoDate.nullable(),
+  isActive: z.boolean(),
+  days: z.array(planDaySchema),
+});
+
+const setLogRecordSchema = z.strictObject({
+  id: id<"SetLogId">(),
+  clientId: id<"ClientId">(),
+  setNumber: count(1_000).min(1),
+  weightKg: z.number().min(0).max(500).nullable(),
+  reps: reps.nullable(),
+  durationSeconds: count(3 * 60 * 60).min(1).nullable(),
+  distanceM: count(50_000).min(1).nullable(),
+  rpe: z.number().min(1).max(10).nullable(),
+  isWarmup: z.boolean(),
+  completedAt: isoInstant.nullable(),
+});
+
+const exerciseLogSchema = z.strictObject({
+  id: id<"ExerciseLogId">(),
+  clientId: id<"ClientId">(),
+  exerciseId: id<"ExerciseId">(),
+  position: count(1_000),
+  notes: text.nullable(),
+  sets: z.array(setLogRecordSchema),
+});
+
+export const workoutSessionSchema = z.strictObject({
+  id: id<"WorkoutSessionId">(),
+  clientId: id<"ClientId">(),
+  gymId: id<"GymId">(),
+  memberId: id<"MemberId">(),
+  templateId: id<"WorkoutTemplateId">().nullable(),
+  planDayId: id<"WorkoutPlanDayId">().nullable(),
+  gymDate: isoDate,
+  startedAt: isoInstant,
+  completedAt: isoInstant.nullable(),
+  status: z.enum(workoutStatuses),
+  notes: text.nullable(),
+  exercises: z.array(exerciseLogSchema),
+  lastActivityAt: isoInstant,
+});
+
 // Idempotency ------------------------------------------------------------------------------------
 
 export const idempotencySchema = z.strictObject({
@@ -401,5 +532,10 @@ export const demoDataSchema = z.strictObject({
   scannerDevices: z.array(scannerDeviceSchema),
   leads: z.array(leadSchema),
   leadActivities: z.array(leadActivitySchema),
+  workoutCategories: z.array(workoutCategorySchema),
+  exercises: z.array(exerciseSchema),
+  workoutTemplates: z.array(workoutTemplateSchema),
+  workoutPlans: z.array(workoutPlanSchema),
+  workoutSessions: z.array(workoutSessionSchema),
   idempotency: z.array(idempotencySchema),
 });

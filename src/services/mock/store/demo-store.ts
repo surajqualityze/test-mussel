@@ -79,11 +79,20 @@ export function createDemoStore({ storage, seed, now, channel }: DemoStoreOption
       return -1;
     }
   };
+  /**
+   * A new copy's `createdAt`: demo now, but always at least 1 ms after the copy it replaces.
+   * Other tabs tell a reset or reseed from a write by a changed `createdAt`; on a pinned demo clock
+   * "now" doesn't move, so without this a reset would look like an ordinary write there.
+   */
+  const freshCreatedAt = (): string => {
+    const replaced = [readSaved()?.createdAt, snapshot?.createdAt].map((t) => Date.parse(t ?? "")).filter(Number.isFinite);
+    return new Date(Math.max(Date.parse(now()), ...replaced.map((t) => t + 1))).toISOString();
+  };
   const freshEnvelope = (revision: number): Envelope => ({
     kind: DEMO_KIND,
     schemaVersion: SCHEMA_VERSION,
     seedVersion: SEED_VERSION,
-    createdAt: now(),
+    createdAt: freshCreatedAt(),
     revision,
     data: seed(),
   });

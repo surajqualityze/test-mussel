@@ -52,8 +52,49 @@ describe("demo store: loading", () => {
     expect(setup(storage).store.getSnapshot().notice).toBe("reset-new-version");
   });
 
+  it("rebuilds saved schema 1 / seed 2 data (before workouts) once, with the new-version notice, migrating nothing (C-65, D8)", () => {
+    expect([SCHEMA_VERSION, SEED_VERSION]).toEqual([2, 3]);
+    const storage = memoryStorage();
+    setup(storage).store.getSnapshot();
+    // What an F4.2.1 browser holds: no workout tables, and demo edits to money, memberships and visits.
+    const saved = JSON.parse(storage.get(KEY)!);
+    const old = { ...saved.data };
+    for (const table of ["workoutCategories", "exercises", "workoutTemplates", "workoutPlans", "workoutSessions"]) delete old[table];
+    old.payments[0] = { ...old.payments[0], notes: "edited in schema 1" };
+    old.memberships[0] = { ...old.memberships[0], cancelReason: "edited in schema 1" };
+    old.sessions = old.sessions.slice(1);
+    const oldText = JSON.stringify({ ...saved, schemaVersion: 1, seedVersion: 2, revision: 4, data: old });
+    storage.set(KEY, oldText);
+
+    const first = setup(storage);
+    const snap = first.store.getSnapshot();
+    expect(snap.notice).toBe("reset-new-version");
+    // Rebuilt from the seed, not migrated: the result is exactly a fresh dataset; none of the old
+    // edits survive, and the old text is only kept for download.
+    expect(snap.data).toEqual(generateDemoData(today));
+    expect(first.store.unreadableData()).toBe(oldText);
+    expect(snap.data.exercises).toHaveLength(10);
+    expect(JSON.parse(storage.get(KEY)!)).toMatchObject({ schemaVersion: 2, seedVersion: 3 });
+
+    // Once: later visits load the schema 2 / seed 3 data as saved, with no notice and no reseed.
+    first.store.write((d) => void (d.members[0].fullName = "Kept after the rebuild"));
+    const next = setup(storage);
+    expect(next.store.getSnapshot().notice).toBeNull();
+    expect(next.store.getSnapshot().data.members[0].fullName).toBe("Kept after the rebuild");
+    expect(next.seed).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["schema 2 / seed 2", { schemaVersion: 2, seedVersion: 2 }],
+    ["schema 1 / seed 3", { schemaVersion: 1, seedVersion: 3 }],
+  ])("treats saved data with a mismatched pair (%s) as another version too", (_, versions) => {
+    const storage = memoryStorage();
+    setup(storage).store.getSnapshot();
+    storage.set(KEY, JSON.stringify({ ...JSON.parse(storage.get(KEY)!), ...versions }));
+    expect(setup(storage).store.getSnapshot().notice).toBe("reset-new-version");
+  });
+
   it("rebuilds saved F2b (seed version 1) data with the new-version notice (C-52)", () => {
-    expect(SEED_VERSION).toBe(2);
     const storage = memoryStorage();
     setup(storage).store.getSnapshot();
     const saved = JSON.parse(storage.get(KEY)!);
@@ -63,7 +104,7 @@ describe("demo store: loading", () => {
     expect(snap.data.memberships.length).toBeGreaterThan(0);
   });
 
-  it.each([["{not json"], [JSON.stringify({ kind: "something-else" })], [JSON.stringify({ kind: "musclehub-demo", schemaVersion: 1, seedVersion: SEED_VERSION, createdAt: "x", revision: 0, data: { members: "oops" } })]])(
+  it.each([["{not json"], [JSON.stringify({ kind: "something-else" })], [JSON.stringify({ kind: "musclehub-demo", schemaVersion: SCHEMA_VERSION, seedVersion: SEED_VERSION, createdAt: "x", revision: 0, data: { members: "oops" } })]])(
     "rebuilds instead of crashing on unreadable data %#",
     (text) => {
       const storage = memoryStorage({ [KEY]: text });
@@ -151,6 +192,21 @@ describe("demo store: writes and tabs", () => {
     expect(listener).toHaveBeenCalledTimes(1);
     tabB.reloadIfNewer();
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells another tab about a reset even when the demo clock is pinned (now doesn't move)", () => {
+    const shared = memoryStorage();
+    const tabA = setup(shared).store; // setup() pins now to one instant
+    const tabB = setup(shared).store;
+    const first = tabB.getSnapshot().createdAt;
+    tabA.reset();
+    tabB.reloadIfNewer();
+    const after = tabB.getSnapshot();
+    expect(after.notice).toBe("replaced-in-other-tab");
+    expect(Date.parse(after.createdAt)).toBe(Date.parse(first) + 1); // still the demo clock, 1 ms on
+    tabA.write((d) => void (d.leads[0].status = "contacted"));
+    tabB.reloadIfNewer();
+    expect(tabB.getSnapshot().notice, "a write is not a replacement").toBeNull();
   });
 
   it("resets to a fresh seed for every tab", () => {
