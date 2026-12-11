@@ -2,7 +2,7 @@
   "$comment": "Placeholder image register (CONTENT-PLACEHOLDERS). Every placeholder photo used on the website is listed here with its source and licence. Replace with real gym photography before launch; update alt text when you do.",
   "images": {
     "hero": {
-      "src": "https://images.unsplash.com/photo-1554284126-aa88f22d8b74",
+      "src": "https://images.unsplash.com/photo-1554284126-aa88f22d8b74?w=2400&q=80&fm=jpg",
       "alt": "Three people holding loaded barbells across their shoulders during a group strength class in a dark gym",
       "author": "Sven Mieke",
       "source": "https://unsplash.com/photos/three-person-lifting-barbels-Lx_GDv7VA9M",
@@ -14,7 +14,7 @@
       "placeholder": true
     },
     "spaceStrength": {
-      "src": "https://images.unsplash.com/photo-1784798228092-659924b1a15b",
+      "src": "https://images.unsplash.com/photo-1784798228092-659924b1a15b?w=2400&q=80&fm=jpg",
       "alt": "Empty strength floor with a power rack, loaded barbell and plate storage against a dark wall",
       "author": "Mirko Meister",
       "source": "https://unsplash.com/photos/empty-gym-with-power-rack-barbells-and-weights-j4T5z94b8ns",
@@ -26,7 +26,7 @@
       "placeholder": true
     },
     "spaceFreeWeights": {
-      "src": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48",
+      "src": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=2400&q=80&fm=jpg",
       "alt": "Long rows of dumbbell racks with a woman training in the background",
       "author": "Danielle Cerullo",
       "source": "https://unsplash.com/photos/woman-standing-surrounded-by-exercise-equipment-CQfNt66ttZM",
@@ -38,7 +38,7 @@
       "placeholder": true
     },
     "spaceCardio": {
-      "src": "https://images.unsplash.com/photo-1721394749382-223a18ce8bb9",
+      "src": "https://images.unsplash.com/photo-1721394749382-223a18ce8bb9?w=2400&q=80&fm=jpg",
       "alt": "A row of treadmills facing tall windows in a bright gym",
       "author": "Alex Tyson",
       "source": "https://unsplash.com/photos/a-row-of-treadmills-in-a-gym-with-windows-CC8kc3ONwtk",
@@ -50,7 +50,7 @@
       "placeholder": true
     },
     "spaceMachines": {
-      "src": "https://images.unsplash.com/photo-1671970922029-0430d2ae122c",
+      "src": "https://images.unsplash.com/photo-1671970922029-0430d2ae122c?w=2400&q=80&fm=jpg",
       "alt": "Open gym floor with machines, benches and plate-loaded equipment under strip lighting",
       "author": "Jinish Shah",
       "source": "https://unsplash.com/photos/a-gym-filled-with-lots-of-exercise-equipment-GNWUPn44-eg",
@@ -62,7 +62,7 @@
       "placeholder": true
     },
     "spaceFunctional": {
-      "src": "https://images.unsplash.com/photo-1767552273968-da3464e2986c",
+      "src": "https://images.unsplash.com/photo-1767552273968-da3464e2986c?w=2400&q=80&fm=jpg",
       "alt": "Functional training corner with a cable rig, plyo boxes and bumper plates",
       "author": "George Pagan III",
       "source": "https://unsplash.com/photos/gym-equipment-with-weights-and-machines-UpJkZIv4fM4",
@@ -74,7 +74,7 @@
       "placeholder": true
     },
     "zoneStrength": {
-      "src": "https://images.unsplash.com/photo-1758875568582-ec8a4229c2b0",
+      "src": "https://images.unsplash.com/photo-1758875568582-ec8a4229c2b0?w=2400&q=80&fm=jpg",
       "alt": "A woman performs a barbell back squat in a rack while a male coach watches her form",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/woman-performing-barbell-squat-with-trainer-watching-qbktVctZKL4",
@@ -86,7 +86,7 @@
       "placeholder": true
     },
     "zoneHypertrophy": {
-      "src": "https://images.unsplash.com/photo-1532384748853-8f54a8f476e2",
+      "src": "https://images.unsplash.com/photo-1532384748853-8f54a8f476e2?w=2400&q=80&fm=jpg",
       "alt": "A woman performs a single-arm dumbbell row on a bench",
       "author": "Alora Griffiths",
       "source": "https://unsplash.com/photos/woman-seriously-performing-gym-exercise-LOnMc8Rp1Qs",
@@ -98,7 +98,7 @@
       "placeholder": true
     },
     "zoneFunctional": {
-      "src": "https://images.unsplash.com/photo-1758875570120-e156041a857a",
+      "src": "https://images.unsplash.com/photo-1758875570120-e156041a857a?w=2400&q=80&fm=jpg",
       "alt": "A man and a woman train side by side with battle ropes",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/man-and-woman-exercising-with-battle-ropes-Y3LhJWNjv0M",
@@ -110,7 +110,7 @@
       "placeholder": true
     },
     "zoneRig": {
-      "src": "https://images.unsplash.com/photo-1604233098531-90b71b1b17a6",
+      "src": "https://images.unsplash.com/photo-1604233098531-90b71b1b17a6?w=2400&q=80&fm=jpg",
       "alt": "A man does a pull-up on a rig in a dark gym",
       "author": "Alexander Red",
       "source": "https://unsplash.com/photos/a-man-is-doing-a-pull-up-in-a-gym-qo1pyCD02t4",
@@ -122,7 +122,7 @@
       "placeholder": true
     },
     "zoneConditioning": {
-      "src": "https://images.unsplash.com/photo-1517130038641-a774d04afb3c",
+      "src": "https://images.unsplash.com/photo-1517130038641-a774d04afb3c?w=2400&q=80&fm=jpg",
       "alt": "Men and women train together with resistance bands in a group session",
       "author": "Geert Pieters",
       "source": "https://unsplash.com/photos/group-of-people-in-gym-while-exercising-3RnkZpDqsEI",
@@ -134,7 +134,7 @@
       "placeholder": true
     },
     "amenitiesFeature": {
-      "src": "https://images.unsplash.com/photo-1574680096145-d05b474e2155",
+      "src": "https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=2400&q=80&fm=jpg",
       "alt": "Black-and-white photo of a woman holding a barbell across her shoulders, seen from behind",
       "author": "Sven Mieke",
       "source": "https://unsplash.com/photos/woman-lifting-barbell-jO6vBWX9h9Y",
@@ -146,7 +146,7 @@
       "placeholder": true
     },
     "fitStrength": {
-      "src": "https://images.unsplash.com/photo-1758875568671-9fa1829fe1e3",
+      "src": "https://images.unsplash.com/photo-1758875568671-9fa1829fe1e3?w=2400&q=80&fm=jpg",
       "alt": "A man lowers into a barbell back squat while a woman stands ready to spot him",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/man-lifting-weights-with-woman-spotting-him-BoWp9uOVY7g",
@@ -158,7 +158,7 @@
       "placeholder": true
     },
     "fitCoaching": {
-      "src": "https://images.unsplash.com/photo-1751456357793-9f626e986113",
+      "src": "https://images.unsplash.com/photo-1751456357793-9f626e986113?w=2400&q=80&fm=jpg",
       "alt": "A woman pushes a weighted sled while her coach walks alongside and guides her",
       "author": "TSquared Lab",
       "source": "https://unsplash.com/photos/woman-performs-exercise-with-trainer-at-gym-cCJQzTPkoFg",
@@ -170,7 +170,7 @@
       "placeholder": true
     },
     "fitGroup": {
-      "src": "https://images.unsplash.com/photo-1731325632687-51e90609e700",
+      "src": "https://images.unsplash.com/photo-1731325632687-51e90609e700?w=2400&q=80&fm=jpg",
       "alt": "Women holding plank variations side by side on mats in a group class",
       "author": "Jessica Streser",
       "source": "https://unsplash.com/photos/a-group-of-people-in-a-gym-doing-push-ups-5ai6kpW4NOw",
@@ -182,7 +182,7 @@
       "placeholder": true
     },
     "fitBeginners": {
-      "src": "https://images.unsplash.com/photo-1758875569399-99a7d80ace43",
+      "src": "https://images.unsplash.com/photo-1758875569399-99a7d80ace43?w=2400&q=80&fm=jpg",
       "alt": "A coach and a new member sit together and plan her first workouts",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/trainer-and-client-discussing-workout-plan-in-gym-6ESp0qoio_I",
@@ -194,7 +194,7 @@
       "placeholder": true
     },
     "communityLead": {
-      "src": "https://images.unsplash.com/photo-1793393443886-f6e6f29d28fa",
+      "src": "https://images.unsplash.com/photo-1793393443886-f6e6f29d28fa?w=2400&q=80&fm=jpg",
       "alt": "A woman drives up from a heavy barbell squat while the people around her cheer",
       "author": "Aiden Craver",
       "source": "https://unsplash.com/photos/woman-performing-barbell-squat-in-gym-kDfaxlnl5SI",
@@ -206,7 +206,7 @@
       "placeholder": true
     },
     "communityHighFive": {
-      "src": "https://images.unsplash.com/photo-1785861632239-3945f4e5a28c",
+      "src": "https://images.unsplash.com/photo-1785861632239-3945f4e5a28c?w=2400&q=80&fm=jpg",
       "alt": "Men and women gather in a gym and trade high-fives after a session",
       "author": "Sum Sum",
       "source": "https://unsplash.com/photos/diverse-group-of-people-giving-high-fives-in-a-gym-E86EapzRN6Y",
@@ -218,7 +218,7 @@
       "placeholder": true
     },
     "communitySupport": {
-      "src": "https://images.unsplash.com/photo-1758875569334-27579a49ed0b",
+      "src": "https://images.unsplash.com/photo-1758875569334-27579a49ed0b?w=2400&q=80&fm=jpg",
       "alt": "A woman crouches beside a man doing push-ups and cheers him through the set",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/man-does-push-ups-with-woman-spotting-him-chXrzX3WjEw",
@@ -230,7 +230,7 @@
       "placeholder": true
     },
     "firstDayExplore": {
-      "src": "https://images.unsplash.com/photo-1734668490399-66cce4cad94d",
+      "src": "https://images.unsplash.com/photo-1734668490399-66cce4cad94d?w=2400&q=80&fm=jpg",
       "alt": "Members training across a dark gym floor lined with racks and benches",
       "author": "Kobe Kian Clata",
       "source": "https://unsplash.com/photos/a-group-of-people-working-out-in-a-gym-bYe3FbB4ReY",
@@ -242,7 +242,7 @@
       "placeholder": true
     },
     "firstDayTeam": {
-      "src": "https://images.unsplash.com/photo-1758875568758-daad5146648c",
+      "src": "https://images.unsplash.com/photo-1758875568758-daad5146648c?w=2400&q=80&fm=jpg",
       "alt": "A coach shows a new member her plan on a tablet",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/couple-looking-at-tablet-in-a-gym-pqtmyYDnzkg",
@@ -254,7 +254,7 @@
       "placeholder": true
     },
     "firstDayStart": {
-      "src": "https://images.unsplash.com/photo-1722925541142-5db2668ca492",
+      "src": "https://images.unsplash.com/photo-1722925541142-5db2668ca492?w=2400&q=80&fm=jpg",
       "alt": "Close-up of a woman gripping a barbell before a lift",
       "author": "Tyler Raye",
       "source": "https://unsplash.com/photos/a-woman-lifting-a-barbell-in-a-gym-Xb1d-N04Quc",
@@ -266,7 +266,7 @@
       "placeholder": true
     },
     "coachingIntro": {
-      "src": "https://images.unsplash.com/photo-1758875569286-109f63a93a8f",
+      "src": "https://images.unsplash.com/photo-1758875569286-109f63a93a8f?w=2400&q=80&fm=jpg",
       "alt": "A coach explains barbell technique to a woman before her lift",
       "author": "Vitaly Gariev",
       "source": "https://unsplash.com/photos/a-man-and-woman-with-a-barbell-in-a-gym-ihxOnF1T2CY",
@@ -278,7 +278,7 @@
       "placeholder": true
     },
     "blogBeginners": {
-      "src": "https://images.unsplash.com/photo-1574680096145-d05b474e2155",
+      "src": "https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=2400&q=80&fm=jpg",
       "alt": "A woman lifting a barbell in a gym",
       "author": "Sven Mieke",
       "source": "https://unsplash.com/photos/jO6vBWX9h9Y",
@@ -291,7 +291,7 @@
       "placeholder": true
     },
     "blogOverload": {
-      "src": "https://images.unsplash.com/photo-1790094180951-c6f33cee33d9",
+      "src": "https://images.unsplash.com/photo-1790094180951-c6f33cee33d9?w=2400&q=80&fm=jpg",
       "alt": "A 20 kg plate loaded on a barbell",
       "author": "Stefan Vibes",
       "source": "https://unsplash.com/photos/7E4LOsL15Po",
@@ -304,7 +304,7 @@
       "placeholder": true
     },
     "blogRecovery": {
-      "src": "https://images.unsplash.com/photo-1776710669971-eebdde536700",
+      "src": "https://images.unsplash.com/photo-1776710669971-eebdde536700?w=2400&q=80&fm=jpg",
       "alt": "A man stretching on a mat in a gym",
       "author": "Gilson Gomes",
       "source": "https://unsplash.com/photos/3AdUo5OtXxA",

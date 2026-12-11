@@ -6,7 +6,7 @@ No final logo, photos, trainer bios or prices exist yet [C-03]. Placeholders let
 
 1. **Every placeholder is flagged in data or code.**
    - Database rows: `is_placeholder boolean not null default false` on `membership_plans`, `trainers` (Phase 2), `site_content` blocks.
-   - Images: placeholder files live under `public/placeholders/` and are listed in `src/content/placeholders.json` with source and licence.
+   - Images: placeholder files live under `public/placeholders/` and are listed in `src/content/placeholders.json` with source and licence. Remote Unsplash sources ask for a bounded size (`?w=2400&q=80&fm=jpg`): Next.js aborts an upstream image download after 7 s, and full originals (about 7 MB) miss that on a cold cache (`tests/unit/site-images.test.ts`).
 2. **Production guard.** A build check (`scripts/check-placeholders.ts`) fails the **production** build if any public page renders a placeholder price, bio or testimonial. Placeholder *photos* are allowed only if licensed for commercial use (Unsplash / Pexels licence recorded).
 3. **No fake proof.** Never ship invented numbers ("10,000+ members"), testimonials, reviews, ratings or transformation photos. Sections that need them are hidden until real content exists (feature flag `content.testimonials.enabled`).
 4. **Placeholder copy is believable but generic.** No lorem ipsum in shipped layouts; use realistic sentences that are clearly replaceable.
