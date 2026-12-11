@@ -80,3 +80,7 @@ Neutral layered surfaces, minimal borders, soft shadows (light) / lighter surfac
 - [ ] AC-ADM-04: ⌘K finds a member by code in ≤ 300 ms after typing stops.
 - [ ] AC-ADM-05: All flows are keyboard-complete; focus is visible on every control in both themes.
 - [ ] AC-ADM-06: At 768×1024 landscape, the scanner, member search and record-payment flows need no horizontal scrolling.
+
+## 9. Trainers and personal training (2026-12-11)
+
+Figma "Admin · 15 Trainers & personal training" (owner tools for the Trainer Portal) is the design. Modules: Trainers directory; trainer detail tabs (Overview, Clients, Schedule, Bookings, Packages, Attendance, Performance); add/edit trainer; approve, suspend, deactivate; assign and reassign clients; PT package catalogue, rules and price editing (owner/admin only, C-72); deactivate package (24 h rule for waiting requests, C-73); desk view "PT packages waiting for payment" and "Record PT payment" for receptionists (no revenue totals). Trainer earnings and PT revenue appear only to the owner (and admin, Q-18). The receptionist sees trainer schedules and scans trainer shift QR codes but cannot edit trainers. Scanner gains a "Staff shift" mode (QR-ATTENDANCE §13).

@@ -71,3 +71,17 @@ Members can only read/write their own sessions (RLS by `my_member_id`); trainers
 - [ ] AC-WT-05: The rest timer shows the correct remaining time after 40 s in the background.
 - [ ] AC-WT-06: Completing a workout counts toward the weekly goal; abandoning does not.
 - [ ] AC-WT-07: Checking out of the gym does not end or alter an in-progress workout (separate concepts).
+
+## 13. Plan ownership and trainer recommendations (2026-12-11)
+
+Confirmed [C-67, C-74]: the **member owns their workout plan** and keeps control. A trainer **recommends**; the member decides.
+
+| # | Rule | Status |
+|---|---|---|
+| WP-1 | A trainer's recommendation never replaces or edits the member's plan by itself. Accepting creates a member-owned plan from the recommended template; the member chooses "use instead of my plan" or "add as another plan". | Confirmed (C-67) / Proposed UI |
+| WP-2 | Recommendations expire after 14 days unanswered (Figma). The member can decline with an optional note. | Proposed |
+| WP-3 | Trainers read a client's workout logs only if the member turns on log sharing (`member_workout_preferences.share_logs_with_trainers`, default off). | Proposed |
+| WP-4 | Gym-assigned plans from F4.2.2 (C-65, "Assigned by your gym") are treated as a library recommendation the member has accepted; the member can archive them. | Proposed |
+| WP-5 | Workout plans are separate from gym memberships and trainer packages: no plan grants or uses a session credit. | Confirmed (C-74) |
+
+This supersedes WORKOUT-TRACKING's earlier "trainer assignment Phase 2 replaces the plan" reading of TR-4.

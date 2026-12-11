@@ -70,3 +70,27 @@ Pending legal review (Q-04). Built-in capabilities so compliance is configuratio
 - [ ] Revoked QR returns `qr_revoked` within one request after regeneration.
 - [ ] Owner account cannot sign in without MFA once enrolled; enrolment is forced on first owner sign-in.
 - [ ] CSP has no `unsafe-inline` for scripts in production.
+
+## 8. Stage A security and business-logic design (2026-12-11) [rules confirmed C-69…C-77; mechanisms Proposed]
+
+| Area | Threat | Control |
+|---|---|---|
+| **Multi-tenant isolation** | A user edits a request to another gym's ID | The server derives `gym_id` from the session and `gym_staff` / `members` / `trainers` rows [C-77]; every RPC re-checks that each referenced row belongs to `p_gym`; RLS on every table keyed by `gym_id`; pgTAP tests try cross-gym IDs for every RPC |
+| **Role spoofing** | A browser claims `role=owner` | Roles are read from the database per request (cached briefly per request only); JWT custom claims are hints, never the authority for writes |
+| **Usernames** | Two simultaneous claims; case tricks (`Kavya` vs `kavya`); impersonation via a freed name; username used to guess accounts | `citext` unique index (race-safe final guard); format check constraint; 30-day reservation of old names (SA-10); reserved-word list; history table; generic sign-in errors (trainer username or email, SA-09); usernames never used as foreign keys [C-69] |
+| **Booking concurrency** | Two confirmations for one trainer slot; a member in two sessions at once | Exclusion constraints on confirmed bookings per trainer and per participant; advisory lock per trainer in `confirm_booking`; available-credit check under `for update` on the package [ADR-005] |
+| **Credit deductions** | Double debit from retry, double tap, job and manual no-show racing | Ledger unique key per booking and participant for debits; idempotency keys on every command; balance derived, never stored; reversals only by owner with reason [ADR-004] |
+| **Package pricing** | Trainer or receptionist changes a price; price changes after request | Only `packages.price` (owner) writes `package_prices`; requests snapshot the price; payment must equal the snapshot (`PRICE_MISMATCH`) |
+| **Deactivated packages** | A request paid days after deactivation | `expires_at = deactivated_at + 24 h` on waiting requests; `record_package_payment` re-checks expiry inside its transaction; expiry job is idempotent [C-73] |
+| **QR attendance** | Screenshot or photo reused; replay; trainer code used at member check-in; static card used as proof | Rotating HMAC codes (new every 20 s, valid 30 s), `qr_code_uses` unique (replay → `QR_REPLAYED`), kind prefix checked against scanner mode (`WRONG_QR_KIND`), one open session per person per gym, idempotent 60 s duplicate window, corrections by request with audit [C-76, ADR-006] |
+| **Earnings privacy** | Trainer reads revenue | No `payments` SELECT and no report/earnings functions for trainers; pgTAP asserts `MH:FORBIDDEN` [C-72] |
+| **Scanner abuse** | Scripted scanning | Staff session required; per-user rate limit (60/min soft lock) as before; scan events logged |
+| **Audit** | Silent changes to bookings, packages, prices, usernames, trainer status | Audit trigger extended to `user_profiles` (username), `trainers`, `trainer_clients`, `package_templates`, `package_prices`, `package_purchase_requests`, `trainer_packages`, `bookings`, `trainer_attendance_sessions`; append-only history tables for bookings, ledger and usernames |
+
+Security acceptance criteria added for Phase 1B:
+- [ ] Two concurrent `confirm_booking` calls for overlapping slots: exactly one succeeds, the other gets `SLOT_TAKEN` (pgTAP with two sessions).
+- [ ] Concurrent late-cancel and no-show on one booking produce exactly one ledger debit.
+- [ ] A replayed QR code within its window is rejected; a trainer code at member check-in is rejected.
+- [ ] A trainer JWT gets zero rows from `payments` and `MH:FORBIDDEN` from every revenue/earnings function.
+- [ ] A payment for a request deactivated more than 24 h ago fails with `REQUEST_EXPIRED`.
+- [ ] Two users claiming the same username (any case) concurrently: one gets `USERNAME_TAKEN`.

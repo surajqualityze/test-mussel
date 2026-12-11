@@ -32,6 +32,19 @@ Notification rows: icon by kind, title, one-line body, relative time ("2 h"), un
 | `lead_follow_up_due` | Staff | In-app | Daily digest |
 | `expiring_digest` | Staff (dashboard.operational) | In-app | Daily job |
 | `job_failure` | Owner + developer | Email | Monitoring |
+| `booking_requested` | Trainer | In-app (+ email opt-in) | Member requests a session [Proposed, C-70] |
+| `booking_confirmed` / `booking_declined` / `booking_expired` | Member | In-app + email | Trainer decision or expiry job |
+| `booking_cancelled` | Trainer (member cancelled) / Member (trainer or gym cancelled) | In-app + email | Cancellation, with credit outcome [C-71] |
+| `booking_reminder` | Member, trainer | In-app | 2 h before start [Proposed] |
+| `package_request_received` | Member; desk list | In-app | Request created [C-68] |
+| `package_activated` | Member, trainer | In-app + email (receipt) | Payment recorded |
+| `package_request_expiring` / `package_request_expired` | Member | In-app + email | Template deactivated (24 h window) or expiry [C-73] |
+| `package_expiring` | Member, trainer | In-app | 14 days before expiry or 3 sessions left [Proposed] |
+| `recommendation_received` / `recommendation_answered` | Member / trainer | In-app | Trainer recommends; member accepts or declines [C-67] |
+| `trainer_account_status` | Trainer | Email | Approved, suspended, reactivated |
+| `username_change_decided` | Trainer, member | In-app | Owner decision [C-69] |
+
+Preferences are stored per user in `notification_preferences` (Stage A, DATABASE-SCHEMA §15.8), replacing `members.notification_prefs`, because trainers need them too. Booking decisions, receipts and security notices can't be switched off in-app.
 
 ## 6. Data requirements
 `notifications`, `announcements`, `announcement_reads`, `email_outbox`, member preferences in `members.notification_prefs` (jsonb).

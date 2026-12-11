@@ -49,6 +49,10 @@ Introduces Supabase as designed in [DATABASE-SCHEMA](../06-architecture/DATABASE
 |---|---|---|---|---|
 | **L1 Hardening and launch** | Security checklist, MFA, CSP, backups + restore drill, performance budgets on real data, a11y re-check, content replacement (Q-01…Q-03), data import of existing members (if any), staff training | B7 | M | Release gate in [ACCEPTANCE-CRITERIA](ACCEPTANCE-CRITERIA.md) |
 
+## Stage B roadmap (proposed 2026-12-11)
+
+The backend integration and the trainer, package and booking work are planned in [IMPLEMENTATION-ROADMAP](IMPLEMENTATION-ROADMAP.md) (phases 0–7), awaiting owner approval. When approved it replaces B1–B7 below as the Phase 1B plan; P2-1 below is superseded by roadmap phases 4–7 [C-66].
+
 ## Phase 2: Engagement and trainers
 | Milestone | Scope |
 |---|---|

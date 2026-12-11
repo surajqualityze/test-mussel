@@ -20,7 +20,7 @@ Phase scope follows [C-18]. Phase boundaries are about *shipping*. The **data mo
 
 | Area | Scope |
 |---|---|
-| Trainer module | Trainer role, profiles, assignments, plan builder, member progress, sessions, notes ([TRAINER-MANAGEMENT](../05-features/TRAINER-MANAGEMENT.md)) |
+| Trainer module | **Moved (2026-12-11):** now a fourth experience, the Trainer Portal [C-66], with packages, bookings and shift attendance, planned in [IMPLEMENTATION-ROADMAP](../09-development/IMPLEMENTATION-ROADMAP.md) phases 4–7. Whether it ships in v1 is Q-25. |
 | Progress photos | Private storage, signed URLs, compare view |
 | Nutrition | Food log, macros, water, diet plans ([NUTRITION](../05-features/NUTRITION.md)) |
 | Challenges | Monthly challenges and leaderboards (opt-in) |

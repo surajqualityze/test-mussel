@@ -45,9 +45,9 @@ Personas are archetypes built from the confirmed context (an independent Indian 
 - **Needs:** Fast mobile pages, real photos (placeholders until provided [C-03]), clear plans, a one-tap call or WhatsApp link, and a short free-trial form.
 - **Design implication:** The SEO-strong, image-led website; local business structured data; the enquiry form above the fold on plan pages.
 
-## 6. Kavya — Trainer (Phase 2)
+## 6. Kavya — Trainer
 
 - **Context:** Floor trainer with about 20 assigned members.
 - **Goals:** Assign routines, see who skipped, adjust plans, and note injuries.
 - **Needs:** A roster of assigned members only; template builder; progress view; private notes.
-- **Design implication:** Trainer views reuse admin components with trainer-scoped permissions. See [TRAINER-APPLICATION](../04-experiences/TRAINER-APPLICATION.md).
+- **Design implication:** Trainers use the separate Trainer Portal (phone-first, Member App visual language), not admin components [C-66]. See [TRAINER-APPLICATION](../04-experiences/TRAINER-APPLICATION.md). (The Figma demo trainer is the fictional Kavya Rao; the code's owner persona is Kavya Iyer. Rename one before the trainer demo data is built to avoid confusion.)

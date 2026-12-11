@@ -226,3 +226,22 @@ Tables: `member_qr_credentials`, `scan_events`, `attendance_sessions`, `daily_at
 - [ ] AC-ATT-17: The six metrics in §5 compute independently and match a seeded fixture with known answers.
 - [ ] AC-ATT-18: Manual search check-in follows the same rules and outcomes as QR.
 - [ ] AC-ATT-19: Scanner remains usable via keyboard only, and results are announced by screen readers.
+
+## 13. Rotating QR codes and trainer shift attendance (2026-12-11)
+
+Rule confirmed [C-76]; mechanism [Proposed] (SA-05, [ADR-006](../06-architecture/adr/ADR-006-rotating-qr-attendance.md)).
+
+**What changes from §6:** the static `mh1_` token shown or printed for a member is **no longer accepted as proof of presence**. The scanner accepts only rotating codes (`MH2.m…` for members, `MH2.t…` for trainers): a new code every 20 s, each valid 30 s by server time (which also absorbs small clock skew), single use, signed with a per-credential secret held by the signed-in app. `regenerate_member_qr` becomes "rotate secret" (all future codes from the old secret fail). The no-PII principle, the server-side validity decision, duplicate suppression (C-05), the explicit Check Out (no toggling) and all §5 rules stay.
+
+| # | Rule | Status |
+|---|---|---|
+| QR-R1 | A static QR is never proof. Printed cards are retired as check-in proof; members without a phone are checked in by **manual search with photo match** (`manual_search`) | Confirmed / printed card Q-21 |
+| QR-R2 | A code from the trainer kind is rejected in member mode and the reverse (`wrong_qr_kind`) | Confirmed |
+| QR-R3 | A code is accepted at most once (`qr_code_uses` unique); a replay returns `qr_replayed` and is logged | Confirmed / Proposed mechanism |
+| QR-R4 | Timing: a new code every 20 s, each valid for 30 s by server time (ADR-006). Expired step → `qr_expired` ("Code expired, ask them to refresh"); the app shows a countdown and refreshes itself | Proposed |
+| QR-R5 | One open attendance session per person per gym (members: existing partial unique; trainers: `trainer_attendance_sessions`) | Confirmed |
+| QR-R6 | Repeated scans within 60 s return the existing result without a second write (idempotent) | Confirmed (C-05) |
+| QR-R7 | Trainer shift: the desk scanner has a "Staff shift" mode; check-in and check-out are explicit; open shifts auto-close at the gym's closing time with `system_auto`; the trainer can request a correction (owner reviews; receptionist only for today, A-11) | Proposed |
+| QR-R8 | Gym-local time (`gyms.timezone`) for `gym_date`, display and auto-close | Confirmed |
+
+Trainer attendance never gives an attendance credit, never counts in member visit metrics and never needs a gym membership.

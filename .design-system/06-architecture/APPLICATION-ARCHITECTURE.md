@@ -64,6 +64,19 @@ Browser / PWA ──►│ Next.js App Router                                   
 | `(member)` | `/app`, `/app/workout/*`, `/app/progress/*`, `/app/attendance`, `/app/profile`, `/app/membership`, `/app/card`, `/app/library/*`, `/app/notifications`, … | Dynamic, `noindex` | Member of the current gym |
 | `(admin)` | `/admin`, `/admin/scanner`, `/admin/attendance`, `/admin/members/*`, `/admin/memberships`, `/admin/plans`, `/admin/payments`, `/admin/expenses`, `/admin/leads`, `/admin/exercises`, `/admin/reports/*`, `/admin/announcements`, `/admin/settings/*`, `/admin/staff`, `/admin/audit` | Dynamic, `noindex` | Staff of the current gym, per-permission |
 
+| `(trainer)` [Proposed, SA-02] | `/trainer`, `/trainer/login`, `/trainer/clients/*`, `/trainer/packages/*`, `/trainer/schedule/*`, `/trainer/bookings/*`, `/trainer/workouts/*`, `/trainer/attendance`, `/trainer/profile`, `/trainer/notifications`, `/trainer/settings` | Dynamic, `noindex` | Active trainer at the current gym (`gym_staff.role = trainer`), server-verified |
+
+### 3a. Four experiences, one backend [C-75]
+
+| Experience | Route group | Owns (screens and commands) | Never sees |
+|---|---|---|---|
+| Public Website | `(site)` | Marketing pages, blog, public plans and public trainer profiles (`is_public`), enquiry and free-trial forms | Any personal data |
+| Member App | `(member)` `/app/*` | Own profile and username, gym membership and QR, attendance history, own workouts and plan, plan recommendations (accept/decline), trainer packages (request, status, balance, history), bookings (request, cancel, status), notifications | Other members, staff notes, prices other than catalogue, any finance totals |
+| Trainer Portal | `(trainer)` `/trainer/*` [C-66] | Own profile (username change needs owner/admin), shift QR and attendance history, assigned clients, their packages and session usage (read-only), availability and time off, booking requests (confirm/decline/suggest), sessions (complete, no-show, cancel), templates and recommendations, client workout logs the member shares | Earnings, prices editing, gym revenue and analytics [C-72], other trainers' clients, payments, staff notes not addressed to trainers |
+| Owner/Admin Dashboard | `(admin)` `/admin/*` | Everything operational and financial per role: members, memberships, payments (incl. PT package payments), scanner (member and trainer modes), attendance and corrections, trainers (directory, approval, suspension, assignment, schedules, attendance, performance), package catalogue and pricing, reports, settings, staff, audit. Receptionist sees the front-desk subset only | — (owner); receptionist never sees financial totals [C-14] |
+
+The trainer and member experiences call the same services as the admin; only the permission and the scope differ. A booking created in the Member App is the same row the trainer confirms and the desk sees ("one record, three views" board in Figma).
+
 Each group has its own root layout that sets `data-surface` ([THEMING](../03-design-system/THEMING.md)), loads only its own client bundles (GSAP only in `(site)`; Recharts only where charts render, via dynamic import).
 
 ## 4. Tenancy (gym resolution)
@@ -105,3 +118,25 @@ Commands that create money or attendance records accept an `idempotency_key uuid
 - Store `timestamptz` (UTC). Store business dates (`gym_date`, `paid_on`, `start_date`) as `date` in gym-local terms.
 - Convert using `gyms.timezone` inside SQL (`(now() at time zone tz)::date`). Never use the browser's clock for business dates; the server clock is the authority.
 - Displays format with `Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata' })`.
+
+## 9. Stage A target decisions (2026-12-11) [Proposed, awaiting approval]
+
+Records: [ADR-001](adr/ADR-001-one-app-four-experiences.md), [ADR-007](adr/ADR-007-permission-enforcement.md), [ADR-008](adr/ADR-008-server-actions-and-route-handlers.md), [ADR-009](adr/ADR-009-background-work-without-redis.md). Checked against the Next.js 16.5 docs installed in `node_modules/next/dist/docs/` (guides: authentication, authentication-with-cache-components, data-security, server-actions; getting-started: proxy).
+
+| Concern | Decision |
+|---|---|
+| App shape | One app, route groups `(site)`, `(auth)`, `(member)` `/app`, `(trainer)` `/trainer`, `(admin)` `/admin` |
+| Server vs Client Components | Server Components render data in Phase 1B; Client Components for scanner, set logger, slot picker, charts, forms. The feature data layer keeps signatures stable (principle 4) |
+| Auth and protected layouts | `src/proxy.ts`: session refresh and **optimistic** redirects only (Proxy is not for authorisation). Each group's layout and every Server Action / Route Handler re-verify the session and role through a `server-only` data access layer |
+| Gym context | Derived on the server: the session's user → `gym_staff` / `gym_memberships` rows. A staff member with several gyms picks one; the choice is stored in a signed cookie and re-checked against the database on every request. **Never** taken from a form field, URL or client state alone [C-77] |
+| Mutations | Server Actions → Zod → one RPC → error map → `updateTag` (read-your-own-writes) |
+| Route Handlers | Scanner `POST /api/scan`, exports, receipts, auth callback, webhooks |
+| Caching | `'use cache'` with `cacheTag`/`cacheLife` for public data (plans, trainer profiles); `'use cache: private'` or id-keyed functions for session data; no personal data in keys or tags; dashboards `cacheLife` ≈ 1 minute with tag invalidation on writes |
+| Images and files | `next/image` for public media; private Supabase Storage buckets with signed URLs for avatars, certifications, uploads |
+| Background tasks | `pg_cron` + outbox; nothing depends on a Vercel function staying alive |
+| Realtime | Supabase Realtime for desk live view and booking status; RLS-filtered |
+| Logging | Structured server logs (request id, user id, gym id, action, outcome, latency), never tokens, QR codes or full phone numbers; audit rows in the database for business changes |
+
+## 10. Stage B implementation detail
+
+Folder structure, routes per experience, authentication flow, authorization layers, data access, validation, error handling, logging, testing, environments and deployment: [IMPLEMENTATION-ARCHITECTURE](IMPLEMENTATION-ARCHITECTURE.md) [Proposed, 2026-12-11]. Database choice: [DATABASE-COMPARISON](DATABASE-COMPARISON.md). Schema review: [DATABASE-SCHEMA §16](DATABASE-SCHEMA.md).

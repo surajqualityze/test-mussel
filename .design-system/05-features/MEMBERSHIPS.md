@@ -2,6 +2,8 @@
 
 Phase: **v1** · R-MSH-01…05 · C-07, C-08, C-09, C-10, C-11, C-26 · A-01, A-02, A-04, A-12, A-20, A-22, A-27 · Q-06
 
+> **Product separation [C-74], 2026-12-11.** A gym membership is gym access only. It is never combined with a trainer package ([TRAINER-PACKAGES](TRAINER-PACKAGES.md)) or a workout plan, has its own validity and status, and is controlled by the owner. A trainer package neither extends nor depends on a membership's dates; whether training in the gym needs a valid membership on the session day is checked at booking and check-in [Proposed].
+
 ## 1. Purpose
 Sell, renew, freeze, extend and cancel time-bound memberships whose **validity is computed from dates**, independent of payment status, with a complete, append-only history.
 

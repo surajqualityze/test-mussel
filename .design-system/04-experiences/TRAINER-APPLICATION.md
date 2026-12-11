@@ -1,31 +1,38 @@
-# Trainer Application (Phase 2)
+# Trainer Portal (experience)
 
-Feature rules: [TRAINER-MANAGEMENT](../05-features/TRAINER-MANAGEMENT.md). This document defines the **experience**.
+Feature rules: [TRAINER-MANAGEMENT](../05-features/TRAINER-MANAGEMENT.md), [TRAINER-PACKAGES](../05-features/TRAINER-PACKAGES.md), [BOOKINGS](../05-features/BOOKINGS.md). Design: Figma "TRAINER PORTAL" section (11 subsections, approved by the owner 2026-12-11).
+
+> **Rewritten 2026-12-11 [C-66].** Trainers no longer use the Admin shell. The Trainer Portal is the fourth experience: a separate, mobile-first app in the Member App's dark photo language, sharing the same backend, identity and data model [C-75]. Route group `(trainer)` at `/trainer/*` [Proposed, SA-02]. Not built yet.
 
 ## Approach
-Trainers use the **admin shell** (`/admin`), scoped by the `trainer` role. There is no separate app, which reuses components, permissions and theming and avoids a fourth surface. Trainers work on the gym floor, so their screens are **tablet/phone-first** within the admin surface.
+Phone-first (one-handed, 44 px targets), with tablet and desktop layouts for schedule-heavy work. Dark only, like the Member App. Navy base, blue and restrained warm ambient light, white glass cards, white pill actions, floating tab bar. Trainer-specific tokens live in the Figma "Trainer" collection (info, info-tint, ambient-blue, ambient-warm, sheet, slot-booked, qr-plate, category accents `cat-*`).
 
-## Navigation (trainer role)
-My members · Sessions · Templates · Exercise library · Announcements (read) · Profile.
-Default landing: **My members**.
+## Navigation
+Tab bar: **Home · Clients · Schedule · Workouts · Profile**. Tablet uses a rail with the same destinations. Notifications, settings, help and legal open from Home and Profile. Default landing: Home.
 
-## Screens
-| Screen | Content |
-|---|---|
-| My members | Cards/list of assigned members: photo, name, code, "Inside now" badge (realtime), last visit, last workout, weekly goal progress, flag chips (no visit 14 d, plan ending, injury note). Sort: inside now first. |
-| Member (trainer view) | Header (status, streaks) · tabs: Plan · Workouts · Progress · Notes · Sessions. No payments, no staff notes. Photos tab only lists photos shared with the trainer. |
-| Plan builder | Pick templates per day (rotation or weekday), adjust targets per exercise, preview as the member will see it, assign (replaces the active plan). |
-| Templates | Personal and library templates; drag to reorder exercises; set targets. |
-| Sessions | Day/week agenda of PT sessions; create, mark done/no-show, notes. |
-| Notes | Composer with visibility selector (Private · Staff · Member). |
+## Screens (Figma subsections)
+| # | Area | Screens |
+|---|---|---|
+| 01 | Sign in and account states | Sign in (username or email, SA-09), invalid credentials, not a trainer account (pointer to the right app), forgot/reset password, choose username (taken, invalid, available), pending approval, suspended, inactive, session expired |
+| 02 | Home | Today's sessions, shift status, requests waiting, clients needing attention; checked-in, no clients, no sessions, loading, error |
+| 03 | QR attendance | Shift check-in pass, check-out pass, expired, checked in/out, invalid, already in/out, scanner unavailable, network error, history, correction request |
+| 04 | Profile | Profile, edit, add certification, member preview, my activity (no earnings) |
+| 05 | Clients | List, search, filters (Expiring), empty/loading/error, sort; client profile states (active, Buddy, expiring, no sessions left, completed, no active package); booking history; notes; request booking change; contact |
+| 06 | Packages (read-only) | Overview, Single, Buddy, duration filter, details, session breakdown (ledger), empty, active/expiring/completed |
+| 07 | Schedule and availability | Day, week, day off, loading, error; weekly hours, edit hours, conflicts, open slots preview, time off |
+| 08 | Bookings | Requests, request detail (all checks pass, Buddy, can't confirm, clash), confirmed, decline, suggest another time, upcoming, ready to close, no check-in, complete, no-show, trainer cancel, past (no-show, late cancellation) |
+| 09 | Workouts | Templates (library, detail, edit), add exercise, recommend to a client, recommendations (waiting), client log, logs not shared, live session |
+| 10 | Notifications and settings | Notifications, empty, messages (future), settings, sign out, help and legal |
+| 11 | Tablet and desktop | Tablet home, clients + profile, packages, schedule + requests, workouts; desktop schedule + requests |
 
-## Member-side additions (Phase 2)
-Drawer item **My trainer**: trainer card, current plan (by trainer), member-visible notes, upcoming sessions. Home's Today's workout shows "Assigned by Kavya".
+## Member-side counterparts
+Member App drawer item **My trainer** and PT screens: trainer card, package and balance, bookings (Pending / Confirmed / Cancelled late), plan recommendations to accept or decline. The Member App never shows "Assigned by" a trainer for a plan the member didn't accept [C-67].
 
 ## Visual
-Admin tokens (neutral + lime), light/dark. Touch-first density (44 px targets) on trainer screens regardless of breakpoint.
+Member App language, not Admin tokens. Contrast tokens `member/warning-on-tint` and `member/danger-on-tint` are used on tinted chips (Phase 7 contrast pass: 0 failures of 4,457 checked texts against the dark base; photo highlights not measured).
 
 ## Acceptance criteria
-- [ ] AC-TRX-01: A trainer's navigation shows only trainer items; all other admin routes return 403.
-- [ ] AC-TRX-02: Plan assignment appears in the member app immediately as Today's workout source.
+- [ ] AC-TRX-01: A trainer account can open only `/trainer/*`; `/admin/*` and other members' data return 403/redirect; checked on the server, not only in navigation.
+- [ ] AC-TRX-02: Confirming a booking shows it in the member's app as Confirmed in the next read (Realtime or refresh).
 - [ ] AC-TRX-03: Trainer screens are usable one-handed on a 390 px phone.
+- [ ] AC-TRX-04: No screen in the portal shows earnings, revenue or editable prices.

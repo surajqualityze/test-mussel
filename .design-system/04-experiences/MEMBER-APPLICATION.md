@@ -87,3 +87,7 @@ Bottom nav labels for screen readers; 44 px targets; Dynamic Type up to 200% wit
 - [ ] AC-APP-04: The bottom nav and drawer are fully keyboard and screen-reader operable; the drawer traps focus and restores it.
 - [ ] AC-APP-05: Glass surfaces fall back to solid under reduced transparency; motion reduces to cross-fades under reduced motion.
 - [ ] AC-APP-06: Layout correct on 360×780 and 430×932, notch and home-indicator safe.
+
+## 11. Personal training (2026-12-11)
+
+Figma Member App PT screens: **My trainer** (trainer card, package, balance), PT package request and "Waiting for payment" (pay at reception), booking (slot picker; up to 14 days ahead and at least 12 hours before, SA-11), booking statuses (Pending · waiting for the trainer, Confirmed, Cancelled late with the credit used), cancellation sheet that states the policy and outcome before confirming (C-71), plan recommendations to accept or decline (C-67). The member's username is shown with the display name; changing it is a request (C-69, Q-19). The QR card becomes a rotating code (C-76, QR-ATTENDANCE §13). None of this is built; the PT screens arrive with roadmap phases 5–7.

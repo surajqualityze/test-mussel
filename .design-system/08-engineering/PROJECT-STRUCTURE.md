@@ -53,6 +53,7 @@ src/
 │   │   │   └── page.tsx              Home
 │   │   ├── card/ membership/ workout/ library/ progress/ attendance/ profile/ …
 │   │   └── _components/
+│   ├── (trainer)/trainer/            (Stage B, proposed SA-02) Trainer Portal; see IMPLEMENTATION-ARCHITECTURE §2–§3
 │   ├── (admin)/admin/                admin: data-surface="admin" + theme
 │   │   ├── layout.tsx                admin surface + theme
 │   │   ├── (shell)/                  route group (no URL segment): SessionGate + AdminShell (sidebar, top bar); every page except %5Fdev and %5Fdesign [C-59]

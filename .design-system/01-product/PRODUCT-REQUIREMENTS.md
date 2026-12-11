@@ -97,6 +97,24 @@ Requirement IDs (`R-<area>-nn`) are referenced by feature docs and by [ACCEPTANC
 | R-ADM-04 | Exports: members, payments, attendance, expenses, leads (CSV; XLSX). | v1 |
 | R-ADM-05 | Trainer management. | Phase 2 |
 
+## 8b. Trainer Portal, packages and bookings (2026-12-11)
+
+| ID | Requirement | Phase |
+|---|---|---|
+| R-TRN-01 | Separate Trainer Portal with its own sign-in (username or email), account states (pending approval, suspended, inactive) [C-66] | Roadmap 4 |
+| R-TRN-02 | Global, case-insensitive usernames with history; trainer changes need owner/admin approval [C-69] | Roadmap 0 |
+| R-TRN-03 | Trainer–client relationships with history; trainers see only active clients | Roadmap 4 |
+| R-TRN-04 | Availability (trainer proposes, owner approves), floor shifts (owner), time off | Roadmap 4 |
+| R-TRN-05 | Trainer shift attendance by rotating staff QR; corrections by request [C-76] | Roadmap 4 |
+| R-TRN-06 | PT package catalogue priced by owner/admin; request → offline payment → activation; 24 h rule on deactivation [C-68, C-73] | Roadmap 5 |
+| R-TRN-07 | Session credits from an append-only ledger; exactly-once deductions [C-71] | Roadmap 5 |
+| R-TRN-08 | Bookings: Pending → trainer confirms/declines; no overlaps; full status history [C-70] | Roadmap 6 |
+| R-TRN-09 | Cancellation policy: ≥ 12 h free, < 12 h or no-show uses 1 credit, gym time zone [C-71] | Roadmap 6 |
+| R-TRN-10 | Trainers recommend plans; members accept or decline [C-67] | Roadmap 7 |
+| R-TRN-11 | Trainers never see earnings or financial analytics; owners see PT revenue and trainer performance [C-72] | Roadmap 4–7 |
+| R-APP-12 (revised) | Trainer recommendations and trainer notes marked visible to the member; chat stays Future (Figma "Messages (future)") | Roadmap 7 |
+| R-ADM-05 (revised) | Trainer management in the Admin Dashboard (directory, approval, clients, schedules, attendance, packages, pricing, performance) | Roadmap 4–6 |
+
 ## 9. Non-functional
 
 | ID | Requirement |

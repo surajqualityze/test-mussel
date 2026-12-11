@@ -94,3 +94,7 @@ Append-only enforced by grants and absence of policies; function-only inserts; o
 - [ ] AC-PAY-07: A member sees their payments without staff notes; a receptionist cannot load the ledger or any totals.
 - [ ] AC-PAY-08: Amount in words renders correctly for ₹1, ₹1,500, ₹1,00,000, ₹12,34,567.50.
 - [ ] AC-PAY-09: A double-clicked Record button produces exactly one payment.
+
+## 13. Trainer package payments (2026-12-11)
+
+Confirmed [C-68]: PT packages are paid offline at the desk, like memberships; no gateway [C-30]. [Proposed] mechanism: `payments.purchase_request_id` (exactly one of `membership_id` or `purchase_request_id`). `record_package_payment()` checks the request is awaiting payment and not expired (24 h after template deactivation, C-73), that the amount equals the request's price snapshot (`PRICE_MISMATCH`), issues a receipt from the same receipt series, and creates the package and its ledger grant in the same transaction. Receptionists record PT payments (`package_payments.record`) but see no PT revenue totals [C-14, C-72]. Refunds of unused sessions: Q-23. All append-only rules in §5 apply unchanged.

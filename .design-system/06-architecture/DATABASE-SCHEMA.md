@@ -9,7 +9,7 @@ PostgreSQL on Supabase. This is a **design**, not a migration: no migration file
 - Primary keys `id uuid default gen_random_uuid()` unless stated. `audit_logs` and `scan_events` use `bigint generated always as identity` (high volume, ordered).
 - Every tenant table has `gym_id uuid not null references gyms(id)`, and **every index that serves a list starts with `gym_id`**.
 - `created_at timestamptz not null default now()`; `updated_at` maintained by a trigger where rows are mutable.
-- Money: `numeric(12,2)`, INR, `check (amount > 0)` with sign carried by `kind`.
+- Money (see **§16.2**, which supersedes this line once SA-08 is approved): `numeric(12,2)`, INR, `check (amount > 0)` with sign carried by `kind`. **[Proposed, SA-08]:** store money as `bigint` **paise** (`amount_paise`, `price_paise`) to match the F2a contracts [C-50]; display converts. §15 uses paise; §3–§11 are converted when their migrations are written.
 - Enums are Postgres enums (listed in §2), so invalid states are unrepresentable.
 - Extensions: `pgcrypto`, `citext`, `btree_gist`, `btree_gin` (composite `gym_id` + tsvector GIN indexes), `pg_trgm`, `pg_cron`, `pg_net`.
 - All business functions: `security definer`, `set search_path = ''`, fully qualified names, explicit permission check as the first statement.
@@ -411,6 +411,8 @@ Streaks are **computed** by SQL functions from `daily_attendance` and `workout_s
 
 ## 12. Phase 2 and Future tables (designed now, created in their phase)
 
+> **2026-12-11:** the four trainer rows below (`trainers`, `trainer_assignments`, `trainer_notes`, `training_sessions`) are **superseded** by §15 (trainer clients, packages, bookings, ledger, shifts) [C-66…C-74]. They are kept here only as history.
+
 | Table | Key columns | Phase |
 |---|---|---|
 | `trainers` | id, gym_id, user_id null, display_name, bio, specialties text[], certifications jsonb, photo_path, is_public, is_placeholder | 2 |
@@ -450,3 +452,290 @@ Streaks are **computed** by SQL functions from `daily_attendance` and `workout_s
 | `record_payment` | Advisory lock on membership → compute outstanding → reject overpay unless permitted → lock receipt counter → insert. |
 | `attendance_scan/check_in/check_out` | Advisory lock on member → duplicate window check → state machine → inserts. The partial unique index and the `daily_attendance` PK are the final guards. |
 | `auto_checkout_due_sessions` | `for update skip locked` on open sessions due → update in batches of 500. |
+
+## 15. Stage A schema: identity, trainers, packages, bookings, ledger, staff attendance (2026-12-11) [Proposed]
+
+> Designed for C-66…C-77. **Design only**: no tables, migrations or Supabase objects exist [C-31]. Conventions in §0 apply (uuid PKs, `gym_id` on every tenant row, indexes start with `gym_id`, `SECURITY DEFINER` RPCs for writes, append-only where marked). Money in paise (SA-08). Retention periods are proposals pending the DPDP legal review (Q-04).
+
+### 15.1 Mapping the brief's entity list
+
+| Brief entity | Decision | Why |
+|---|---|---|
+| gyms | Keep §3 `gyms` | — |
+| users | `auth.users` (identity) | Supabase-owned; never referenced by username |
+| user_profiles | **Rename** §3 `profiles` → `user_profiles`; add `username`, `display_name` | C-69 |
+| gym_memberships | **Do not create under this name.** The person-at-a-gym record is §4 `members` (member) and `gym_staff` (staff). | "Gym Membership" is the access product (`memberships`) [C-74]; a second table with that name would invite exactly the confusion C-74 forbids |
+| gym_staff, roles, permissions | Keep §3 (`gym_staff`, `app_role`, `permissions`, `role_permissions`); add `admin` to `app_role` only if Q-18 says yes; Super admin is platform-level (`platform_admins`) | C-72, Q-26 |
+| trainers | New `trainers` (replaces §12 row) | C-66 |
+| trainer_availability, trainer_shifts | New, plus `trainer_time_off` | Figma 07 (PT hours within owner limits; floor shift set by owner) |
+| trainer_clients | New (replaces `trainer_assignments`) | Relationship with history |
+| trainer_attendance | New `trainer_attendance_sessions` (separate from member `attendance_sessions`) | Member credit/validity rules don't apply to shifts; keeps member reports clean |
+| categories, templates, prices | New `package_categories`, `package_templates`, `package_prices` | C-68, C-73; price history |
+| trainer_packages | New (purchased instance) | — |
+| package_purchase_requests | New | C-68, C-73 |
+| package_session_ledger | New, append-only | ADR-004 |
+| bookings, booking_status_history, booking_cancellations, session_records | New (+ `booking_participants` for Buddy) | C-70, C-71 |
+| exercises, workout_plans, plan exercises, workout_sessions, workout_logs | Keep §8 (`exercises`; `member_workout_plans` → **rename `workout_plans`** with `owner_member_id`; plan exercises via `member_workout_plan_days` + `workout_template_exercises`; `workout_sessions`; logs = `exercise_logs` + `set_logs`) | Already designed |
+| member preferences | New `member_workout_preferences` | Log sharing with trainers (Figma "Logs not shared") |
+| — | New `plan_recommendations` | C-67 |
+| payments | Keep §6, add `purchase_request_id` | One money table |
+| payment_records | **Merge into `payments`** | `payments` already is the immutable record |
+| payment_reversals | **Merge into `payments`** (`kind = 'reversal'`, `reverses_payment_id`) | Existing append-only design; one place to sum |
+| attendance_sessions | Keep §7 (members) | — |
+| qr_tokens | New `qr_credentials` (secrets, replaces `member_qr_credentials`) + `qr_code_uses` (replay log) | C-76, ADR-006 |
+| attendance_events | Keep §7 `scan_events` (add `subject_kind`) | Same purpose |
+| correction requests | New `attendance_correction_requests` | Trainer requests; owner reviews |
+| notifications, notification_preferences | Keep `notifications`; **new `notification_preferences`** (per user) replaces `members.notification_prefs` | Trainers need preferences too |
+| audit_logs | Keep §11 | — |
+| gym_expenses | Keep §10 `expenses` (name unchanged) | Already designed |
+| uploaded_files | New registry | Storage orphan sweep, ownership checks |
+
+### 15.2 New enums
+
+```sql
+app_role               : owner | receptionist | trainer        -- + admin if Q-18 approved
+account_status         : pending_approval | active | suspended | inactive
+trainer_client_status  : active | ended
+package_format         : single | buddy
+request_status         : awaiting_payment | paid | expired | cancelled
+package_status         : active | completed | expired | cancelled
+ledger_entry_kind      : grant | debit_completed | debit_late_cancel | debit_no_show | reversal | adjustment
+booking_status         : pending | confirmed | declined | expired | withdrawn
+                       | completed | no_show | cancelled_early | cancelled_late
+                       | cancelled_by_trainer | cancelled_by_gym
+cancel_actor_kind      : member | trainer | staff | system
+subject_kind           : member | trainer
+recommendation_status  : pending | accepted | declined | expired | withdrawn
+correction_status      : pending | approved | rejected
+```
+
+### 15.3 Identity
+
+**`user_profiles`** (rename of `profiles`) · PK `user_id` → `auth.users(id)` on delete cascade
+| Column | Type | Notes |
+|---|---|---|
+| display_name | text not null check length 1–80 | shown in UI; free text [C-69] |
+| username | citext not null **unique** | `check (username ~ '^[a-z][a-z0-9._]{2,29}$' and username !~ '\.\.' and username !~ '[._]$')` (base rule confirmed; first-letter, `..`, trailing rules SA-10) |
+| username_changed_at | timestamptz | |
+| avatar_path | text null | private bucket |
+| created_at, updated_at | timestamptz | |
+Permissions: self read/update display name and avatar; username only through `change_username()`; staff read display name + username of people at their gym (via `gym_people` view). Retention: life of account; anonymised with the member [A-19].
+
+**`username_history`** (append-only) · PK `id` · FK `user_id`, `changed_by`, `approved_by` → users
+Columns: `old_username citext`, `new_username citext`, `reason text`, `changed_at`. Index `(user_id, changed_at desc)`, `(old_username)`. Retention: 2 years [Proposed]. Read: owner/admin (audit), self.
+
+**`username_reservations`** · PK `username citext` · `released_at timestamptz` (old name + 30 days, SA-10), `reserved_for_user_id`. `change_username()` refuses a reserved name unless it is the same user.
+
+**`username_change_requests`** · PK `id` · FK `user_id`, `decided_by`
+Columns: `requested_username citext`, `status (pending|approved|rejected|cancelled)`, `reason`, `requested_at`, `decided_at`. `unique (user_id) where status = 'pending'`. Trainers: owner/admin decides. Members: auto-approved unless Q-19 says otherwise.
+
+**`platform_admins`** · PK `user_id` · `granted_by`, `granted_at` · Super admin (platform operator) for support and gym provisioning only; every action audited; no RLS bypass in app paths (Q-26).
+
+### 15.4 Trainers
+
+**`trainers`** · PK `id` · FK `gym_id`, `user_id` → auth.users (not null), `approved_by`
+| Column | Type | Notes |
+|---|---|---|
+| status | account_status default `pending_approval` | Figma: pending approval, suspended, inactive |
+| specialties | text[] | |
+| bio | text check length ≤ 600 | |
+| certifications | jsonb | `[{name, issuer, year, file_id}]`; files in `uploaded_files` |
+| photo_path | text | |
+| is_public, is_placeholder | bool | website [TR-6] |
+| approved_at, suspended_at, suspended_reason, deactivated_at, deactivated_reason | | audited |
+Unique `(gym_id, user_id)`. Index `(gym_id, status)`. A trainer also has a `gym_staff` row with role `trainer`; `trainers` holds the profile and status. Read: staff of the gym; public fields via `public_trainers()` when `is_public`. Write: owner/admin; trainer edits own bio/specialties/photo. Retention: kept after deactivation (history of bookings references it).
+
+**`trainer_clients`** · PK `id` · FK `gym_id`, `trainer_id`, `member_id`, `assigned_by`, `ended_by`
+Columns: `status trainer_client_status`, `is_primary bool`, `started_on date`, `ended_on date null`, `end_reason`. Unique `(trainer_id, member_id) where status = 'active'`; `unique (member_id) where is_primary and status = 'active'`. Index `(gym_id, trainer_id, status)`, `(member_id)`. Drives `is_trainer_of(member, gym)` for RLS. A relationship is also created automatically when a package naming that trainer is activated [Proposed]. Ending it revokes trainer access immediately (TR-1).
+
+**`trainer_availability`** (weekly PT hours) · PK `id` · FK `gym_id`, `trainer_id`, `approved_by`
+Columns: `weekday smallint 1–7`, `starts_at time`, `ends_at time`, `effective_from date`, `effective_to date null`, `status (proposed|approved)`. `check (ends_at > starts_at)`. Exclusion: no overlapping approved ranges per trainer, weekday and effective period. Trainer proposes within owner limits; owner/admin approves (Figma: "PT hours are proposed by Kavya within your limits").
+
+**`trainer_shifts`** (planned floor shifts, set by owner/admin) · PK `id` · FK `gym_id`, `trainer_id`, `created_by`
+Columns: `shift_date date`, `starts_at timestamptz`, `ends_at timestamptz`, `note`. Exclusion per trainer on `tstzrange`. Index `(gym_id, shift_date)`.
+
+**`trainer_time_off`** · PK `id` · FK `gym_id`, `trainer_id`, `decided_by` · `starts_on`, `ends_on`, `reason`, `status (pending|approved|rejected|cancelled)`. Approved time off blocks new slots; existing confirmed bookings in the range must be resolved (trainer cancels → no credit used) before approval.
+
+**`trainer_attendance_sessions`** · PK `id` · FK `gym_id`, `trainer_id`, `shift_id null`, `checked_in_by`, `checked_out_by`
+Columns: `gym_date`, `check_in_at`, `check_out_at null`, `check_in_source (qr|manual_staff|correction)`, `check_out_source (scanner_staff|manual_staff|system_auto|correction)`, `status (open|completed|auto_closed|voided)`. `unique (gym_id, trainer_id) where status = 'open'` (one active session per person per gym, C-76). Index `(gym_id, gym_date)`, `(trainer_id, check_in_at desc)`. Auto-close at gym closing time (same rule as members). Retention: 7 years [Proposed] (employment records; confirm with Q-04/legal).
+
+**`attendance_correction_requests`** · PK `id` · FK `gym_id`, `requested_by`, `decided_by`, `member_session_id null`, `trainer_session_id null`
+Columns: `subject_kind`, `requested_change jsonb`, `reason text not null`, `status correction_status`, `decided_at`, `decision_note`. Approval applies the change through `attendance_correct()` / `trainer_attendance_correct()` and writes `attendance_adjustments` + audit.
+
+### 15.5 Trainer packages
+
+**`package_categories`** · PK `id` · FK `gym_id` · `name`, `slug`, `color_token`, `sort_order`, `is_active`. Unique `(gym_id, slug)`.
+
+**`package_templates`** (catalogue) · PK `id` · FK `gym_id`, `category_id`, `created_by`, `deactivated_by`
+| Column | Type | Notes |
+|---|---|---|
+| name | text | "Strength · Single 12" |
+| format | package_format | single / buddy |
+| sessions_count | smallint check 1–200 | |
+| session_minutes | smallint check 15–180 | |
+| validity_months | smallint check 1–24 | calendar months [C-09 style]; Q-22 |
+| is_active | bool default true | |
+| deactivated_at | timestamptz null | starts the 24 h clock for waiting requests [C-73] |
+| trainer_scope | uuid[] null | null = any trainer of the category |
+| sort_order | int | |
+Unique `(gym_id, name)`. Never deleted once sold (FK restrict). Write: owner/admin only (`packages.manage`). Read: staff; members only active + priced; trainers read-only.
+
+**`package_prices`** (history) · PK `id` · FK `gym_id`, `template_id`, `set_by`
+Columns: `price_paise bigint check (price_paise >= 0)`, `valid_from timestamptz`, `valid_to timestamptz null`. Exclusion: no overlapping validity per template. A template with no current price is **not purchasable** and hidden from members (Figma: "2 unpriced packages are hidden"). Write: owner/admin only [C-72].
+
+**`package_purchase_requests`** · PK `id` · FK `gym_id`, `template_id`, `trainer_id`, `member_id`, `partner_member_id null` (Buddy), `created_by`
+| Column | Type | Notes |
+|---|---|---|
+| status | request_status default `awaiting_payment` | |
+| price_paise | bigint | snapshot of the current price at request time |
+| template_snapshot | jsonb | name, format, sessions, minutes, validity |
+| expires_at | timestamptz null | set to `template.deactivated_at + 24 h` on deactivation [C-73]; general unpaid-request expiry is Q-22 |
+| paid_payment_id | uuid null fk payments | |
+| cancelled_at, cancelled_by, cancel_reason | | |
+| idempotency_key | uuid | `unique (gym_id, idempotency_key)` |
+Rules: insert only when the template is active and priced; `unique (member_id, template_id) where status = 'awaiting_payment'` (no duplicate open requests). Index `(gym_id, status, expires_at)`. Member reads own; reception reads all awaiting payment; trainer reads requests naming them (no price editing).
+
+**`trainer_packages`** (purchased instance) · PK `id` · FK `gym_id`, `purchase_request_id unique`, `template_id`, `trainer_id`, `member_id`, `partner_member_id null`
+Columns: `format`, `sessions_total smallint`, `session_minutes`, `price_paise`, `starts_on date`, `expires_on date`, `status package_status`, `activated_at`, `activated_by`, `completed_at null`, `expired_at null`. Index `(gym_id, member_id, status)`, `(gym_id, trainer_id, status)`, `(gym_id, expires_on) where status = 'active'`. Created only by `record_package_payment()` in the same transaction as the payment and the `grant` ledger row. **Never edited to reset or renew** [C-73]: a renewal is a new request and a new package. Retention: 7 years with the payment [Proposed].
+
+**`package_session_ledger`** (append-only, ADR-004) · PK `id` · FK `gym_id`, `trainer_package_id`, `member_id`, `booking_id null`, `reverses_entry_id null`, `actor_user_id null`
+Columns: `entry_kind`, `delta smallint check (delta <> 0)`, `reason text`, `occurred_at`, `idempotency_key uuid`.
+Constraints: `unique (booking_id, member_id) where entry_kind in ('debit_completed','debit_late_cancel','debit_no_show')` (one debit per booking per participant: exactly once); `unique (reverses_entry_id)`; `unique (gym_id, idempotency_key)`; `check ((entry_kind = 'grant') = (delta > 0) or entry_kind in ('reversal','adjustment'))`. View `package_balances(trainer_package_id, granted, used, balance, reserved_by_confirmed, available)`. No UPDATE/DELETE grants. Retention: life of the package + 7 years.
+
+### 15.6 Bookings
+
+**`bookings`** · PK `id` · FK `gym_id`, `trainer_id`, `trainer_package_id`, `requested_by`
+| Column | Type | Notes |
+|---|---|---|
+| starts_at, ends_at | timestamptz | `check (ends_at > starts_at)` |
+| gym_date | date | gym-local date of `starts_at` |
+| status | booking_status default `pending` | |
+| request_note | text ≤ 300 | |
+| decided_at, decided_by, decline_reason | | trainer decision |
+| suggested_starts_at | timestamptz null | "Suggest another time" |
+| expires_at | timestamptz | `starts_at − 2 h` (SA-11) |
+| idempotency_key | uuid | `unique (gym_id, idempotency_key)` |
+| created_at, updated_at | | |
+Constraints: **`exclude using gist (trainer_id with =, tstzrange(starts_at, ends_at, '[)') with &&) where (status = 'confirmed')`**. Index `(gym_id, trainer_id, starts_at)`, `(gym_id, status, expires_at) where status = 'pending'`, `(gym_id, gym_date)`.
+
+**`booking_participants`** · PK (`booking_id`, `member_id`) · `gym_id`, `starts_at`, `ends_at`, `status` (denormalised from the booking by trigger so the constraint can be on this table) · **`exclude using gist (member_id with =, tstzrange(starts_at, ends_at, '[)') with &&) where (status = 'confirmed')`** — no member is in two confirmed sessions at once, Single or Buddy.
+
+**`booking_status_history`** (append-only) · PK `id` · FK `booking_id`, `actor_user_id null` · `from_status`, `to_status`, `reason`, `occurred_at`, `source (member_app|trainer_portal|admin|system)`. Index `(booking_id, occurred_at)`. Retention: same as the booking.
+
+**`booking_cancellations`** (0..1 per booking) · PK `booking_id` · FK `cancelled_by null` · `actor_kind cancel_actor_kind`, `cancelled_at timestamptz`, `hours_before numeric(6,2)`, `credit_used bool`, `ledger_entry_id null`, `reason text not null`. `credit_used = (actor_kind = 'member' and hours_before < 12)` computed by `cancel_booking()` at server time [C-71].
+
+**`session_records`** (0..1 per booking, completed or no-show) · PK `booking_id` · FK `recorded_by`, `member_attendance_session_id null` · `outcome (completed|no_show)`, `recorded_at`, `trainer_note text`, `note_visibility (private|member)`. Retention: as booking.
+
+### 15.7 Workouts additions
+
+- **`workout_plans`** (rename of `member_workout_plans`): add `owner_member_id` (not null), `source (self|library|recommendation)`, `recommendation_id null`. Unique `(owner_member_id) where is_active` stays. Only the member (or owner on request) can activate or archive [C-67].
+- **`plan_recommendations`** · PK `id` · FK `gym_id`, `trainer_id`, `member_id`, `template_id`, `resulting_plan_id null` · `status recommendation_status`, `message`, `expires_at` (14 days, Figma), `decided_at`. Unique `(trainer_id, member_id, template_id) where status = 'pending'`. Accepting copies the template into a new member-owned plan; the member's current plan is archived only if the member chooses "replace".
+- **`member_workout_preferences`** · PK `member_id` · `share_logs_with_trainers bool default false` [Proposed default: off, privacy first], `weekly_goal`, `updated_at`. `is_trainer_of` grants read of logs only when sharing is on.
+
+### 15.8 Payments, QR, notifications, files
+
+- **`payments`** (§6): add `purchase_request_id uuid null fk package_purchase_requests`; `membership_id` becomes nullable; `check (num_nonnulls(membership_id, purchase_request_id) = 1)`. Receipts and append-only rules unchanged. PT revenue = payments with `purchase_request_id`.
+- **`qr_credentials`** (replaces `member_qr_credentials`): `id`, `gym_id`, `subject_kind`, `member_id null`, `trainer_id null`, `secret bytea` (32 bytes, never selectable by clients; delivered by `get_my_qr_secret()` once per device sign-in), `is_active`, `created_at`, `revoked_at`, `revoked_by`, `revoke_reason`. `check (num_nonnulls(member_id, trainer_id) = 1 and subject_kind matches)`; `unique (gym_id, member_id) where is_active`; same for trainer.
+- **`qr_code_uses`**: PK (`credential_id`, `time_step bigint`), `used_at`, `scan_event_id`. Prune rows older than 1 day (job).
+- **`scan_events`**: add `subject_kind`, `trainer_id null`; results add `qr_expired`, `qr_replayed`, `wrong_qr_kind`.
+- **`notification_preferences`** · PK (`user_id`, `gym_id`, `kind`) · `in_app bool`, `email bool`. Defaults by kind; transactional kinds (booking decisions, receipts) cannot be disabled in-app.
+- **`uploaded_files`** · PK `id` · FK `gym_id`, `owner_user_id` · `bucket`, `path unique`, `mime`, `size_bytes`, `purpose (avatar|certification|exercise_media|expense_attachment|other)`, `created_at`, `deleted_at`. Orphan sweep deletes objects not in this table after 7 days.
+
+### 15.9 Relationship diagram
+
+```mermaid
+erDiagram
+  GYMS ||--o{ GYM_STAFF : employs
+  GYMS ||--o{ MEMBERS : registers
+  AUTH_USERS ||--|| USER_PROFILES : has
+  AUTH_USERS ||--o{ GYM_STAFF : "holds role"
+  AUTH_USERS ||--o{ MEMBERS : "signs in as"
+  AUTH_USERS ||--o{ TRAINERS : "is"
+  USER_PROFILES ||--o{ USERNAME_HISTORY : records
+  TRAINERS ||--o{ TRAINER_CLIENTS : coaches
+  MEMBERS ||--o{ TRAINER_CLIENTS : "coached by"
+  TRAINERS ||--o{ TRAINER_AVAILABILITY : offers
+  TRAINERS ||--o{ TRAINER_SHIFTS : works
+  TRAINERS ||--o{ TRAINER_ATTENDANCE_SESSIONS : "checks in"
+  PACKAGE_CATEGORIES ||--o{ PACKAGE_TEMPLATES : groups
+  PACKAGE_TEMPLATES ||--o{ PACKAGE_PRICES : "priced by owner"
+  PACKAGE_TEMPLATES ||--o{ PACKAGE_PURCHASE_REQUESTS : "requested as"
+  PACKAGE_PURCHASE_REQUESTS ||--o| PAYMENTS : "paid by"
+  PACKAGE_PURCHASE_REQUESTS ||--o| TRAINER_PACKAGES : activates
+  TRAINER_PACKAGES ||--o{ PACKAGE_SESSION_LEDGER : "balance from"
+  TRAINER_PACKAGES ||--o{ BOOKINGS : "used by"
+  BOOKINGS ||--|{ BOOKING_PARTICIPANTS : includes
+  BOOKINGS ||--o{ BOOKING_STATUS_HISTORY : logs
+  BOOKINGS ||--o| BOOKING_CANCELLATIONS : "may have"
+  BOOKINGS ||--o| SESSION_RECORDS : "ends in"
+  BOOKINGS ||--o{ PACKAGE_SESSION_LEDGER : "debits once"
+  MEMBERS ||--o{ MEMBERSHIPS : "gym access"
+  MEMBERSHIPS ||--o{ PAYMENTS : "paid by"
+  MEMBERS ||--o{ WORKOUT_PLANS : owns
+  TRAINERS ||--o{ PLAN_RECOMMENDATIONS : suggests
+  PLAN_RECOMMENDATIONS ||--o| WORKOUT_PLANS : "accepted as"
+  MEMBERS ||--o{ ATTENDANCE_SESSIONS : visits
+  QR_CREDENTIALS ||--o{ QR_CODE_USES : "replay log"
+  MEMBERS ||--o| QR_CREDENTIALS : "member QR"
+  TRAINERS ||--o| QR_CREDENTIALS : "staff QR"
+```
+
+### 15.10 Transactions and locking (additions to §14)
+
+| Operation | Isolation and locks | Final guard |
+|---|---|---|
+| `change_username` | Transaction; check reservation; update profile; insert history | `unique (username)` on citext |
+| `request_package` | Transaction; template active + priced check with `for share` on template | Partial unique open request |
+| `deactivate_package_template` | Transaction; set `is_active = false`, `deactivated_at = now()`; set `expires_at = now() + 24 h` on its awaiting requests | — |
+| `record_package_payment` | Advisory lock on request; re-check status, expiry and price; insert payment (receipt counter lock), package, `grant` ledger row, trainer-client link | Request status transition + `trainer_packages.purchase_request_id` unique + idempotency key |
+| `request_booking` | Transaction; package active, `available > 0`, slot inside approved availability, booking window | — (pending may overlap) |
+| `confirm_booking` | Advisory lock `trainer:<id>`; `for update` on package; re-check available credit; update status; history | Exclusion constraints (trainer and participants) |
+| `cancel_booking` / `mark_no_show` / `complete_booking` | `for update` on booking; status check; policy at `now()`; ledger debit | Ledger unique debit per booking |
+| `expire_pending_bookings` / `expire_purchase_requests` | `for update skip locked`, batches of 500 | Status transition check |
+| `trainer_scan` | Advisory lock `trainer:<id>`; HMAC + step; insert `qr_code_uses`; state machine | `qr_code_uses` PK; open-session partial unique |
+
+## 16. Stage B relationship review (2026-12-11) [Proposed, SA-08 and SA-16]
+
+Review of §0–§15 against the Stage B checklist. Nothing here has been run against a database; no migration exists. Items marked **Fix** change the design once SA-08/SA-16 are approved; until then the earlier sections are knowingly superseded by this one.
+
+### 16.1 Findings
+
+| # | Area | Finding | Fix |
+|---|---|---|---|
+| 1 | **Money** | §3–§11 use `numeric(12,2)` rupees; §15 and the app contracts (C-50) use integer paise. `payments` would hold both kinds. | **Fix (SA-08):** all money is `bigint` paise, column names end in `_paise` (16.2). |
+| 2 | Identity | `user_profiles.username` is `not null`, but the profile row is created by the trigger on `auth.users` insert, before the person picks a username. | **Fix:** `username citext null unique` (Postgres allows many nulls under a unique index) plus the same check constraint; the app gates every experience behind a "choose username" step until it is set; RPCs that need a username refuse without one. |
+| 3 | Cross-gym integrity | FKs such as `bookings.trainer_id → trainers(id)` do not stop a row at gym A pointing at a trainer at gym B. | **Fix:** add `unique (gym_id, id)` to every tenant parent and use **composite FKs** `(gym_id, x_id) references x(gym_id, id)` for tenant-to-tenant links (`bookings`, `booking_participants`, `trainer_clients`, `trainer_packages`, `package_purchase_requests`, `package_session_ledger`, `memberships`, `payments`, `attendance_sessions`, `trainer_attendance_sessions`, `plan_recommendations`). |
+| 4 | Referential integrity | `package_templates.trainer_scope uuid[]` cannot carry an FK. | **Fix:** join table `package_template_trainers` pk (`template_id`, `trainer_id`), `gym_id`, composite FKs. No rows = any trainer of the category. |
+| 5 | Gym isolation (RLS) | Child tables without `gym_id` (`booking_status_history`, `booking_cancellations`, `session_records`, `booking_participants` has it) need a join in every RLS policy. | **Fix:** add `gym_id not null` (copied from the booking) so policies and indexes filter directly. `exercise_logs` / `set_logs` stay keyed through `workout_sessions` (member-owned, low risk). |
+| 6 | Duplicate entities | Old names remain in §1–§12: `profiles`, `member_qr_credentials`, `member_workout_plans`, `trainer_assignments`, `training_sessions`, `members.notification_prefs`. | Replaced per §15.1: `user_profiles`, `qr_credentials` + `qr_code_uses`, `workout_plans`, `trainer_clients`, `bookings`, `notification_preferences`. Migrations create only the new names. |
+| 7 | Missing indexes | Ledger balance view and schedules lack supporting indexes. | **Fix:** `package_session_ledger (trainer_package_id, occurred_at)`, `(gym_id, member_id)`; `booking_participants (gym_id, member_id, starts_at)`; `payments (purchase_request_id) where purchase_request_id is not null`; `trainer_clients (member_id, trainer_id) where status = 'active'` (for `is_trainer_of`); `trainer_attendance_sessions (gym_id, gym_date)`; `attendance_correction_requests (gym_id, status)`; `plan_recommendations (gym_id, member_id, status)`. |
+| 8 | Missing unique keys | Notification rows can be created twice by a retried job. | **Fix:** `notifications.dedupe_key text null`, `unique (recipient_user_id, dedupe_key) where dedupe_key is not null` (e.g. `booking:<id>:confirmed`). |
+| 9 | ID types | All `uuid` except `audit_logs`, `scan_events`, `job_runs` (`bigint identity`), `permissions.key` and `achievements.key` (text). | Consistent. `qr_code_uses.scan_event_id` must be `bigint` to match `scan_events`. |
+| 10 | Timestamps and time zone | All instants `timestamptz` (stored UTC). Gym-local dates (`gym_date`, `paid_on`, `spent_on`) are computed with `gym_settings.timezone` (`Asia/Kolkata`) at write time. `trainer_availability` uses wall-clock `time` + weekday, interpreted in the gym time zone. | Consistent. The 12 h rule is an interval (`starts_at - now() >= interval '12 hours'`); exactly 12 h uses no credit. India has no daylight saving, but the code must not assume that. |
+| 11 | Soft deletion and retention | Money, attendance, ledger and history tables are append-only; catalogue rows are deactivated, never deleted once used (FK `restrict`); members are anonymised (A-19); `uploaded_files.deleted_at`. Booking, ledger and payment retention periods are not set. | Retention periods go to the DPDP/legal review (Q-04). Until then: keep. |
+| 12 | Payments consistency | PT payments must equal the request's price snapshot; partial PT payments undefined. | `record_package_payment` checks `amount_paise = request.price_paise` (SA-15, owner decision). |
+| 13 | Session credits | `available = Σ delta − confirmed future bookings`; confirmation reserves, so later debits never go below zero. Adjustments could. | `ledger_adjust()` refuses an adjustment that would make the balance negative. Buddy shared balance per Q-20. |
+| 14 | Booking concurrency | Exclusion constraints on `bookings` (trainer) and `booking_participants` (member), advisory lock `trainer:<id>` on confirm; participant status copied by trigger in the same transaction. | Sound. Add a pgTAP test that confirms two overlapping bookings from two sessions at once and expects exactly one success. |
+| 15 | Audit coverage | §11's trigger list predates §15. | **Fix:** add `audit_row_change()` to `user_profiles` (username only), `username_change_requests`, `gym_staff`, `trainers`, `trainer_clients`, `trainer_availability`, `trainer_shifts`, `trainer_time_off`, `trainer_attendance_sessions`, `attendance_correction_requests`, `package_templates`, `package_prices`, `package_purchase_requests`, `trainer_packages`, `bookings` (status changes also in `booking_status_history`), `qr_credentials`, `plan_recommendations`. |
+| 16 | Session record for Buddy | `session_records.member_attendance_session_id` holds one member's visit. | Keep for Single; for Buddy, link visits through `booking_participants` (add `attendance_session_id null`). Depends on Q-20. |
+| 17 | Trainer leaves | No path to move active packages to another trainer. | Q-28 (owner). If "transfer" is chosen: `transfer_trainer_package()` (owner only, audited, member notified; ledger unchanged). |
+
+### 16.2 Money rules [SA-08]
+
+- **Storage:** `bigint` paise, never negative (`check (x_paise >= 0)`, payments `> 0` with the sign carried by `kind`). No `numeric`, `float` or `money` types for money.
+- **Columns renamed:** `membership_plans.price` → `price_paise` (null = "ask at reception"); `membership_plan_discounts.value` → split into `percent_bp smallint null` (basis points, 1 % = 100) and `amount_paise bigint null`, `check (num_nonnulls(percent_bp, amount_paise) = 1)`; `memberships.list_price`, `discount_amount`, `final_price` → `*_paise`, `discount_value` → `discount_percent_bp` / `discount_amount_paise` as above; `payments.amount` → `amount_paise`; `expenses.amount` → `amount_paise`; `plan_snapshot.price` → `price_paise`. §15 columns already use paise.
+- **Rounding:** percentage discounts round **half up to the nearest paisa** once, at sale (matches C-52); stored results are never recomputed.
+- **Conversion happens only at the edges:** input forms parse rupees (`"1,499.50"`) into paise on the server (Zod schema), and display formats paise with `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })` in `src/lib/format/money`. Business logic, SQL functions and reports work in paise only.
+- **Non-money decimals stay `numeric`:** weights, body metrics, RPE, coordinates.
+
+### 16.3 New and changed objects (summary)
+
+| Object | Change |
+|---|---|
+| `package_template_trainers` | New join table (finding 4) |
+| `user_profiles.username` | Nullable until onboarding (finding 2) |
+| `booking_status_history`, `booking_cancellations`, `session_records` | Add `gym_id` (finding 5) |
+| `notifications.dedupe_key` | New, partial unique (finding 8) |
+| `booking_participants.attendance_session_id` | New, nullable (finding 16) |
+| Every tenant parent | `unique (gym_id, id)` for composite FKs (finding 3) |
+| Money columns | `_paise bigint` (16.2) |

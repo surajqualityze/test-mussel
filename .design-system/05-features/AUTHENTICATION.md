@@ -91,3 +91,21 @@ No self sign-up; generic auth errors; rate limits; HIBP; MFA for owners; session
 - [ ] AC-AUTH-05: Checking out at the gym leaves the member's app session active (e2e).
 - [ ] AC-AUTH-06: The owner cannot open financial pages without completing MFA.
 - [ ] AC-AUTH-07: A staff session idle for 12 h is redirected to re-authenticate; a member session is not.
+
+## 13. Usernames, display names and trainer sign-in (2026-12-11)
+
+Rules confirmed by the owner [C-69]; details [Proposed] (SA-09, SA-10). Mechanism: [ADR-003](../06-architecture/adr/ADR-003-identity-and-usernames.md).
+
+| # | Rule | Status |
+|---|---|---|
+| UN-1 | Every member and trainer account has a **username**, unique **globally** across members, trainers and every gym. | Confirmed |
+| UN-2 | 3–30 characters: lowercase letters, numbers, `.` and `_`. Unique ignoring case; stored lowercase; input is trimmed and lowercased before checking. | Confirmed |
+| UN-3 | Extra format rules: starts with a letter; no `..`; no `.` or `_` at the end; reserved words blocked. | Proposed (SA-10) |
+| UN-4 | Members can request a username change (immediate after validation unless the owner wants approval, Q-19). Trainer changes need owner/admin approval. | Confirmed / Q-19 |
+| UN-5 | An old username is held for 30 days before anyone else can take it; every change is in `username_history`. | Proposed (SA-10) |
+| UN-6 | The username is never a primary or foreign key; relationships use immutable IDs. | Confirmed |
+| UN-7 | Display name and username are separate; the UI shows "Display Name @username". | Confirmed |
+| UN-8 | Member sign-in identifier stays **email** (AU-2). Trainer sign-in accepts **username or email** (Figma); the server resolves the username to the account's email, with the same generic error for both. | Proposed (SA-09) |
+| UN-9 | Usernames are chosen at first sign-in (trainers, Figma "Choose username") or accepted invite (members); a placeholder is never generated from the person's name without their confirmation [Proposed]. | Proposed |
+
+Errors: `USERNAME_TAKEN`, `USERNAME_INVALID`, `USERNAME_RESERVED`, `USERNAME_CHANGE_NEEDS_APPROVAL`, `USERNAME_CHANGE_PENDING`. Trainer account states (pending approval, suspended, inactive) show their own screens after sign-in and give no data access [TRAINER-MANAGEMENT §3]. A member account signing in to the Trainer Portal is refused with a pointer to the Member App, and the reverse.

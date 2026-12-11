@@ -6,7 +6,7 @@ Permissions are enforced **in Postgres** [C-28]. The UI hides what a user can't 
 
 ## 1. Model
 
-- **Roles** (`app_role`): `owner`, `receptionist`, `trainer` (Phase 2) are staff roles held in `gym_staff` per gym.
+- **Roles** (`app_role`): `owner`, `receptionist`, `trainer` are staff roles held in `gym_staff` per gym. The trainer role is active for the Trainer Portal [C-66]; `admin` is added only if the owner approves it (Q-18, SA-12) and until then "owner or admin" means owner. **Super admin** is a platform role (`platform_admins`), not a gym role (Q-26).
 - **Member** is not a staff role. A user is a member of gym G when a row in `members` has `user_id = auth.uid()` and `gym_id = G` and `status = 'active'`.
 - **Permissions** are string keys (`payments.refund`) mapped to roles in `role_permissions`. A user's permissions at a gym are the union over their active roles there.
 - **Owner** has every permission. The owner role cannot be removed from the last active owner of a gym (DB check in `staff_set_role`).
@@ -24,7 +24,7 @@ They are cheap (indexed lookups) and are called from RLS policies as `(select pu
 
 ## 3. Permission matrix
 
-Legend: ✓ granted · ✗ denied · S = self only (enforced by RLS on member ownership) · A = assigned members only (Phase 2 trainer).
+Legend: ✓ granted · ✗ denied · S = self only (enforced by RLS on member ownership) · A = the trainer's active clients only (`trainer_clients`, via `is_trainer_of`). Since 2026-12-11 the Trainer column is live, not Phase 2; §8 adds trainer, package, booking and username permissions [C-72].
 
 ### Members and QR
 | Permission | Owner | Receptionist | Trainer (P2) | Member |
@@ -177,3 +177,66 @@ Every `SECURITY DEFINER` function: revokes `PUBLIC`/`anon` execute (unless inten
 - Owner invites staff by email (`staff_invite`), choosing roles. Supabase invite email → set password → `gym_staff` row active.
 - Disabling a staff member sets `is_active = false`. Their permission checks fail immediately; their refresh token is revoked via the Auth admin API (server action).
 - Audit rows record role grants and revocations.
+
+## 8. Stage A permission matrix: trainers, packages, bookings, identity (2026-12-11)
+
+Rules C-69…C-73 and C-77 are confirmed; the permission keys and the cells marked [P] are [Proposed]. **Owner** includes **Admin** only if Q-18 creates that role (Admin would get everything here except `staff.manage`, `settings.billing` and financial reports, as Figma proposes). **Super admin** acts only through audited platform tools (gym provisioning, support sign-in with the owner's consent); it is not a gym role and does not bypass RLS in app paths [P].
+
+Legend as §3, plus **T** = own trainer record only, **C** = the trainer's active clients only, **R** = read only.
+
+### Identity and accounts
+| Permission | Member | Trainer | Receptionist | Owner | Super admin |
+|---|---|---|---|---|---|
+| `profile.edit_self` (display name, avatar) | S | T | S | ✓ | ✗ |
+| `username.change_self` | S (request; Q-19) | ✗ (request only) | ✗ | S | ✗ |
+| `username.approve_trainer` | ✗ | ✗ | ✗ | ✓ | ✗ |
+| `trainers.manage` (add, approve, suspend, deactivate, edit) | ✗ | ✗ | ✗ | ✓ | ✗ |
+| `trainers.view` (directory) | public profiles | colleagues' public profiles | ✓ R | ✓ | ✗ |
+| `trainer_clients.assign` / `end` | ✗ | ✗ | ✗ [P] | ✓ | ✗ |
+| `platform.gyms_provision` | ✗ | ✗ | ✗ | ✗ | ✓ |
+
+### Trainer packages and pricing [C-68, C-72, C-73]
+| Permission | Member | Trainer | Receptionist | Owner | Super admin |
+|---|---|---|---|---|---|
+| `packages.view_catalogue` (active, priced) | ✓ | ✓ R | ✓ R | ✓ | ✗ |
+| `packages.manage` (templates, categories, activate/deactivate) | ✗ | ✗ | ✗ | ✓ | ✗ |
+| `packages.price` (set or change prices) | ✗ | **✗** | ✗ | ✓ | ✗ |
+| `package_requests.create` | S | ✗ [P: trainers suggest, members request] | ✓ (on a member's behalf) | ✓ | ✗ |
+| `package_requests.cancel` | S (awaiting payment only) | ✗ | ✓ | ✓ | ✗ |
+| `package_payments.record` (activates the package) | ✗ | ✗ | ✓ | ✓ | ✗ |
+| `trainer_packages.view` (balance, history, expiry) | S | C | ✓ (operational fields) | ✓ | ✗ |
+| `ledger.adjust` (reversal/adjustment, reason required) | ✗ | ✗ | ✗ | ✓ | ✗ |
+| `pt_revenue.view` / `trainer_earnings.view` | ✗ | **✗** | ✗ | ✓ | ✗ |
+
+### Bookings and sessions [C-70, C-71]
+| Permission | Member | Trainer | Receptionist | Owner | Super admin |
+|---|---|---|---|---|---|
+| `bookings.request` | S (own packages) | ✗ | ✓ on a member's behalf [P] | ✓ | ✗ |
+| `bookings.decide` (confirm, decline, suggest time) | ✗ | T | ✗ | ✓ (override, audited) [P] | ✗ |
+| `bookings.cancel` | S (policy applies) | T (never uses a credit) | ✓ (gym cancellation, no credit) | ✓ | ✗ |
+| `bookings.complete` / `bookings.no_show` | ✗ | T | ✗ | ✓ | ✗ |
+| `bookings.view` | S | T | ✓ (schedule, no notes) | ✓ | ✗ |
+| `availability.propose` | ✗ | T | ✗ | ✓ | ✗ |
+| `availability.approve`, `shifts.manage`, `time_off.decide` | ✗ | ✗ | ✗ | ✓ | ✗ |
+
+### Attendance (staff shifts) and workouts
+| Permission | Member | Trainer | Receptionist | Owner | Super admin |
+|---|---|---|---|---|---|
+| `attendance.scan_trainer` (shift check-in/out at the desk) | ✗ | ✗ (shows own QR) | ✓ | ✓ | ✗ |
+| `trainer_attendance.view` | ✗ | T | ✓ today | ✓ | ✗ |
+| `attendance.request_correction` | S [P] | T | ✓ | ✓ | ✗ |
+| `attendance.decide_correction` | ✗ | ✗ | today only (A-11) | ✓ | ✗ |
+| `attendance.view` of clients | ✗ | C (dates and times only) | ✓ | ✓ | ✗ |
+| `workout_plans.recommend` | ✗ | C | ✗ | ✓ | ✗ |
+| `workout_plans.activate` (own plan) | S | ✗ | ✗ | ✗ | ✗ |
+| `workouts.view` of clients | ✗ | C, only if the member shares logs | ✗ | ✓ | ✗ |
+| `templates.manage` (own templates) | S (personal) | T | ✗ | ✓ | ✗ |
+
+### Never, for any role
+Edit or delete a payment, a ledger row, a booking status history row or an audit row. Read another gym's rows. Choose a gym by sending its ID from the browser. Trainers: see earnings, gym revenue, financial analytics, payment notes or prices they could edit [C-72].
+
+### RLS additions
+- `public.is_trainer_of(p_member uuid, p_gym uuid)`: an active `trainer_clients` row for the caller's trainer record at `p_gym`.
+- `public.my_trainer_id(p_gym uuid)`: the caller's active trainer id at the gym (null otherwise; suspended or inactive trainers get null, so every trainer policy fails closed).
+- Trainer policies on `bookings`, `booking_participants`, `trainer_packages`, `package_session_ledger` use `trainer_id = (select public.my_trainer_id(gym_id))`; member policies use `my_member_id(gym_id)` on the participant rows.
+- Prices and earnings: trainers may **read** catalogue prices (the Figma package details show "Price set by" the owner) but cannot write `package_prices`, and they have **no** SELECT on `payments` and no EXECUTE on revenue, earnings or report functions (`report_*`, `pt_revenue_*`, `trainer_earnings_*`), which check `dashboard.financial` and return `MH:FORBIDDEN` [C-72].

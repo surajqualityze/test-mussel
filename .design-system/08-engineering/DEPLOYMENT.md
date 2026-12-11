@@ -63,3 +63,33 @@ Supabase Branching may replace the shared staging project later [Proposed]; not 
 ## Cost notes (to confirm at setup)
 Phase 1A: Vercel only (preview deployments). From Phase 1B:
 Supabase Pro (base monthly fee; PITR add-on optional), Vercel (Hobby is not for commercial use → Pro), Resend (free tier likely sufficient at launch), off-site storage (low). Record actual plan choices in the decisions log.
+
+## Stage A operations plan (2026-12-11) [Proposed, awaiting approval]
+
+Nothing below is set up. No performance figure is promised until the load tests run on staging with production-like data.
+
+| Concern | Plan |
+|---|---|
+| Hosting | Vercel Pro, Next.js on Node.js 22 (Fluid Compute), functions region `bom1`; previews protected (C-36, still unverified per C-57) |
+| Database | Supabase **staging** and **production** projects in `ap-south-1`; production on Pro; PITR decided before launch |
+| Pooling | App servers connect through Supavisor **transaction mode** (port 6543), small per-function pool; migrations and `pg_dump` use the direct connection |
+| Env vars | `vercel env` per environment; `.env.example` lists names only; service-role key server-only; no secrets in the repo |
+| Migrations | SQL in `supabase/migrations/`, applied to staging on merge, to production by a manual-approval job before the frontend deploy; expand → deploy → contract; pgTAP in CI |
+| Backups | Supabase daily backups (+ PITR add-on recommended), weekly encrypted off-site `pg_dump`, quarterly restore drill |
+| Monitoring and logs | Vercel logs and Speed Insights; Sentry [Proposed] with PII scrubbing; `job_runs` alerts; Supabase query performance (`pg_stat_statements`) |
+| Rate limiting | Supabase Auth limits; Vercel Firewall rules on `/login`, `/trainer/login`, lead form and `/api/scan`; per-user scan soft lock (QR-ATTENDANCE §11) |
+| Images and files | `next/image` for public assets; private Storage buckets with signed URLs |
+| Notifications | Outbox + `pg_cron` dispatcher + Edge Function → Resend (A-17) |
+
+### Likely bottlenecks and how to test them
+| Bottleneck | Test (k6 or Artillery against staging) | Pass signal to record |
+|---|---|---|
+| Connection exhaustion from serverless bursts | 1,000 virtual users, 35–70 req/s mixed reads/writes for 15 min | No pool errors; p95 latency recorded per route |
+| Opening-rush scans | 10 scans/s for 10 min across 10 gyms, 5 % replays and wrong-kind codes | p95 scan round trip; zero duplicate open sessions; replays rejected |
+| Hot trainer slot | 50 concurrent `confirm_booking` on overlapping slots for one trainer | Exactly one confirmed; others `SLOT_TAKEN`; no deadlocks |
+| Double debit | 20 concurrent cancel/no-show/complete calls on one booking | Exactly one ledger debit |
+| Dashboard aggregates | Owner overview and reports on 3 years of seeded data for 10 gyms | p95 query time; `EXPLAIN` shows index use |
+| RLS overhead | Same read tests as member, trainer and receptionist | Policies use `(select fn())` form; no per-row function calls |
+
+### Staging and production
+Staging mirrors production settings with seed data only (never production copies). A release is promoted only after CI (typecheck, lint, unit, pgTAP, build, E2E) and a staging smoke test (sign-in per role, scan with the QA member and QA trainer, book–confirm–cancel round trip).

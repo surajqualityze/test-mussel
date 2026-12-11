@@ -8,7 +8,7 @@ Versions are "latest stable at project start". Pin exact versions in `package.js
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Framework | **Next.js (App Router)**, React 19, TypeScript strict | One app, three route groups ([APPLICATION-ARCHITECTURE](APPLICATION-ARCHITECTURE.md)). Request interception lives in `src/proxy.ts` (Next.js 16 renamed `middleware.ts`; verify against installed docs). |
+| Framework | **Next.js (App Router)**, React 19, TypeScript strict | One app; route groups for the four experiences (site, member `/app`, trainer `/trainer` [Proposed, SA-02], admin) ([APPLICATION-ARCHITECTURE](APPLICATION-ARCHITECTURE.md)). Request interception lives in `src/proxy.ts` (Next.js 16 renamed `middleware.ts`; verify against installed docs). |
 | Font | **Geist Sans / Geist Mono** via the `geist` package + `next/font` | [TYPOGRAPHY](../03-design-system/TYPOGRAPHY.md) |
 | Styling | **Tailwind CSS v4** (`@theme inline` mapped to CSS variables) | [COLOR-TOKENS](../03-design-system/COLOR-TOKENS.md) |
 | Components | **shadcn/ui** (Radix), copied in and restyled | [COMPONENT-SYSTEM](../03-design-system/COMPONENT-SYSTEM.md) |
@@ -72,7 +72,7 @@ No other UI libraries without an entry in the decisions log.
 | Cost | Pro plan (~US$25/month base) required for production (free projects pause) | VM ~US$5–10/month plus ops time | PocketBase cheaper in cash; Supabase cheaper in risk |
 | Lock-in | Plain Postgres; portable | Portable SQLite file | Supabase slightly better |
 
-**Decision:** Supabase. The core business rules are constraints and transactions; Postgres enforces them natively, and pg_cron gives a scheduler that doesn't depend on any app process.
+**Decision:** Supabase. Re-evaluated on 2026-12-11 against Neon, cloud-managed Postgres and Firestore with the new trainer, package, booking and ledger workloads: [DATABASE-COMPARISON](DATABASE-COMPARISON.md), [ADR-002](adr/ADR-002-database-platform.md) [Proposed, SA-01]. The core business rules are constraints and transactions; Postgres enforces them natively, and pg_cron gives a scheduler that doesn't depend on any app process.
 
 **Known costs and risks:** monthly Pro cost; RLS complexity (mitigated by helper functions plus pgTAP tests); Edge Functions run on Deno, a second runtime (kept minimal: email only).
 

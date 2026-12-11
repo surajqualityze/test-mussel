@@ -16,6 +16,13 @@ All jobs that change business data run **inside Postgres via `pg_cron`** [C-24, 
 | `auto_abandon_workouts` | `0 * * * *` | `public.auto_close_stale_workouts()` | Close in-progress workouts idle ≥ 6 h ([WORKOUT-TRACKING](../05-features/WORKOUT-TRACKING.md) WT-4) |
 | `storage_orphan_sweep` | `0 22 1 * *` | `public.enqueue_orphan_sweep()` → Edge Function | Delete storage objects with no DB reference, older than 7 days ([STORAGE-STRATEGY](STORAGE-STRATEGY.md)) |
 | `job_runs_prune` | `0 21 * * 0` | delete `job_runs` older than 180 days | Housekeeping |
+| `expire_pending_bookings` [Proposed] | `*/5 * * * *` | `public.expire_pending_bookings()` | Pending requests whose `expires_at` (start − 2 h, SA-11) has passed → `expired`, history row, notification; no credit |
+| `expire_purchase_requests` [Proposed] | `*/5 * * * *` | `public.expire_purchase_requests()` | Awaiting-payment requests past `expires_at` (24 h after template deactivation, C-73) → `expired` |
+| `sweep_no_shows` [Proposed] | `30 18 * * *` (00:00 IST) | `public.sweep_unclosed_bookings()` | Confirmed bookings ended > 2 h ago and not closed → `no_show` with one ledger debit (unique key makes it safe with manual marking) |
+| `expire_trainer_packages` [Proposed] | `15 18 * * *` | `public.expire_trainer_packages()` | Active packages past `expires_on` → `expired`; balance kept visible, never reset (C-73) |
+| `auto_close_trainer_shifts` [Proposed] | `*/5 * * * *` | `public.auto_close_trainer_shifts()` | Same rule as member auto-checkout for `trainer_attendance_sessions` |
+| `prune_qr_code_uses` [Proposed] | `0 20 * * *` | delete `qr_code_uses` older than 1 day | Replay log only needs the code window |
+| `expire_recommendations` [Proposed] | `0 19 * * *` | `public.expire_plan_recommendations()` | Pending recommendations older than 14 days → `expired` |
 
 Each job wraps its body in `insert into job_runs … returning id`, then updates status/rows/details on completion or error (exception block), so failures are visible in the admin **System → Jobs** panel (owner-only) and alertable.
 

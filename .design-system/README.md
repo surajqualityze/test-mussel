@@ -1,17 +1,22 @@
 # MuscleHub — Design System & Product Specification
 
 > **Status (2026-12-11):** Phase 1A, Frontend (demo data), in progress: F1, F2, F3, F4.1, F4.2.1 and F4.2.2a approved; F4.2.2b built and awaiting review ([PROGRESS-TRACKER](09-development/PROGRESS-TRACKER.md)). *Superseded line, kept for history: "Phase 0 (documentation). No application code exists yet."*
+> **Stage B (2026-12-11): architecture blueprint, documentation and Figma only, awaiting owner approval.** Start with [DECISION-SUMMARY](01-product/DECISION-SUMMARY.md) (what is confirmed, what is recommended, what needs the owner, plus the approval checklist). Then [IMPLEMENTATION-ARCHITECTURE](06-architecture/IMPLEMENTATION-ARCHITECTURE.md), [DATABASE-COMPARISON](06-architecture/DATABASE-COMPARISON.md) ("Why PostgreSQL?"), the schema relationship review in [DATABASE-SCHEMA §16](06-architecture/DATABASE-SCHEMA.md), and the Figma page **Architecture** (frames 01–10 plus 05b) in the design file. QR timing is now a 20 s step with each code valid 30 s, matching the approved screens (ADR-006, SA-05). Implementation has not started.
 > **Architecture (C-31…C-33):** Supabase is the confirmed *future* backend but is **deferred**. The current phase has no Supabase packages, clients, migrations or env vars, and the app must run without it ([FRONTEND-DATA-STRATEGY](06-architecture/FRONTEND-DATA-STRATEGY.md)); demo data lives in browser `localStorage`, and nothing (website included) launches to production before Phase 1B. Next.js lives at the **repository root** with code in `src/` ([PROJECT-STRUCTURE](08-engineering/PROJECT-STRUCTURE.md)). **pnpm only** (pnpm 10, Node.js 22 LTS): never npm or yarn. Decisions C-31…C-39.
 > **Spelling (C-79, 2026-12-11):** the brand is **MuscleHub** (it replaces "Mussel Hub", C-01). Domain `musclehub.com`. Code, spec and Figma were renamed on 2026-12-11. Only the GitHub repository (`test-mussel`) and the local folder (`mussel-hub`) keep the old name. Any other "Mussel Hub" you find is a leftover; rename it.
+> **Stage A (2026-12-11):** the owner confirmed the Trainer Portal as a fourth experience and the rules C-66…C-77 (usernames, booking confirmation, 12-hour cancellation, earnings visibility, deactivated packages, product separation, QR security, server-side authority). Architecture proposals SA-01…SA-12 (database, app shape, ledger, booking constraints, rotating QR, no Redis) **await owner approval**; no implementation starts before it. See [DATABASE-COMPARISON](06-architecture/DATABASE-COMPARISON.md), [ADRs](06-architecture/adr/README.md), [IMPLEMENTATION-ROADMAP](09-development/IMPLEMENTATION-ROADMAP.md).
 > **Last updated:** 2026-12-11
 
-This directory is the **single source of truth** for building MuscleHub, a gym management and fitness tracking platform with three connected experiences:
+This directory is the **single source of truth** for building MuscleHub, a gym management and fitness tracking platform with **four** connected experiences sharing one backend, one identity system and one data model [C-75]:
 
 | Experience | Primary device | Visual direction | Doc |
 |---|---|---|---|
 | Public marketing website | All, SEO-critical | White editorial, black contrast bands, lime accent | [PUBLIC-WEBSITE](04-experiences/PUBLIC-WEBSITE.md) |
 | Member fitness application | Phone (mobile-first PWA) | Dark black/deep-teal, cyan highlights, glass nav | [MEMBER-APPLICATION](04-experiences/MEMBER-APPLICATION.md) |
+| Trainer Portal [C-66] | Phone-first, tablet and desktop layouts | Member App's dark photo language: navy base, blue/warm ambient light, white glass cards, floating tab bar; dark only | [TRAINER-APPLICATION](04-experiences/TRAINER-APPLICATION.md) |
 | Owner / staff admin dashboard | Desktop-first, works on tablet/phone | Neutral SaaS surfaces, lime accent, light + dark | [ADMIN-DASHBOARD](04-experiences/ADMIN-DASHBOARD.md) |
+
+> **Known visual-direction gap (not changed here):** the Figma Member App uses "White Glass" over dark photos and the Figma Admin was restyled to "Minimal Navy & Frosted White" (pending owner review). The rows above still describe the earlier tokens (C-20). Reconciling them is a design decision for the owner, logged as a Stage A risk; tokens are not changed in this update.
 
 ## How to read this
 
@@ -65,7 +70,7 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
 │   ├── PUBLIC-WEBSITE.md
 │   ├── MEMBER-APPLICATION.md
 │   ├── ADMIN-DASHBOARD.md
-│   └── TRAINER-APPLICATION.md     Phase 2
+│   └── TRAINER-APPLICATION.md     Trainer Portal (fourth experience, C-66)
 ├── 05-features/                   one file per module, 12-part structure
 │   ├── AUTHENTICATION.md
 │   ├── MEMBER-MANAGEMENT.md
@@ -78,6 +83,8 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
 │   ├── FITNESS-PROGRESS.md
 │   ├── STREAKS-AND-ACHIEVEMENTS.md
 │   ├── TRAINER-MANAGEMENT.md
+│   ├── TRAINER-PACKAGES.md        packages, pricing, session-credit ledger
+│   ├── BOOKINGS.md                booking lifecycle, cancellation policy
 │   ├── NUTRITION.md
 │   ├── LEADS-AND-ENQUIRIES.md
 │   ├── NOTIFICATIONS.md
@@ -87,6 +94,9 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
 │   └── BUSINESS-ANALYTICS.md
 ├── 06-architecture/
 │   ├── TECH-STACK.md              includes Supabase vs PocketBase reasoning
+│   ├── DATABASE-COMPARISON.md     Why PostgreSQL: Supabase, MongoDB, Firestore, Neon, MySQL (Stage B)
+│   ├── IMPLEMENTATION-ARCHITECTURE.md  target Next.js + Supabase build plan (Stage B, proposed)
+│   ├── adr/                       architecture decision records ADR-001…ADR-010
 │   ├── FRONTEND-DATA-STRATEGY.md  service contracts + mock data (current phase)
 │   ├── APPLICATION-ARCHITECTURE.md  current (mock) and target (Supabase)
 │   ├── DATABASE-SCHEMA.md         target; deferred to Phase 1B
@@ -112,6 +122,7 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
 │   └── DEPLOYMENT.md
 └── 09-development/
     ├── IMPLEMENTATION-PLAN.md
+    ├── IMPLEMENTATION-ROADMAP.md  Stage B phases 0–7 (proposed)
     ├── DEVELOPMENT-PHASES.md      1A frontend → 1B backend → launch
     ├── ACCEPTANCE-CRITERIA.md     cross-module release gate
     └── PROGRESS-TRACKER.md

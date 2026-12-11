@@ -3,6 +3,8 @@
 Update this file in every PR that completes or changes a milestone item. Status: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred (not cancelled; work kept for later) · ⛔ blocked (name the blocker).
 
 ## Current status
+**Stage B architecture blueprint (2026-12-11): documentation and Figma only, awaiting owner approval.** Added DECISION-SUMMARY (approval checklist), IMPLEMENTATION-ARCHITECTURE, a rewritten DATABASE-COMPARISON, DATABASE-SCHEMA §16 (relationship review, SA-16), Q-27 and Q-28, and SA-13…SA-16. Figma: new page **Architecture** with frames 01–10 plus 05b (the file now has exactly 3 pages), and 11 prototype-link and scroll fixes on Product Screens. QR spec aligned to the approved screens (20 s step, valid 30 s). **Present mode not tested**: the prototype URL needs a Figma sign-in, which was not done. No code, dependency, database, infrastructure, commit or deployment change. Implementation has not started.
+**Stage A architecture alignment (2026-12-11): documentation only, awaiting owner approval.** Confirmed rules C-66…C-77 recorded; proposals SA-01…SA-12, DATABASE-COMPARISON, ADR-001…010, IMPLEMENTATION-ROADMAP added. No code, dependency, database or infrastructure change. F4.2.2b is still awaiting review (not committed).
 **Phase 0 (Specification): ✅ complete.** *(Superseded wording kept for history: "awaiting product-owner approval. No application code exists.")*
 **Current: Phase 1A (Frontend, mock data), in progress; F4.2.2b awaiting review.** Supabase is deferred to Phase 1B [C-31]; Next.js at the repo root with `src/` [C-32]; pnpm only [C-33].
 

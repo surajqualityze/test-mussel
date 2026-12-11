@@ -18,9 +18,19 @@ Behind all three is an owner dashboard. It reports members, memberships, offline
 | Member | Member app (phone) | Get in fast, know what to train, see progress, stay valid. |
 | Receptionist | Admin dashboard (scanner-first) | Register members, scan QR codes, record payments, answer "am I valid?". |
 | Owner | Admin dashboard (analytics-first) | Know the money, the members and the trends; configure the gym. |
-| Trainer (Phase 2) | Trainer views inside the admin shell | Assign plans and follow up on assigned members. |
+| Trainer | **Trainer Portal** (separate app, phone-first) [C-66] | Confirm or decline bookings, run sessions, follow clients' packages and usage, recommend plans, check in to shifts by QR. Never sees earnings or prices to edit [C-72]. |
 
 Personas are in [USER-PERSONAS](USER-PERSONAS.md).
+
+## Three separate products [C-74]
+
+| Product | What it is | Who controls it |
+|---|---|---|
+| Gym Membership | Access to the gym, with its own validity and status | Owner (plans, prices); reception sells |
+| Trainer Package | A number of PT sessions with a trainer, duration, price, balance and expiry | Owner/admin set prices; member requests; reception records the offline payment |
+| Workout Plan | Exercises, sets, reps, rest and structure | The member owns it; trainers recommend [C-67] |
+
+They are never sold or stored as one combined subscription.
 
 ## Business model constraints
 

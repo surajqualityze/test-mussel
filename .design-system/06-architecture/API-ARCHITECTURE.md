@@ -88,6 +88,27 @@ Invites use the Auth admin API from a server action (`inviteMember`) after `has_
 `submit_lead(p_gym_slug, p_payload)`: granted to `anon`, rate-limited and validated; returns `{ok}` only (no row data).
 `public_plans(p_gym_slug)`: returns public, active plans; used at build/ISR.
 
+### Trainers, packages, bookings, identity (Stage A, 2026-12-11) [Proposed]
+All take `p_gym` (resolved on the server, never from the browser [C-77]) and raise `MH:<CODE>`.
+
+| Function | Permission | Notes |
+|---|---|---|
+| `change_username(p_new, p_reason)` / `request_username_change` / `decide_username_change(p_request, p_approve)` | self / `username.approve_trainer` | C-69; `USERNAME_TAKEN`, `USERNAME_RESERVED` |
+| `resolve_sign_in_identifier(p_identifier)` | anon, rate-limited, server only | Username → email for trainer sign-in (SA-09); never reveals existence |
+| `create_trainer`, `approve_trainer`, `suspend_trainer`, `deactivate_trainer` | `trainers.manage` | Reason required for suspend/deactivate |
+| `assign_trainer_client`, `end_trainer_client`, `reassign_trainer_clients` | `trainer_clients.assign` | |
+| `propose_availability`, `approve_availability`, `set_trainer_shift`, `request_time_off`, `decide_time_off` | per §8 matrix | Conflicts → `AVAILABILITY_CONFLICT` |
+| `upsert_package_template`, `set_package_price`, `deactivate_package_template` | `packages.manage`, `packages.price` | Deactivation sets 24 h expiry on waiting requests (C-73) |
+| `request_package(p_template, p_trainer, p_partner, p_idempotency)` / `cancel_package_request` | `package_requests.*` | `PACKAGE_INACTIVE`, `PRICE_NOT_SET`, `DUPLICATE_OPEN_REQUEST` |
+| `record_package_payment(p_request, p_payment jsonb, p_idempotency)` | `package_payments.record` | Payment + package + grant + relationship, one transaction |
+| `adjust_package_ledger(p_package, p_delta, p_reason)` | `ledger.adjust` | Owner only |
+| `available_slots(p_trainer, p_from, p_to)` | member of the trainer's client set / staff | Reads availability minus confirmed bookings and time off |
+| `request_booking`, `confirm_booking`, `decline_booking`, `suggest_booking_time`, `cancel_booking`, `complete_booking`, `mark_no_show` | per §8 matrix | ADR-005; `SLOT_TAKEN`, `NO_CREDIT_AVAILABLE`, `INVALID_TRANSITION` |
+| `recommend_plan`, `answer_recommendation` | `workout_plans.recommend` / self | C-67 |
+| `get_my_qr_secret()` / `rotate_qr_secret(p_subject, p_reason)` | self / `qr.regenerate` | ADR-006 |
+| `scan(p_code, p_mode, p_device)` | `attendance.scan` / `attendance.scan_trainer` | Route Handler `POST /api/scan` calls it; `WRONG_QR_KIND`, `QR_EXPIRED`, `QR_REPLAYED` |
+| `request_attendance_correction`, `decide_attendance_correction` | per §8 matrix | Audited |
+
 ## 2. Server Actions
 
 ```
