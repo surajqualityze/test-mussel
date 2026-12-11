@@ -51,6 +51,10 @@ yarn.lock
 /playwright-report/
 /blob-report/
 
+# local-only testing artifacts (manual QA, debug scripts, screenshots, logs): never committed.
+# Test sources stay tracked in tests/ (TESTING-AND-GIT-STRUCTURE.md).
+/.local-testing/
+
 # Design-reference images are other designers' published work: kept locally, never committed.
 # .design-system/02-brand/DESIGN-REFERENCES.md describes what the project takes from each.
 /.design-system/references/*.jpg
