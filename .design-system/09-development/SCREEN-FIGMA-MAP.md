@@ -11,8 +11,10 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 | Foundations, icons, base components | 16:64, 77:4880, 17:2, 19:2, 93:4917…96:4935 (approved overview), 68:4642 (motion), 68:4691 (visual direction) | — | — | all | P0 | Font + member tokens |
 | Shell: dock + App Drawer (all routes) **built (C-85)** | 20:1161 (12 variants), 20:597 open, 23:789 Home · Drawer open | ✓ | adapted (D-F5-4) | Bottom bar, App Drawer, Icon button | P0 | — |
 | Sign in (`/login`, member entry) **built (C-84)** | 22:408, 22:444 error | ✓ | — | Text field, Button | P1 | Shared auth flow |
-| Invite / set password, forgot, reset, verify email | 22:485, 22:536, 22:568, 197:7537, 197:7568, 197:7588, 197:7606, 22:596 inactive | ✓ | — | Text field, Button, Toast | P2 | Sign in |
+| Set new password (first login, C-86; was accept invite), forgot, reset, verify email | 22:485, 22:536, 22:568, 197:7537, 197:7568, 197:7588, 197:7606, 22:596 inactive | ✓ | — | Text field, Button, Toast | P2 | Sign in |
 | Home (`/app`) **built (C-85)**; 128:4476 and 66:4298 not built | 23:519, 142:5641 full scroll, 23:1109 no plan, 128:4476 start a workout (choose), 66:4298 streak expanded | ✓ | adapted (D-F5-4) | Streak capsule, List row, Chip, Status pill, Button | P1 | Shell |
+| First login (C-86, Member · 14) | 431:51462 sign in with temporary password, 431:51595 welcome, 22:485 set new password, 431:51518 password errors, 431:51686 complete profile (skippable), 431:51803 profile errors, 431:51904 profile saved, 431:51928 Home first visit, 431:52202 Home profile incomplete | ✓ | — | Text field, Member/Field · Locked 430:51323, Member/Field · Password 430:51371, Button | P1 | Sign in |
+| Membership states (C-89, Member · 14) | 61:3487 active (Upgrade removed), 432:51826 expiring soon, 432:51921 expired, 432:52018 upcoming, 432:52115 no membership, 62:3848 paused, 22:596 inactive; 433:52413 prototype control (not built) | ✓ | — | Membership card, Status banner | P1 | Membership |
 | Home states | 28:2233 loading, 28:2509 error & offline, 28:2664 membership expired, 28:2932 resume in progress | ✓ | — | Toast, Button | P1 | Home |
 | Workouts overview / My training plan (`/app/workout`) | 24:903, 137:4613 choose a plan, 171:7158 edit schedule, 171:6993 choose a workout for a day, 28:2364 no plan | ✓ | — | Segmented control, Chip, List row | P1 | Home |
 | Workout details (`/app/workout/[day]`) | 24:1099 Push, 140:5056 Pull, 140:5135 Legs, 140:5214 Legs & core, 162:6811…162:7611 Full body A–C and Home dumbbells, 175:7126, 175:7304 Upper/Lower | ✓ | — | Button, List row | P1 | Workouts overview |
@@ -25,9 +27,9 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 | Attendance (`/app/attendance`) | 26:1702 | ✓ | — | calendar, List row | P2 | QR flow |
 | Secure QR & check-in/out (`/app/card`, QR) | 51:2955 live, 51:3016 refreshing, 51:3070 expired, 51:3121 refresh failed, 52:3033 verification required, 52:3082 not active, 52:3124 denied, 52:3166 check-in confirmed, 53:3107 active session, 53:3248 check-out confirm, 53:3297 check-out pass, 53:3338 done, 53:3375 same-day re-entry | ✓ | — | QR plate, Status pill, Button | P1 | Shell (dock QR button) |
 | Membership (`/app/membership`) | 61:3487 Pro card, 61:3692 flipped, 60:3602 card component, 63:4088 benefits usage, 63:4148 no benefits | ✓ | — | Membership card, List row | P2 | — |
-| Membership actions | 61:3891, 61:3949 pause request/requested, 62:3801 not available, 62:3848 paused, 62:4010, 62:4054 transfer, 63:3985, 63:4055 upgrade | ✓ | — | Bottom sheet, Button | P3 | Membership |
+| Membership actions | 61:3891, 61:3949 pause request/requested, 62:3801 not available, 62:3848 paused, 62:4010, 62:4054 transfer, 63:3985, 63:4055 upgrade (superseded C-89, do not build) | ✓ | — | Bottom sheet, Button | P3 | Membership |
 | Streak & milestones, achievements, share | 65:4193, 65:4333 unlocked, 144:5792 empty, 143:5651 achievement, 143:5766, 165:7064, 165:7102 share previews, 144:5585 share sheet, 144:5676 shared, 144:5728 unavailable, 143:5562 share cards | ✓ | — | Streak capsule, Milestone badge | P2 | Attendance data |
-| Profile, edit contact | 27:1865, 197:7626 | ✓ | — | List row, Text field | P2 | — |
+| Profile (name and email locked, C-88), edit profile | 27:1865, 197:7626, 432:52218 updated toast | ✓ | — | List row, Text field | P2 | — |
 | Settings, change password, deletion, legal | 27:2062, 197:7657, 197:7694, 197:7714, 211:10057 | ✓ | — | Toggle, List row | P3 | Profile |
 | Notifications | 27:2240, 28:2803 empty | ✓ | — | List row | P3 | — |
 | Help & support, report a problem, feedback, sign out | 197:7734, 197:7803, 197:7842, 197:7862, 197:7929, 197:7949 | ✓ | — | Text field, Bottom sheet | P3 | — |
