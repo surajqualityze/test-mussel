@@ -2,85 +2,139 @@ import { expect, test, type Page } from "@playwright/test";
 import { axeViolations } from "./axe";
 import { collectErrors, pinDemoClock } from "./demo";
 
-// F4.2.1 Member Home (MEMBER-APPLICATION §4, C-62). The demo clock is pinned to Fri 4 Dec 2026,
-// 10:30 IST, so the seed and every date on screen are the same on every run.
+// F5 Member Home (Figma 23:519, full scroll 142:5641, no plan 23:1109). The demo clock is pinned
+// to Fri 4 Dec 2026, 10:30 IST, so the seed and every date on screen are the same on every run.
 
-async function signInAsSara(page: Page) {
+async function signIn(page: Page, email = "sara@musclehub.com", password = "sara@123") {
   await page.goto("/login");
-  await page.getByLabel("Email").fill("sara@musclehub.com");
-  await page.getByLabel("Password", { exact: true }).fill("sara@123");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/app$/);
 }
 
+/** Every card has loaded (no skeleton bars left). */
+const settled = (page: Page) => expect(page.locator("main [class*=\"animate-pulse\"]")).toHaveCount(0);
+
 test.beforeEach(async ({ context }) => pinDemoClock(context));
 
-test("Home answers: am I active, have I checked in, what's my workout, how consistent am I", async ({ page }) => {
+test("Home shows Sara's day, plan, week and month, and every card agrees", async ({ page }) => {
   const errors = collectErrors(page);
-  await signInAsSara(page);
+  await signIn(page);
   const main = page.locator("main");
+  await settled(page);
 
+  // Greeting (142:5653) and top row (142:5645). The gym streak is 0 on the pinned clock (C-62 review).
   await expect(main.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
   await expect(main.getByText("Friday, 4 December")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Profile: Sara Shah" })).toHaveAttribute("href", "/app/profile");
+  await expect(main.getByRole("link", { name: "Gym streak: fresh start. Streaks and milestones" })).toHaveAttribute("href", "/app/streaks");
+  await expect(main.getByRole("link", { name: "Notifications" })).toHaveAttribute("href", "/app/notifications");
 
-  // Exact figures for Sara on the pinned clock, worked out from the seed in
-  // tests/unit/member/home-figures.test.ts (C-62 review).
-  const today = main.getByRole("region", { name: "Today" });
-  await expect(today.getByText("Quarterly", { exact: true })).toBeVisible();
-  await expect(today.getByText("Active", { exact: true })).toBeVisible();
-  await expect(today.getByText("Valid until 17 Feb 2027 · 76 days left", { exact: true })).toBeVisible();
-  await expect(today.getByText("Renewed: next term starts 18 Feb", { exact: true })).toBeVisible();
-  await expect(today.getByText("Not checked in yet today", { exact: true })).toBeVisible();
-  await expect(today.getByText("Last visit on Tue, 1 Dec", { exact: true })).toBeVisible();
+  // Today card (142:5660): the same plan day the Workouts screen shows (WT-7).
+  const today = main.getByRole("region", { name: "Today's workout" });
+  await expect(today.getByText("My plan · Beginner full body")).toBeVisible();
+  await expect(today.getByRole("heading", { name: "Today’s Suggested Workout" })).toBeVisible();
+  await expect(today.getByRole("link", { name: /Full Body A/ })).toHaveAttribute("href", /^\/app\/workout\/day\/[0-9a-f-]+$/);
+  await expect(today.getByRole("link", { name: "Start Workout" })).toHaveAttribute("href", /^\/app\/workout\/day\/[0-9a-f-]+$/);
+  await expect(today.getByRole("link", { name: "Choose another workout" })).toHaveAttribute("href", "/app/workout");
+  await expect(today.getByRole("link", { name: "Edit my schedule" })).toHaveAttribute("href", "/app/schedule");
 
-  // The hero is the same plan day the Workout tab shows (WT-7), not an empty state (C-65 D7).
-  const workout = main.getByRole("region", { name: "Full Body A" });
-  await expect(workout.getByText("Today · Day 1 of 2")).toBeVisible();
-  await expect(workout.getByText("5 exercises")).toBeVisible();
-  await expect(workout.getByRole("link", { name: "See exercises" })).toHaveAttribute("href", /^\/app\/workout\/day\/[0-9a-f-]+$/);
-  await expect(main.getByText("No plan yet")).toHaveCount(0);
+  // At a glance (142:5675), then the same figures in the sections below.
+  const glance = main.getByRole("list", { name: "At a glance" });
+  await expect(glance.getByRole("link", { name: "0 of 3 workouts this week" })).toHaveAttribute("href", "/app/insights");
+  await expect(glance.getByRole("link", { name: "1 visits in December" })).toHaveAttribute("href", "/app/attendance");
+  await expect(glance.getByRole("link", { name: "76 days left on Quarterly" })).toHaveAttribute("href", "/app/membership");
 
-  const consistency = main.getByRole("region", { name: "Consistency" });
-  await expect(consistency.getByText("Gym streak")).toBeVisible();
-  await expect(consistency.getByText("0", { exact: true })).toBeVisible();
-  await expect(consistency.getByText("3 days", { exact: true })).toBeVisible();
-  await expect(consistency.getByText("Check in today to keep it going")).toHaveCount(0); // nothing to keep at 0
-  const week = consistency.getByRole("list");
-  await expect(week.getByRole("listitem")).toHaveCount(7);
-  await expect(consistency.getByText(/^1 visit\s*of 5 open days$/)).toBeVisible();
+  const week = main.getByRole("region", { name: "This week" });
+  await expect(week.getByText("Mon 30 – Sun 6 Dec · target 3 workouts")).toBeVisible();
+  await expect(week.getByText("0 of 3 workouts")).toBeVisible();
+  await expect(week.getByText("3 to go by Sunday. Any workout counts, planned or your own.")).toBeVisible();
   const days = await week.getByRole("listitem").evaluateAll((items) => items.map((li) => li.getAttribute("aria-label")));
-  expect(days).toEqual([
-    "Monday, 30 November: not visited",
-    "Tuesday, 1 December: visited",
-    "Wednesday, 2 December: not visited",
-    "Thursday, 3 December: not visited",
-    "Friday, 4 December (today): not visited yet",
-    "Saturday, 5 December: still to come",
-    "Sunday, 6 December: gym closed",
-  ]);
-  await expect(consistency.getByText("December so far: 1 visit on 4 open days so far. Days visited: 1 December.", { exact: true })).toBeAttached();
+  expect(days).toEqual(["Monday: no workout", "Tuesday: no workout", "Wednesday: no workout", "Thursday: no workout", "Friday (today): no workout", "Saturday: still to come", "Sunday: still to come"]);
+  await expect(week.getByText("Tue 1")).toBeVisible(); // last visit
+
+  await expect(main.getByRole("region", { name: "Workouts per week" }).getByText("No workouts logged in the last 8 weeks yet.")).toBeVisible();
+  await expect(main.getByRole("region", { name: "Fitness progress" }).getByText("Your progress shows here once you've logged a few workouts.")).toBeVisible();
+
+  const attendance = main.getByRole("region", { name: "Attendance" });
+  await expect(attendance.getByText("December so far")).toBeVisible();
+  const facts = await attendance.getByRole("listitem").evaluateAll((items) => items.map((li) => li.textContent));
+  expect(facts).toEqual(["1visits this month", "1 of 4open days attended", "0day streak"]);
+
+  const shortcuts = main.getByRole("region", { name: "Shortcuts" });
+  await expect(shortcuts.getByRole("link")).toHaveText(["Workouts", "Exercise library", "Workout history", "Progress", "Attendance", "Membership", /Streaks & milestones/]);
   expect(errors).toEqual([]);
 });
 
-test("Home has no accessibility violations and no sideways scroll at 360 px", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await signInAsSara(page);
-  await expect(page.getByRole("region", { name: "Consistency" }).getByText("Gym streak")).toBeVisible();
-  await expect(page.locator("main [class*=\"animate-pulse\"]")).toHaveCount(0); // every block has loaded
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-  expect(await axeViolations(page)).toEqual([]);
-});
-
-test("Home and the Workout tab agree when no plan is assigned", async ({ page }) => {
+test("Home without a plan offers any workout (Figma 23:1109)", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("member.b@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("demo-password");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/app$/);
-  const main = page.locator("main");
-  await expect(main.getByRole("heading", { name: "No plan yet" })).toBeVisible();
-  await expect(main.getByText("Your gym hasn't assigned you a workout plan yet.", { exact: false })).toBeVisible();
-  await expect(main.getByRole("button", { name: "Start workout" })).toHaveCount(0);
+  await signIn(page, "member.b@example.com", "demo-password");
+  const today = page.locator("main").getByRole("region", { name: "Today's workout" });
+  await expect(today.getByRole("heading", { name: "Train anything you like" })).toBeVisible();
+  await expect(today.getByText("No plan yet. Pick any workout, or log a free one.")).toBeVisible();
+  await expect(today.getByRole("link", { name: "Start workout" })).toHaveAttribute("href", "/app/workout");
+  await expect(today.getByRole("link", { name: "Choose another workout" })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("Home keeps working after a refresh and on direct navigation", async ({ page }) => {
+  await signIn(page);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
+  await page.goto("/app/workout");
+  await expect(page.getByRole("heading", { level: 1, name: "Workout" })).toBeVisible();
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
+});
+
+const SIZES = [
+  [360, 800],
+  [390, 844],
+  [430, 932],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1440, 900],
+  [1920, 1080],
+] as const;
+
+test("Home and the menu fit every size: no sideways scroll, the menu on screen, no accessibility violations", async ({ page }, info) => {
+  test.slow();
+  await signIn(page);
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/app");
+    await expect(page.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}×${height}`).toBe(0);
+    // The dock floats inside the screen, with 44 px+ keys.
+    const dock = await page.getByRole("navigation", { name: "App" }).locator("> div").boundingBox();
+    expect(dock!.x).toBeGreaterThanOrEqual(0);
+    expect(dock!.x + dock!.width).toBeLessThanOrEqual(width);
+    expect(dock!.y + dock!.height).toBeLessThanOrEqual(height);
+    const launcher = await page.getByRole("button", { name: "Open menu" }).boundingBox();
+    expect(launcher!.height).toBeGreaterThanOrEqual(44);
+    await expect.poll(() => axeViolations(page), { message: `axe at ${width}×${height}` }).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`home-${width}x${height}.png`) });
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const panel = page.getByRole("dialog").locator("section").first();
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    expect(box.y, `menu top at ${width}×${height}`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(await axeViolations(page), `axe with the menu open at ${width}×${height}`).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`menu-${width}x${height}.png`) });
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("reduced motion: the menu opens without animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signIn(page);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const panel = page.getByRole("dialog").locator("section").first();
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });

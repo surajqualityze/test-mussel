@@ -80,6 +80,17 @@
   --color-chart-axis: var(--chart-axis);
   --color-overlay: var(--overlay);
   --color-brand-dot: var(--brand-dot);
+  --color-glass-float: var(--glass-float);
+  --color-glass-prominent: var(--glass-prominent);
+  --color-glass-selected: var(--glass-selected);
+  --color-border-selected: var(--border-selected);
+  --color-fg-overline: var(--fg-overline);
+  --color-track: var(--track);
+  --color-upcoming: var(--upcoming);
+  --color-live: var(--live);
+  --color-streak: var(--streak);
+  --color-streak-tint: var(--streak-tint);
+  --color-scrim: var(--scrim);
 
   /* shadcn aliases (see styles/shadcn-aliases.css) */
   --color-background: var(--background);
@@ -116,6 +127,8 @@
   --shadow-neu: var(--elev-neu);
   --shadow-glass: var(--elev-glass);
   --shadow-glass-strong: var(--elev-glass-strong);
+  --shadow-glass-selected: var(--elev-glass-selected);
+  --shadow-live: var(--elev-live);
 }
 
 /* Type scale (TYPOGRAPHY.md). Usage: text-adm-body, text-app-title, text-display-xl… */
@@ -256,6 +269,20 @@
   --text-glass-button: 1rem;
   --text-glass-button--line-height: 1.3;
   --text-glass-button--font-weight: 600;
+  /* Member app text styles (Figma Member/app-section, app-stat-md, app-row-title, glass-overline). */
+  --text-glass-section: 1.25rem;
+  --text-glass-section--line-height: 1.3;
+  --text-glass-section--font-weight: 600;
+  --text-glass-stat: 1.5rem;
+  --text-glass-stat--line-height: 1.1;
+  --text-glass-stat--letter-spacing: -0.01em;
+  --text-glass-stat--font-weight: 600;
+  --text-glass-row: 1rem;
+  --text-glass-row--line-height: 1.3;
+  --text-glass-row--font-weight: 500;
+  --text-glass-overline: 0.8125rem;
+  --text-glass-overline--line-height: 1.3;
+  --text-glass-overline--letter-spacing: 0.08em;
 
   /* Figma C-81 Admin text styles (Geist) not covered by the scale above. */
   --text-adm-display: 2rem;

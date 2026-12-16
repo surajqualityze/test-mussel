@@ -104,12 +104,12 @@ describe("member app first load (C-63)", () => {
     for (const graph of [MEMBER, SIGN_IN]) {
       expect([...graph.files].filter((f) => overlay.test(readFileSync(join(ROOT, f), "utf8")))).toEqual([]);
     }
-    // Control: the pattern finds the drawer's Dialog import.
-    expect(overlay.test(readFileSync(join(ROOT, "src/app/(member)/app/_components/AppDrawer.tsx"), "utf8"))).toBe(true);
+    // Control: the pattern finds the menu's Dialog import.
+    expect(overlay.test(readFileSync(join(ROOT, "src/app/(member)/app/_components/MemberMenu.tsx"), "utf8"))).toBe(true);
   });
 
-  it("does not load the member drawer with the page", () => {
-    expect(MEMBER.files.has("src/app/(member)/app/_components/AppDrawer.tsx")).toBe(false);
+  it("does not load the member menu with the page", () => {
+    expect(MEMBER.files.has("src/app/(member)/app/_components/MemberMenu.tsx")).toBe(false);
   });
 
   it("loads them later, through the one runtime loader and on first open", () => {
@@ -122,7 +122,7 @@ describe("member app first load (C-63)", () => {
       expect.arrayContaining([
         "src/services/mock/index.ts",
         "src/services/mock/store/browser-store.ts",
-        "src/app/(member)/app/_components/AppDrawer.tsx",
+        "src/app/(member)/app/_components/MemberMenu.tsx",
         "src/features/demo/components/DemoMenu.tsx",
         "src/features/demo/components/DemoBadgeStatus.tsx",
       ]),

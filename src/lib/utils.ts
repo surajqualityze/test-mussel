@@ -16,7 +16,7 @@ const twMerge = extendTailwindMerge({
             "adm-page-title", "adm-section", "adm-body", "adm-body-sm", "adm-caption",
             "adm-kpi", "adm-kpi-hero", "adm-mono", "adm-display", "adm-title", "adm-brand", "adm-label", "adm-note",
             "glass-title", "glass-mark", "glass-heading", "glass-body", "glass-label", "glass-lead", "glass-body-sm",
-            "glass-note", "glass-caption", "glass-chip", "glass-button",
+            "glass-note", "glass-caption", "glass-chip", "glass-button", "glass-section", "glass-stat", "glass-row", "glass-overline",
           ],
         },
       ],

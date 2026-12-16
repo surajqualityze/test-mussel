@@ -346,6 +346,21 @@
   /* Member/Glass strong and Member/Glass effect styles (drop + 1 px top highlight). */
   --elev-glass-strong: 0 24px 48px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.4);
   --elev-glass: 0 24px 48px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  /* Member app (F5, Figma 20:1161 dock and menu, 142:5641 Home): the rest of the White Glass set. */
+  --glass-float: rgb(255 255 255 / 0.2); /* core/glass-float: dock, avatar */
+  --glass-prominent: rgb(255 255 255 / 0.35); /* core/glass-prominent: today card, menu panel */
+  --glass-selected: rgb(255 255 255 / 0.26); /* member/glass-selected: current menu tile */
+  --border-selected: rgb(255 255 255 / 0.5);
+  --fg-overline: rgb(255 255 255 / 0.65); /* core/overline */
+  --track: rgb(255 255 255 / 0.2); /* core/track: meters, rings */
+  --upcoming: rgb(255 255 255 / 0.25); /* core/upcoming: below-target bars */
+  --live: #3dff6e; /* core/live: in the gym now, this week */
+  --streak: #ff8a3d; /* member/streak: the flame */
+  --streak-tint: rgb(255 138 61 / 0.18); /* member/streak-tint */
+  --overlay: rgb(6 11 34 / 0.62); /* member/scrim behind the open menu */
+  --scrim: rgb(6 11 34 / 0.7); /* core/scrim: the Home photo's lower half */
+  --elev-glass-selected: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  --elev-live: 0 0 8px rgb(61 255 110 / 0.7); /* Member/Live glow */
 }
 
 /*

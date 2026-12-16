@@ -177,32 +177,90 @@ test.describe("admin shell", () => {
 });
 
 test.describe("member shell", () => {
-  test("bottom nav: Home and Workout are links; the rest and the QR button say they aren't built", async ({ page }) => {
+  // F5 (Figma 20:1161): one floating dock that expands into the menu replaces the bottom tabs and drawer.
+  test("the dock shows where you are and the QR; the menu lists six destinations and five links, none dead", async ({ page }) => {
     await signIn(page, "memberA");
-    const nav = page.getByRole("navigation", { name: "Primary" });
-    await expect(nav.getByRole("link")).toHaveCount(2);
-    await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Workout" })).not.toHaveAttribute("aria-current");
-    await expect(nav.getByText("Progress, not built yet")).toBeAttached();
-    await expect(page.getByRole("img", { name: "QR check-in card, not built yet" })).toBeVisible();
+    const dock = page.getByRole("navigation", { name: "App" });
+    await expect(dock.getByText("Home", { exact: true })).toBeVisible();
+    await expect(dock.getByRole("link", { name: "Check-in QR" })).toHaveAttribute("href", "/app/qr");
+    const open = dock.getByRole("button", { name: "Open menu" });
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    await open.click();
+    const menu = page.getByRole("dialog", { name: "Sara Shah" });
+    await expect(menu).toBeVisible();
+    // The page behind the open dialog is hidden from assistive tech, so find the key by its label.
+    await expect(page.locator('[aria-label="Open menu"]')).toHaveAttribute("aria-expanded", "true");
+    const links = menu.getByRole("navigation", { name: "Menu" }).getByRole("link");
+    await expect(links).toHaveText(["Home", "Workouts", "Progress", "Attendance", "Membership", "Profile", "Personal training", "Exercise library", "Workout history", "Streaks & milestones", "Settings"]);
+    for (const link of await links.all()) await expect(link).toHaveAttribute("href", /^\/app(\/[a-z]+)?$/);
+    await expect(menu.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    await expect(menu.getByRole("link", { name: "Workouts" })).not.toHaveAttribute("aria-current");
   });
 
-  test("the drawer traps focus, closes on Escape and returns focus; sign out works", async ({ page }) => {
+  test("the menu traps focus, closes on Escape, the scrim and the close key, and returns focus; sign out works", async ({ page }) => {
     await signIn(page, "memberA");
     const open = page.getByRole("button", { name: "Open menu" });
     await open.click();
-    const drawer = page.getByRole("dialog", { name: "Sara Shah" });
-    await expect(drawer).toBeVisible();
-    // Focus stays inside the dialog however far you tab.
-    for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
-    expect(await drawer.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    const menu = page.getByRole("dialog", { name: "Sara Shah" });
+    await expect(menu).toBeVisible();
+    // Focus stays inside the menu however far you tab.
+    for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
+    expect(await menu.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
+    await expect(menu).toBeHidden();
     await expect(open).toBeFocused();
 
     await open.click();
-    await drawer.getByRole("button", { name: "Sign out" }).click();
+    await page.mouse.click(10, 10); // the scrim
+    await expect(menu).toBeHidden();
+
+    await open.click();
+    await menu.getByRole("button", { name: "Close menu" }).click();
+    await expect(menu).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await open.click();
+    await menu.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test("menu links navigate and close the menu; the dock follows, back and forward included", async ({ page }) => {
+    await signIn(page, "memberA");
+    const dock = page.getByRole("navigation", { name: "App" });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Workouts" }).click();
+    await expect(page).toHaveURL(/\/app\/workout$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(dock.getByText("Workouts", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("dialog").getByRole("link", { name: "Workouts" })).toHaveAttribute("aria-current", "page");
+    await page.getByRole("dialog").getByRole("link", { name: "Attendance" }).click();
+    await expect(page).toHaveURL(/\/app\/attendance$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Attendance" })).toBeAttached();
+    await expect(page.getByText("Not built yet")).toBeVisible();
+    await expect(dock.getByText("Attendance", { exact: true })).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/app\/workout$/);
+    await expect(dock.getByText("Workouts", { exact: true })).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(/\/app\/attendance$/);
+    await page.getByRole("link", { name: "Back to Home" }).click();
+    await expect(page).toHaveURL(/\/app$/);
+  });
+
+  test("every unbuilt destination opens its placeholder; an unknown one is not found", async ({ page }) => {
+    await signIn(page, "memberA");
+    await expect(page).toHaveURL(/\/app$/);
+    for (const [slug, title] of [["progress", "Progress"], ["membership", "Membership"], ["profile", "Profile"], ["training", "Personal training"], ["library", "Exercise library"], ["history", "Workout history"], ["streaks", "Streaks & milestones"], ["settings", "Settings"], ["notifications", "Notifications"], ["insights", "Insights"], ["schedule", "Workout schedule"], ["qr", "Check-in QR"]]) {
+      await page.goto(`/app/${slug}`);
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeAttached();
+      await expect(page.getByRole("region", { name: `${title}: not built yet` })).toBeVisible();
+    }
+    // With Cache Components the page streams, so notFound() shows the not-found page (the status may already be 200).
+    await page.goto("/app/not-a-screen");
+    await expect(page.getByText("This page could not be found.")).toBeVisible();
   });
 });
 

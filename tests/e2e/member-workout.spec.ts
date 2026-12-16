@@ -35,11 +35,12 @@ test("Sara sees today's plan day, the whole plan, a plan day and an exercise", a
   const errors = collectErrors(page);
   await signIn(page, SARA);
 
-  // The Workout tab is built now: a link in the bottom bar.
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  await nav.getByRole("link", { name: "Workout" }).click();
+  // Workouts is one of the menu's destinations (F5, Figma 20:597); the dock then shows it.
+  const dock = page.getByRole("navigation", { name: "App" });
+  await dock.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Workouts" }).click();
   await expect(page).toHaveURL(/\/app\/workout$/);
-  await expect(nav.getByRole("link", { name: "Workout" })).toHaveAttribute("aria-current", "page");
+  await expect(dock.getByText("Workouts", { exact: true })).toBeVisible();
   const main = page.locator("main");
   await expect(main.getByRole("heading", { level: 1, name: "Workout" })).toBeVisible();
 
@@ -62,8 +63,8 @@ test("Sara sees today's plan day, the whole plan, a plan day and an exercise", a
   // The plan day: five exercises in order with sets × reps and rest.
   await hero.getByRole("link", { name: "See exercises" }).click();
   await expect(page).toHaveURL(/\/app\/workout\/day\/[0-9a-f-]+$/);
-  await expect(page.getByRole("banner").getByText("Workout", { exact: true })).toBeVisible(); // top-bar title
-  await expect(nav.getByRole("link", { name: "Workout" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("banner").getByText("Workouts", { exact: true })).toBeVisible(); // top-bar title
+  await expect(dock.getByText("Workouts", { exact: true })).toBeVisible(); // still in Workouts
   await expect(main.getByRole("heading", { level: 1, name: "Full Body A" })).toBeVisible();
   await expect(main.getByText("Day 1 of 2 · Beginner full body")).toBeVisible();
   const list = main.getByRole("region", { name: "Exercises, in order" }).getByRole("listitem");

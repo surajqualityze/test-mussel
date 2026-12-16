@@ -16,8 +16,10 @@ import { toActionResult, type ActionResult } from "@/lib/result";
 import { loadedMockRuntime, loadMockRuntime, subscribeToMockRuntime } from "@/services/mock/load";
 import type { AttendanceSession } from "@/types/domain/attendance";
 import type { Gym } from "@/types/domain/gym";
+import type { MemberSelf } from "@/types/domain/members";
 import type { MembershipView, MemberValidity } from "@/types/domain/memberships";
 import type { Streaks } from "@/types/domain/progress";
+import type { WorkoutSession } from "@/types/domain/workouts";
 import type { GymId, IsoDate, IsoInstant, MemberId } from "@/types/primitives";
 
 /** The demo services, loaded on demand (C-63). For feature data layers only. */
@@ -144,5 +146,27 @@ export function useClosedDays(gymId: GymId, dates: readonly IsoDate[]): Query<Ma
     const { gym } = await services();
     const days = await Promise.all(dates.map((date) => gym.dayHours(gymId, date)));
     return new Map(days.map((d) => [d.date, d.isClosed]));
+  });
+}
+
+/** The member's own profile (member code for the menu header). */
+export function useMe(gymId: GymId, enabled = true): Query<MemberSelf> {
+  return useQuery(enabled ? `me:${gymId}` : null, async () => (await services()).members.me(gymId));
+}
+
+/** The member's completed workouts on or after `from` (a gym date), newest first (F5 Home). */
+export function useMyWorkouts(gymId: GymId, memberId: MemberId, from: IsoDate | null): Query<WorkoutSession[]> {
+  return useQuery(from && `workouts:${memberId}:${from}`, async () => {
+    const { workouts } = await services();
+    const items: WorkoutSession[] = [];
+    let cursor: string | null = null;
+    do {
+      const page = await workouts.history(gymId, memberId, { cursor, limit: 100 });
+      items.push(...page.items.filter((w) => w.status === "completed" && w.gymDate >= from!));
+      // History is newest first, so once a page reaches before `from` there is nothing more to read.
+      if (page.items.some((w) => w.gymDate < from!)) break;
+      cursor = page.nextCursor;
+    } while (cursor);
+    return items;
   });
 }

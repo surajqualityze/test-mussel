@@ -1,4 +1,6 @@
 import type { Viewport } from "next";
+import { plusJakarta } from "@/lib/fonts/plus-jakarta";
+import { cn } from "@/lib/utils";
 
 // Phones: draw under the notch and home indicator (the shell pads with safe-area insets), and let
 // the keyboard resize the page so fixed footers rise above it (RESPONSIVE-DESIGN § Member app).
@@ -6,7 +8,8 @@ export const viewport: Viewport = { viewportFit: "cover", interactiveWidget: "re
 
 export default function MemberLayout({ children }: LayoutProps<"/app">) {
   return (
-    <div data-surface="member" className="min-h-dvh">
+    // Plus Jakarta Sans is loaded for the member app's White Glass screens (F5: Home, dock, menu).
+    <div data-surface="member" className={cn(plusJakarta.variable, "min-h-dvh")}>
       {children}
     </div>
   );

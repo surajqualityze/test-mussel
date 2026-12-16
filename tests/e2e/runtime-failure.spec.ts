@@ -60,7 +60,7 @@ test("the member app shows a failed runtime download, and Try again resumes the 
   blocked.on = false;
   await alert.getByRole("button", { name: "Try again" }).click();
   await expect(home(page)).toBeVisible(); // same session, normal flow
-  await expect(page.getByText("Valid until 17 Feb 2027 · 76 days left")).toBeVisible();
+  await expect(page.getByRole("link", { name: "76 days left on Quarterly" })).toBeVisible(); // F5 Home: the membership card
 });
 
 test("sign-in shows a failed runtime download; signing in after it recovers carries on", async ({ page }) => {

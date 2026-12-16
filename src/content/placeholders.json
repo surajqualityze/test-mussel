@@ -341,6 +341,18 @@
         "Trainer sign-in (/trainer/login)"
       ],
       "placeholder": true
+    },
+    "memberHome": {
+      "src": "/images/member/home-athlete.webp",
+      "alt": "",
+      "author": "Unknown (from the approved Figma design)",
+      "source": "Approved MuscleHub Figma file zTX6ZmzmEANsNFMHAuZK7o (owner-supplied, C-81), node 142:5642 (Member Home background photo)",
+      "licence": "Not recorded: confirm before launch (FQ-02)",
+      "licenceUrl": "",
+      "usedIn": [
+        "Member Home (/app)"
+      ],
+      "placeholder": true
     }
   }
 }
