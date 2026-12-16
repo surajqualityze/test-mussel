@@ -9,10 +9,10 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 | Screen (route) | Figma frames | Ph | Tb/Dt | Components | Priority | Depends on |
 |---|---|---|---|---|---|---|
 | Foundations, icons, base components | 16:64, 77:4880, 17:2, 19:2, 93:4917…96:4935 (approved overview), 68:4642 (motion), 68:4691 (visual direction) | — | — | all | P0 | Font + member tokens |
-| Shell: dock + App Drawer (all routes) | 20:1161 (12 variants), 23:789 Home · Drawer open | ✓ | — | Bottom bar, App Drawer, Icon button | P0 | FQ-04 answer |
+| Shell: dock + App Drawer (all routes) **built (C-85)** | 20:1161 (12 variants), 20:597 open, 23:789 Home · Drawer open | ✓ | adapted (D-F5-4) | Bottom bar, App Drawer, Icon button | P0 | — |
 | Sign in (`/login`, member entry) **built (C-84)** | 22:408, 22:444 error | ✓ | — | Text field, Button | P1 | Shared auth flow |
 | Invite / set password, forgot, reset, verify email | 22:485, 22:536, 22:568, 197:7537, 197:7568, 197:7588, 197:7606, 22:596 inactive | ✓ | — | Text field, Button, Toast | P2 | Sign in |
-| Home (`/app`) | 23:519, 142:5641 full scroll, 23:1109 no plan, 128:4476 start a workout (choose), 66:4298 streak expanded | ✓ | — | Streak capsule, List row, Chip, Status pill, Button | P1 | Shell |
+| Home (`/app`) **built (C-85)**; 128:4476 and 66:4298 not built | 23:519, 142:5641 full scroll, 23:1109 no plan, 128:4476 start a workout (choose), 66:4298 streak expanded | ✓ | adapted (D-F5-4) | Streak capsule, List row, Chip, Status pill, Button | P1 | Shell |
 | Home states | 28:2233 loading, 28:2509 error & offline, 28:2664 membership expired, 28:2932 resume in progress | ✓ | — | Toast, Button | P1 | Home |
 | Workouts overview / My training plan (`/app/workout`) | 24:903, 137:4613 choose a plan, 171:7158 edit schedule, 171:6993 choose a workout for a day, 28:2364 no plan | ✓ | — | Segmented control, Chip, List row | P1 | Home |
 | Workout details (`/app/workout/[day]`) | 24:1099 Push, 140:5056 Pull, 140:5135 Legs, 140:5214 Legs & core, 162:6811…162:7611 Full body A–C and Home dumbbells, 175:7126, 175:7304 Upper/Lower | ✓ | — | Button, List row | P1 | Workouts overview |

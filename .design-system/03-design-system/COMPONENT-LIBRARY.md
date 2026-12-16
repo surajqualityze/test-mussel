@@ -67,12 +67,14 @@ Height 46, padding 12/18/12/14, gap 10, radius 18, `member/glass` 20% + 28% bord
 269 × 64 pill, padding 8, gap 14, glass 13% + 28% border + Glass effect. Children: Launcher (opens App Drawer), Current (white pill with the current section name, SemiBold 14), QR (opens the secure pass).
 
 ### App Drawer (20:1161)
+**Built (C-85):** `DockBar` and `MemberDock` in `src/app/(member)/app/_components/MemberDock.tsx`; the open state is `MemberMenu.tsx` (Radix Dialog, loaded on the launcher's first press). Destinations and links: `nav.ts`. Panel tint 20 % instead of 35 % for label contrast (D-F5-3); a Sign out row is added (D-F5-2).
 Variants State (Closed, Open) × Active (Home, Workouts, Progress, Attendance, Membership, Profile). Open: navy scrim 62%; panel 361 wide, inset 16, radius 32, `core/glass-prominent` 35%; header with member name, code and status pill; tile grid for the six primary destinations (active tile white); rows for Personal training, Exercise library, Workout history, Streaks & milestones, Settings; dock stays visible under the panel. Motion: slide up 280 ms ease-out.
 
 ### Bottom sheet (overlays 157:5326…)
 Full width, top radius 28, white 35% glass over a navy scrim. Used for configure exercise, log set, rest timer, exercise options, finish workout, workout paused, sign out, request package, cancel booking.
 
 ### Domain components
+**Member Home building blocks (built, C-85),** in `src/app/(member)/app/_components/home/`: `GlassCard` (strong 13 % or prominent 35 %), `SectionHeading` (title, subtitle, link), `IconCircle`, `Ring` (progress ring) and `Loaded` (skeleton → content → retryable error) in `glass.tsx`; `HomeTopRow` and `StreakCapsule`, `HomeGreeting` (`HomeHeader.tsx`); `TodayCard`; `AtAGlance`; `ThisWeek`, `WorkoutsPerWeek`, `FitnessProgress`, `AttendanceSummary`, `Shortcuts` (`HomeSections.tsx`); `HomeBackdrop` (server, `next/image`).
 - **Membership card** (60:3602): Tier Plus / Pro / Elite × Front / Back; flips on the Y axis (480 ms).
 - **Streak capsule** (64:4208): Collapsed 46 high pill (glass-strong 25%, Glass strong effect, flame + count), Expanded 361 × 82 r20, Zero state.
 - **Milestone badge** (64:4257): Level White, Yellow, Orange, Green, Brown, Black (belt colours).

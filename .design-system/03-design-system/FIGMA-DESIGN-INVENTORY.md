@@ -92,7 +92,7 @@ Member and Trainer share components by design (Trainer reuses Member components)
 | FQ-01 | Does the lime logo dot (C-20) survive? The Member and Trainer sign-in use an "MH" brand mark; Admin uses a navy "M" tile. No lime appears in Member, Trainer or Admin frames. | BRAND-IDENTITY, C-20 |
 | FQ-02 | Member screens rely on full-bleed photos, but C-03 forbids shipping AI placeholders and no licensed photos exist. What does the app show until then: navy + ambient light (the Trainer recipe), or a licensed photo set? | MEMBER-APPLICATION §7 |
 | FQ-03 | No Member tablet/desktop frames. Keep the specified centred phone column (480 max) on a navy canvas? | RESPONSIVE-DESIGN |
-| FQ-04 | Member navigation in Figma (dock + drawer) replaces the specified 5-tab bottom nav + QR FAB, which is already built (F4.1). Confirm the Figma model before rebuilding the shell. | MEMBER-APPLICATION §2–3, C-62 |
+| FQ-04 | **Answered 2026-12-16 [C-85]: the Figma dock and menu ship.** Member navigation in Figma (dock + drawer) replaces the specified 5-tab bottom nav + QR FAB, which is already built (F4.1). Confirm the Figma model before rebuilding the shell. | MEMBER-APPLICATION §2–3, C-62 |
 | FQ-05 | `member/blue-600` holds white 50%. Rename or delete in Figma. | DESIGN-TOKENS §2.2 |
 | FQ-06 | The drawer panel and bottom sheets use 35% glass, above the board's own 25% maximum. Accept 35% for sheets/drawer, or lower it? | GLASSMORPHISM |
 | FQ-07 | Admin variables `glass-highlight`, `glow`, `neu-light`, `ambient-1/2` are all 0% alpha. Delete from Figma? | DESIGN-TOKENS §4 |

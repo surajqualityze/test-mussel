@@ -3,6 +3,7 @@
 Update this file in every PR that completes or changes a milestone item. Status: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred (not cancelled; work kept for later) · ⛔ blocked (name the blocker).
 
 ## Current status
+**Member app foundation, navigation shell and Home (owner brief "F5", 2026-12-16) [C-85]: done.** Figma dock and menu on every member route (FQ-04 answered), placeholders for the destinations not built yet, and Member Home rebuilt to Figma 23:519 / 142:5641 on White Glass, adapted for tablet and desktop. Verified: typecheck, lint, unit tests, build, repo check, full E2E including the 8-size sweep with axe, keyboard and focus, reduced motion, back and forward, role blocking and logout; `/app` initial JS 178,060 B / 180 KB. Deviations D-F5-1…4 (FIGMA-IMPLEMENTATION-AUDIT §10). The brief calls this F5; in the table below it is the start of **F9 Member app** (the table's F5 is the admin members UI). Next: the member destinations still on placeholders, in SCREEN-FIGMA-MAP order (Workouts restyle, then Progress, Attendance, Membership, Profile), one at a time.
 **Feature 1, role demo sign-in (2026-12-16) [C-84]: done.** Figma-accurate `/login` (member), `/trainer/login` (trainer) and `/admin/login` (owner, reception) with the three owner-chosen demo accounts; wrong-role sign-in refused before a session starts; logout, reload, next-path and redirect-away checked; `/trainer` is a gated placeholder. Verified: typecheck, lint, unit tests, build, full E2E including the 8-size responsive sweep and keyboard flow. Deviations: FIGMA-IMPLEMENTATION-AUDIT §9. Not built: Member Home restyle, Trainer Dashboard, Admin Dashboard.
 **Git workflow consolidated (2026-12-16) [C-82…C-84]:** main-only, feature-level commits pushed directly to `origin/main`; `feat/f2-public-website` verified fully merged and deleted (local + remote); `.design-system/` tracked; rules recorded in AGENTS.md and CODING-STANDARDS §8. Next: feature-by-feature, pixel-accurate, responsive frontend (SCREEN-FIGMA-MAP order), starting with role demo sign-in (C-84) and member foundations.
 **Figma design-system sync (2026-12-16): documentation only [C-81].** Figma audited read-only (variables, styles, components, all screen frames listed); new DESIGN-TOKENS, FIGMA-DESIGN-INVENTORY, COMPONENT-LIBRARY, FIGMA-IMPLEMENTATION-AUDIT and SCREEN-FIGMA-MAP; existing design docs annotated where Figma supersedes them. No code, token or component change. Open: FQ-01…FQ-15 (notably FQ-02 member photography and FQ-04 member navigation, both blocking the member restyle).
@@ -34,7 +35,7 @@ Update this file in every PR that completes or changes a milestone item. Status:
 | F6 Payments UI | ⬜ | | | |
 | F7 Scanner and attendance UI | ⬜ | | | |
 | F8 Overview and reports UI | ⬜ | | | |
-| F9 Member app | ⬜ | | | |
+| F9 Member app | 🟨 | 2026-12-16 | | Shell, dock, menu and Home rebuilt to Figma [C-85]; other destinations are placeholders. |
 | F10 Leads, expenses, notifications, settings, audit UI | ⬜ | | | |
 | F11 Frontend review | ⬜ | | | Phase 1A exit gate FE-01…05 |
 

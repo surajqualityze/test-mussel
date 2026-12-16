@@ -13,7 +13,7 @@ Files inspected: `src/styles/tokens.css`, `src/styles/shadcn-aliases.css`, `src/
 | Type scale | ✅ close | ❌ sizes and weights differ | ❌ | ⚠️ names and sizes differ |
 | Radius scale | ✅ | ⚠️ values exist (14, 20, 24, 32), sheet 28 missing | ⚠️ | ⚠️ 10 and 12 exist; usage differs |
 | Shadows / glass | ✅ | ❌ blur and opacities differ | ❌ | ❌ shadows differ; glass policy differs |
-| Navigation shell | ✅ | ❌ 5-tab bar + QR FAB vs Figma dock + drawer [FQ-04] | ❌ not built | ⚠️ sidebar groups/labels differ, sidebar not floating |
+| Navigation shell | ✅ | ✅ Figma dock + menu built (C-85, §10) | ❌ not built | ⚠️ sidebar groups/labels differ, sidebar not floating |
 | Motion | ✅ | ⚠️ new durations (280, 320, 400, 480 ms) | — | ✅ |
 
 The token **architecture** (primitives → semantic → `[data-surface]` scopes, Tailwind `@theme inline`, shadcn alias file, no raw colours) already fits Figma: Figma's collections map one-to-one onto surface scopes. The work is to change **values** per surface and add a `trainer` scope, not to restructure.
@@ -95,7 +95,7 @@ No `[data-surface="trainer"]` exists. Add it when the Trainer Portal milestone s
 | `ui/tabs` | Pill-style shadcn tabs. | Admin Tab = underline indicator; Admin Segment = pill on `accent-soft`. |
 | `ui/switch` | Pill. | Member 52 × 32 glass; Admin 44 × 24. |
 | `ui/skeleton`, `ui/separator`, `ui/label` | Generic. | Admin skeleton shapes (row/card/chart). |
-| `MemberShell`, `MemberBottomNav`, `AppDrawer` | Built to the spec's 5-tab bar + QR FAB + list drawer. | Rebuild as dock + tile drawer only after FQ-04 is answered. |
+| `MemberShell`, `MemberDock`, `MemberMenu` | Rebuilt 2026-12-16 as the Figma dock + menu (C-85); `MemberBottomNav` and `AppDrawer` deleted. | Done (§10). |
 | `MemberHome`, `home/*`, `workout/*` | Same content blocks as Figma Home and workout screens, old visual system. | Restyle with the member tokens; Figma Home adds "At a glance" tiles, This week, Workouts per week, Fitness progress, Attendance and Shortcuts sections. |
 | `AdminShell`, `AdminTopBar`, `AdminNavList`, `AdminMobileNav` | Sidebar + top bar structure matches. | Floating sidebar (inset 12, r20), Figma group membership and labels [FQ-14], search field with ⌘K hint, theme toggle, account menu. |
 | `ComingSoon` | Placeholder. | Unchanged. |
@@ -137,3 +137,26 @@ Deviations (business or accessibility rules win, C-83):
 - Tablet and desktop layouts for member and trainer sign-in, and phone/tablet for admin, are adaptations: Figma has no such frames. Member and trainer: full-screen photo with a centred 420 px card from 768 px; admin: navy panel on top below 1024 px, side by side from 1024 px.
 
 Not checked: Figma Present-mode interactions; dark-mode admin against a Figma dark frame (none exists for 200:7724).
+
+## 10. Member shell, navigation and Home (C-85, 2026-12-16)
+
+**Frames inspected** (design context, screenshots or metadata through the Figma connector): component set 20:1161 (its description and the launcher's prototype reaction), open menu 20:597; Home 23:519 sections 142:5645 top row, 142:5653 greeting, 142:5660 today card, 142:5675 at a glance, 142:5704 this week, 142:5753 workouts per week, 142:5804 fitness progress, 142:5845 attendance, 142:5864 shortcuts, 142:5643 scrim, 142:5642 athlete photo; no-plan Home 23:1109 (screenshot only).
+**Not inspected:** Home states 28:2233 loading, 28:2509 error and offline, 28:2664 membership expired, 28:2932 resume in progress; 16:62 States; 23:789 Home · Drawer open; 128:4476 start a workout; 66:4298 streak expanded. The loading and error states follow the existing block pattern, not those frames.
+
+**Navigation decision:** the Figma dock and menu (C-85), not the 5-tab bar; evidence in DECISIONS-LOG C-85.
+
+**Tokens added** to `[data-surface="glass"]` (values from the inspected nodes): `--glass-float` 20 %, `--glass-prominent` 35 %, `--glass-selected` 26 %, `--border-selected` 50 %, `--fg-overline` 65 %, `--track` 20 %, `--upcoming` 25 %, `--live` #3dff6e, `--streak` #ff8a3d and its 18 % tint, `--overlay` navy 62 %, `--scrim` navy 70 %, and the selected-tile and live-dot shadows. Text styles `glass-section` 20/26 SemiBold, `glass-stat` 24/26.4, `glass-row` 16/21 Medium, `glass-overline` 13 with 8 % tracking. Blur follows the glass rule (CSS blur = Figma radius ÷ 2).
+
+**Photo:** `public/images/member/home-athlete.webp` (864 × 1536, 45 KB) converted from the image fill of 142:5642; registered in `src/content/placeholders.json` with its licence not recorded (FQ-02, C-03: confirm before launch).
+
+**Compared in the browser** at 393 × 852 against 23:519 and 20:597: section order, copy, sizes and glass match; the menu's tile grid, rows and dock replica match. Also checked by eye at 768 × 1024 and 1440 × 900.
+
+**Deviations:**
+- D-F5-1: workout figures (ring, week marks, minutes, last workout, bars, fitness tiles) come from completed workouts; the demo seed has none, so they show 0 and the empty states. Figma shows sample numbers. No belts, milestones, unread dots or exercise names were invented.
+- D-F5-2: a Sign out row at the end of the menu (not in Figma).
+- D-F5-3: menu panel 20 % white instead of 35 %; at 35 % the white tile labels measured about 3.3:1 over the navy overlay. The axis labels of the weekly chart use `fg-muted` instead of `fg-subtle` for the same reason.
+- D-F5-4: tablet and desktop layouts are adaptations (Figma has 393 px frames only): from 768 px the greeting sits bottom-left and the cards stack in a 22 rem (26 rem from 1024 px) right column; from 1024 px the photo covers the right 62 % with a fade; the lower sections run in two columns inside a 70 rem container. The dock stays centred at every size.
+- The device status bar and home indicator are not drawn; the "Demo data" badge sits under the content (AC-FDS-03).
+- An unknown `/app/<section>` shows the not-found page; with Cache Components the response may already be 200 (Next.js streams the page).
+
+**Not checked:** Figma Present-mode interactions (the menu's smart-animate timing is approximated with a 350 ms fade and rise); the photo's art direction against a Figma tablet or desktop frame (none exists); contrast over the photo itself (axe cannot measure text over images).
