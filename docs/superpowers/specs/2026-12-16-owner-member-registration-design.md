@@ -1,6 +1,6 @@
 # Owner Dashboard: member registration and account management (Milestone 2): design
 
-Status: **revised with the owner's decisions** (2026-12-17; approach A, Q-1…Q-8 answered, logged as C-91…C-97). **Awaiting owner approval of this revision.** No Figma frame or application code changes until it is approved.
+Status: **final consistency pass done** (2026-12-17; approach A, Q-1…Q-8 answered as C-91…C-97; adjustment types, plan-change validation and audit record, and temporary-password guarantees added as C-98 and C-99). Three conflicts with approved rules or frames are open for the owner (§17). **Awaiting owner approval.** No Figma frame or application code changes until it is approved.
 Scope: **Owner Dashboard Members and Memberships modules only.** Member App (Milestone 1, completed), Trainer Portal and every other dashboard module are out of scope. Builds on C-86…C-90 and the [Milestone 1 design](2026-12-16-member-first-login-design.md).
 
 ## 1. Intent
@@ -76,21 +76,27 @@ Extend the existing Members (section 30:3085) and Memberships (30:3088) frames: 
 
 Receptionist rights are exactly the approved ones (AUTHORIZATION §2); the only addition is **reset password** (Q-4). In every screen the receptionist variant omits Extend, Change plan, Cancel, Deactivate, custom discount and over-limit options.
 
-## 5. Temporary password lifecycle (C-94)
+## 5. Temporary password lifecycle (C-94, C-99)
 
-| State | How it starts | Member sign-in | Staff see (Security tab, list pill) |
+Four states, unchanged:
+
+| State | Starts when | Member sign-in | Staff see (Security tab, list pill) |
 | --- | --- | --- | --- |
-| **Issued** | Account created (J-A) or password reset (J-B) | Temporary password opens only the Set new password screen (Milestone 1, 22:485) | "Awaiting first sign-in · expires in N days" |
-| **Expired** | 7 days after issue with no permanent password set | Refused with the same generic error as any wrong password ("Email or password is incorrect", AUTHENTICATION §5; no account hint) | "Temporary password expired" + **Issue new credentials** |
-| **Replaced** | Member saves a permanent password | Normal sign-in with the member's own password | "Active · password set by member on 9 Dec 2026" |
-| **Revoked** | Staff reset issues a new one | Old temporary password refused; other sessions signed out | Same as Issued, new 7-day clock |
+| **Issued** | Account created (J-A) or new credentials issued (J-B), at the moment the server commits them | The temporary password opens only the Set new password flow (Milestone 1, 22:485, then consent and the skippable profile) | "Awaiting first sign-in · expires Tue 15 Dec 2026" |
+| **Expired** | Server time passes `expires_at` with no permanent password set | Refused with the generic "Email or password is incorrect" (AUTHENTICATION §5); no hint that the account exists | "Temporary password expired" + **Issue new credentials** |
+| **Replaced** | Member saves a permanent password | Member's own password | "Active · password set by member on 9 Dec 2026" |
+| **Revoked** | Staff issue new credentials | Old temporary password refused immediately; all the member's sessions end | The new credentials show as Issued |
 
-Rules:
-- Staff press **Generate** (12 characters, letters and digits without look-alikes such as 0/O, 1/l/I) or type one (10–72 characters, breach check, strength meter).
-- The temporary password is only a key to the Set new password screen. It stays valid within its 7 days until the member saves a permanent one, so a member who drops out half-way can try again. *(Builder's call; the owner's rule "after first use the member must set a permanent password" holds because nothing else is reachable with it.)*
-- Shown in full **only** on the credentials screen: name, member code, sign-in email, password in Geist Mono, expiry date ("Expires Tue 15 Dec 2026 if unused"), **Copy credentials**, **Copy password**, the warning "You won't see this password again. Give it to the member now.", and the checkbox "I've given these details to the member" that enables **Done**. Clicking outside does not close it.
-- Never shown again: not in the member list, detail, Security tab, audit history (entry reads "Temporary password issued by Priya (Receptionist)"), exports, emails, notifications or toasts. Credentials are handed over in person; no email carries them.
-- The 7-day expiry applies to the member app's expired-password case through the existing generic sign-in error, so **no new Member App screen** is needed.
+Guarantees:
+1. **Server time only.** `issued_at` is the server's commit time and `expires_at = issued_at + 7 days`; both are stored server-side and checked by the server at every sign-in. The browser clock is never used. *(Phase 1A has no server: the demo emulates this on the demo clock, as AUTHENTICATION already does for reset links.)*
+2. **Atomic reissue.** Issuing new credentials is one transaction: store the new hash, revoke the previous temporary password, end the member's sessions, set the new `issued_at`. The new 7-day period starts only when that transaction succeeds. If it fails, nothing changes (the previous password keeps its state and expiry), no credentials screen opens, and staff see "Couldn't issue new credentials. Nothing changed. Try again."
+3. **Expired cannot authenticate.** The server rejects an expired temporary password before any session is created; it never reaches the Set new password flow.
+4. **Retry within validity, password setup only.** Until it expires or is replaced, the temporary password may be used again (a member who drops out half-way can retry). Each sign-in with it gets a session limited to the Set new password flow; every other page and API refuses that session. Saving a permanent password moves the account to Replaced and the temporary password stops working.
+5. **Never stored or shown in plaintext.** Only a password hash (same algorithm as permanent passwords) is stored. The plaintext exists only in the issuing request's response and the credentials screen; it is never written to logs, request traces, analytics, browser storage, audit entries, exports, emails, notifications or toasts. Closing the credentials screen discards it; there is no "show again". *(Phase 1A demo: store only a hash in localStorage.)*
+6. **Reset of a member-set password.** Issuing new credentials for a Replaced account also stops the member's own password; the account becomes Issued.
+7. Existing sign-in rate limits apply to temporary passwords (AUTHENTICATION §5).
+
+Credentials screen (only place the password appears): name, member code, sign-in email, password in Geist Mono, "Expires Tue 15 Dec 2026 if unused", **Copy credentials**, **Copy password**, the warning "You won't see this password again. Give it to the member now.", and the checkbox "I've given these details to the member" that enables **Done**. Clicking outside does not close it. Generate makes 12 characters (letters and digits without look-alikes such as 0/O, 1/l/I); typed passwords follow AUTHENTICATION §8 (10–72 characters, breach check, strength meter).
 
 ## 6. Journeys
 
@@ -128,48 +134,84 @@ Expiry is always calculated (C-97): `end = MS-1(start, plan duration)`, inclusiv
 | Change plan | Owner | Change date, new plan, discount, reason | Current ends on the change date; new plan starts the next day (§8) | See §8 |
 | Cancel | Owner | Reason, member code | Status cancelled from now; history kept; outstanding treated as 0 (MS-13) | — |
 
-## 8. Change plan: calculation and confirmation (C-97)
+## 7a. Membership adjustment types (C-98)
 
-**Inputs:** current membership (plan, price paid, start, effective end, status), **end current plan on** (date D, default today), **new plan**, discount (preset or custom), reason (required, 5–200 characters).
+Existing types are unchanged; one is added. A plan change is **one** `plan_change` event, never `shift` + another adjustment, and never `cancel` + a sale.
+
+| Type | Changes | Plan changes? | Written by |
+| --- | --- | --- | --- |
+| `freeze` | Effective end + paused days | No | Pause |
+| `freeze_end_early` | Returns unused paused days; effective end moves back | No | Resume |
+| `extension` | Effective end + days | No | Extend |
+| `shift` | Moves a **later** membership's start and effective end together, caused by another adjustment (MS-8) | No | System, linked to its cause |
+| `cancel` | Ends validity now; outstanding treated as 0 (MS-13) | No | Cancel |
+| `plan_change` **(new)** | Ends the current membership on date D and links the new membership that starts on D + 1; records previous and new plan, dates, days surrendered and the reference price difference (§9) | **Yes** | Change plan |
+
+`shift` changes dates without changing the plan; `plan_change` changes the plan. Because a change of plan is blocked while a later membership exists (§8, rule 5), a `plan_change` never causes a `shift`.
+
+## 8. Change plan: calculation, validation and confirmation (C-97, C-98)
+
+**Inputs:** current membership (plan, final price, outstanding, start, effective end, status), **end current plan on** (date D, default today), **new plan**, discount (preset; custom is owner-only and needs a reason), reason (required, 5–200 characters).
 
 **Calculation**
-- D must be within the current term: `start ≤ D ≤ effective end`. D before today counts as a backdate (owner has the permission).
-- **Remaining validity given up** = `effective end − D` days (shown, e.g. "68 days of Pro · Quarterly").
-- **New start** = D + 1. **New expiry** = MS-1(new start, new plan duration).
-- **Price difference (for reference)** = new plan price after discount − current plan price paid. Shown as "+₹3,200" or "−₹1,000" with the line "No automatic proration. Record any payment or refund in Payments."
-- The current membership's outstanding balance is shown unchanged.
+- **Days surrendered** = `effective end − D` (e.g. 8 Dec 2026 against 14 Feb 2027 = 68 days, matching "68 days left").
+- **New start** = D + 1. **New expiry** = MS-1(new start, new plan duration), inclusive (MS-2).
+- **Price difference (reference only)** = new plan final price (after discount) − current membership final price, shown as "+₹1,600" or "−₹1,000" with "No automatic proration. Record any payment or refund in Payments." The current membership's outstanding balance is shown separately and is not changed. *(Clarified: compares final prices; the earlier draft said "price paid", which differs when a member hasn't paid in full.)*
+- The new membership gets the new plan's own freeze allowance (snapshot, A-20); unused freeze days on the old plan are not carried over.
 
-**Blocked (with the message shown):**
-- A queued renewal exists → "Sara has a renewal starting 15 Feb 2027. Cancel it first, then change the plan." *(Builder's call: avoids shifting a renewal of the old plan onto the new one.)*
-- A pause overlaps a day after D → "End the pause first."
-- Current membership is cancelled or expired → use Assign instead.
+**Validation.** The server checks every rule again when the owner confirms. When a rule fails, the explanation appears where shown and **Change plan stays disabled**; nothing can be confirmed.
 
-**Confirmation modal** (owner only) shows, top to bottom:
-1. **Current plan:** Pro · Quarterly · 14 Nov 2026 – 14 Feb 2027 · ₹3,800 paid.
-2. **Remaining validity:** 68 days, ending on the change date.
+| # | Condition | Where | Message (example data) | Way forward |
+| --- | --- | --- | --- | --- |
+| 1 | D before the current start | Under the date field | "Pick a date on or after Sat 14 Nov 2026, when this membership started." | Change the date |
+| 2 | D after the current effective end | Under the date field | "Pick a date on or before Sun 14 Feb 2027, when this membership ends. To start a new plan after that, renew instead." | Change the date, or **Renew** |
+| 3 | Membership already ended (expired, in grace, or cancelled) | Modal body replaces the form | "This membership ended on Sat 5 Dec 2026. Assign a new membership instead." | **Assign membership** |
+| 4 | A pause is active today, or any pause falls on or after D | Modal body replaces the form | "Sara's membership is paused until Sun 13 Dec 2026. Resume it before changing the plan." / "A pause is booked from Mon 14 Dec 2026. Change the plan after it, or end the pause first." | **Go to Membership tab** |
+| 5 | A queued renewal (any later non-cancelled membership) exists | Modal body replaces the form | "Sara has a renewal starting Mon 15 Feb 2027. Cancel it first, then change the plan." | **Go to renewal** |
+| 6 | New plan same as the current plan *(my call)* | Under the plan field | "Choose a different plan." | Change the plan |
+| 7 | New plan inactive or without a price (MS-11) | Plan card disabled | "No price set for this plan yet." | Owner sets the price in Plans |
+| 8 | Membership hasn't started yet (Upcoming) *(my call)* | Modal body replaces the form | "This membership starts on Sun 13 Dec 2026. Cancel it and assign the new plan instead." | **Go to Membership tab** |
+| 9 | Reason missing or too short | Under the reason field | "Add a reason (at least 5 characters)." | Type a reason |
+| 10 | Data changed since the modal opened (server re-check) | Error banner | "This membership changed while you were working. Review the details and try again." | Modal reloads with fresh data |
+
+D before today is a backdate; the owner holds `memberships.backdate_start`, and the summary shows "Backdated: the new plan started on Wed 2 Dec 2026."
+
+**Confirmation modal** (owner only), top to bottom:
+1. **Current plan:** Pro · Quarterly · 14 Nov 2026 – 14 Feb 2027 · ₹3,800 · outstanding ₹0.
+2. **Remaining validity:** 68 days surrendered, ending Tue 8 Dec 2026.
 3. **New plan:** Elite · Quarterly · ₹5,400 (discount, if any).
 4. **New dates:** starts Wed 9 Dec 2026, expires Mon 8 Mar 2027.
 5. **Price difference:** +₹1,600 (reference only).
 6. Reason, then **Change plan** (navy primary) and Cancel.
 
-**Result:** the current membership gets a `plan_change` adjustment (previous effective end → D) and the new membership is created through the sell function with `changed_from_id` linking the two; payment status of the new membership is independent (MS-9). The member app shows the new plan (Active or Upcoming).
+**Result (one transaction):** the current membership's effective end becomes D through one `plan_change` adjustment; the new membership is created with `changed_from_id` pointing to it and no payment; one `membership.plan_change` audit entry is written. History shows one "Plan changed" event, linked to both memberships, with no separate Assign, `shift` or `cancel` event. Payment status of the new membership is independent (MS-9); any money is recorded in Payments. The member app shows the new plan as Active or Upcoming (Milestone 1 states, unchanged).
 
-## 9. Audit history (C-93, C-97)
+## 9. Audit history (C-93, C-98)
 
-Every membership adjustment and account action is written to the membership history (member page → Membership tab) and to the existing audit log, append-only.
+Every membership adjustment and account action is append-only, shown in the member's Membership tab history and written to the existing audit log.
 
-| Field | Content |
+**Every event records:** action, previous value, new value, actor (name and role), timestamp (server time, shown in the gym time zone) and reason. Reason is required for every membership adjustment (pause, resume, extend, change plan, cancel, over-limit override, custom discount, backdate) and for account deactivation; optional for account edits.
+
+**`plan_change` event fields:**
+
+| Field | Example |
 | --- | --- |
-| Action | Assign, Renew, Pause, Resume, Extend, Change plan, Cancel, Request approved/declined; account: Created, Temporary password issued, Name changed, Email changed, Details changed, Deactivated, Reactivated |
-| Previous value | e.g. effective end 14 Feb 2027; plan Pro · Quarterly; email sara@old.example |
-| New value | e.g. effective end 21 Feb 2027; plan Elite · Quarterly; email sara@example.com |
-| Actor | Name and role (Priya · Receptionist) |
-| Timestamp | Date and time, gym time zone |
-| Reason | Required for every membership adjustment (pause, resume, extend, change plan, cancel, over-limit override, custom discount, backdate) and for account deactivation; optional for account edits |
+| Previous plan → new plan | Pro · Quarterly → Elite · Quarterly |
+| Previous start and end | 14 Nov 2026 – 14 Feb 2027 (effective end before the change) |
+| New start and end | 9 Dec 2026 – 8 Mar 2027 |
+| Days surrendered | 68 |
+| Price difference (reference) | +₹1,600 |
+| Actor | Suraj · Owner |
+| Timestamp | Tue 8 Dec 2026, 11:42 am |
+| Reason (required) | Moving to Elite for coaching |
 
-Password events record only that a temporary password was issued, by whom and when; never the value. Schema note for Phase 1B (no code now): `membership_adjustments` gains `previous_value`, `new_value` and the `plan_change` kind; account events go to `audit_logs` with the same fields.
+Actual payments and refunds are **separate records** in the existing Payments module, never part of the `plan_change` event; the event stores the price difference only for reference.
 
-**Membership history UI** (246:13467): table rows per membership with nested adjustment rows showing action, previous → new, actor, time and reason; filter by action.
+**Password events** record only "Temporary password issued by Priya (Receptionist)" (or expired, replaced by member, revoked), with time; never the value.
+
+Schema note for Phase 1B (no code now): `adjustment_kind` gains `plan_change`; `membership_adjustments` gains `previous_value` and `new_value` (JSON); `memberships` gains `changed_from_id`; account events use `audit_logs` with the same fields.
+
+**History UI** (246:13467): one row per membership with nested event rows (action, previous → new, actor, time, reason); filter by action.
 
 ## 10. Account deactivation vs membership cancellation
 
@@ -188,7 +230,7 @@ Password events record only that a temporary password was issued, by whom and wh
 
 | # | Screen | Figma | Change |
 | --- | --- | --- | --- |
-| 1 | Members directory (owner, receptionist) | 245:11990, 267:25764 | Account pills and filter chips: Awaiting first sign-in, Temporary password expired, Deactivated |
+| 1 | Members directory (owner, receptionist) | 245:11990, 267:25764 | Add pills and filter chips Awaiting first sign-in and Temporary password expired; deactivated accounts keep the existing "Inactive" chip and pill |
 | 2 | Add member | 247:14980 | Full name*, Email* ("Used to sign in. Must be unique."), Phone (optional); **App access** block: Temporary password* with Generate, show/hide, rules, "Expires 7 days after issue"; other details collapsed under "More details (optional)"; button **Create account**; "When you create" box updated |
 | 3 | Add member · errors | 247:15319 | Required fields, `DUPLICATE_EMAIL` (blocking, link to the existing member), weak or breached password; duplicate phone stays a warning |
 | 4 | Credentials (one-time) | replaces 247:15729 | Per §5; Done and Assign membership |
@@ -197,13 +239,13 @@ Password events record only that a temporary password was issued, by whom and wh
 | 7 | Reset password confirm (new) | new modal | Generate or type; sign-out warning → #4 |
 | 8 | Edit member drawer | 247:15651 | Name and email editable for staff, email-change note, uniqueness error |
 | 9 | Deactivate account | 247:15699 | Wording "account"; plus new **Reactivate account** modal |
-| 10 | Deactivated member | 247:14717 | Unchanged |
-| 11 | Assign membership (Sell) | 253:17261 | Title "Assign membership"; start-date hint "Up to 7 days back or 90 days ahead" (frame says 30, contradicts MS-12) |
+| 10 | Deactivated member | 247:14717 | Unchanged, except the header line if the owner approves K-2 (§17) |
+| 11 | Assign membership (Sell) | 253:17261 | Title "Assign membership"; start-date hint per K-3 (§17) |
 | 12 | Membership tab + history | 246:13467 | Audit columns per §9; receptionist variant without Extend, Change plan, Cancel |
 | 13 | Pause | 255:16913 | Unchanged |
 | 14 | **Resume** | new modal | Last paused day, days returned, new expiry, reason |
 | 15 | **Extend** (owner) | new modal | Days, reason, previous → new expiry |
-| 16 | **Change plan** (owner) | new modal | §8, plus its blocked state |
+| 16 | **Change plan** (owner) | new modal | §8: confirmation, field errors (rules 1, 2, 6, 9) and blocked states (rules 3, 4, 5, 8) |
 | 17 | **Cancel membership** (owner) | new modal | Reason, type member code, destructive |
 | 18 | **Requests** view + drawer | new frame + drawer | Pause and transfer requests, Approve / Decline |
 
@@ -226,7 +268,7 @@ Prototype: Add member → credentials → member detail; Security → reset → 
 
 Admin sets 239:10258 / 271:33277: Text field, Form field, Select, Date field, Button (primary navy, secondary, ghost, destructive), Badge / status pill, Table and Person cell, Filter chip, Tab, Drawer (440 px), Modal, Confirmation dialog (type-to-confirm), Toast. New, built once: **Credentials card** (create and reset), **Password field with Generate** (admin, Geist), **Account status pill** (Badge variant), **Change summary** (previous → new rows used by Extend, Resume, Change plan and history).
 
-## 14. Decision changes (logged as C-91…C-97 on 2026-12-17)
+## 14. Decision changes
 
 | ID | Decision |
 | --- | --- |
@@ -237,13 +279,38 @@ Admin sets 239:10258 / 271:33277: Text field, Form field, Select, Date field, Bu
 | C-95 | Pause requests approved through Pause within limits; transfer requests approve/decline only, transfer in person later |
 | C-96 | Trainer registration unchanged (invite); separate future milestone |
 | C-97 | Expiry calculated (MS-1) with Extend / Custom plan for exceptions; Change plan per §8, `plan_change` adjustment, no proration |
+| C-98 | Adjustment types §7a (`shift` = dates only, `plan_change` = one atomic plan event); plan-change validation §8; `plan_change` audit record §9 |
+| C-99 | Temporary password guarantees §5: server time, atomic reissue, expired never authenticates, retry within validity limited to password setup, never plaintext |
 
-Spec documents (AUTHORIZATION-AND-PERMISSIONS, MEMBER-MANAGEMENT, MEMBERSHIPS, AUTHENTICATION, DATABASE-SCHEMA) are updated to match when Milestone 2 is built, in the same change as the frames.
+Spec documents (AUTHORIZATION-AND-PERMISSIONS, MEMBER-MANAGEMENT, MEMBERSHIPS, AUTHENTICATION, DATABASE-SCHEMA) are updated to match when Milestone 2 is built, in the same change as the frames; MS-3 only after K-1 is answered.
 
 ## 15. Left to the builder (Figma)
 
-Exact copy within the existing type scale; field order inside "More details"; table column widths; icon choices from the admin icon set; the two calls marked *Builder's call* above (temporary password reusable within its 7 days until replaced; change plan blocked by a queued renewal).
+Exact copy within the existing type scale; field order inside "More details"; table column widths; icon choices from the admin icon set; the calls marked *my call* in §8 (rules 6 and 8) and the price-difference clarification in §8.
 
 ## 16. Out of scope
 
 Application code, Supabase, Trainer Portal, Member App screens, other admin modules (Overview, Scanner, Attendance, Leads, Payments, Expenses, Reports, Content, System), sidebar and shell, dark-theme frames, the transfer workflow.
+
+## 17. Consistency check (2026-12-17)
+
+Checked against the existing adjustment types, the Milestone 1 member experience, C-79…C-97, the receptionist rules (AUTHORIZATION §2), MS-1…MS-13 and the dashboard navigation and design system (ADMIN-DASHBOARD, Figma 241:10955 and sections 30:3085, 30:3088).
+
+**Consistent, no change**
+- Adjustment types: the five existing types are unchanged; `plan_change` is the only addition (§7a).
+- MS-1, MS-2: expiry calculated and inclusive. MS-4: the old membership ends on D and the new starts on D + 1, so no overlap. MS-5: renew still starts after the latest effective end. MS-7: plan change is blocked while a pause is active or booked. MS-8: no successor can exist during a plan change, so no `shift` is needed. MS-9: payment independent. MS-10, MS-11: discount and price rules apply to the new plan. MS-12: owner may backdate. MS-13: the old membership is not cancelled, so its outstanding balance stays.
+- Receptionist: only `members.reset_password` is added (C-92). Resume is treated as part of `memberships.freeze` within limits, since it only shortens a pause (MEMBERSHIPS §3).
+- Milestone 1: no Member App screen changes. An expired temporary password uses the existing generic sign-in error; the first-login flow (22:485, consent, skippable profile) is unchanged; "Account inactive" (22:596) is the deactivated state; a plan change shows as the new plan in the existing Active or Upcoming states; the member never sees the temporary password again (C-86).
+- C-79 brand MuscleHub; C-81/C-83 Figma and responsive rules (§12); C-86…C-90 refined, not replaced, by C-94 and C-97…C-99.
+- Navigation: no new sidebar item; Requests is a view inside Memberships; Security is a tab already present in the member profile tab bar (246:13053 shows "Security").
+
+**Conflicts for the owner (not changed)**
+
+| # | Conflict | Proposal |
+| --- | --- | --- |
+| K-1 | MS-3 defines `effective_end_date = end_date + Σ freeze + Σ extension + Σ shift`; it has no term for a `plan_change`, which **shortens** the effective end to D | Amend MS-3 to add "− days surrendered by a `plan_change`" (follows from C-97/C-98) |
+| K-2 | The approved Deactivated frame 247:14717 says "Membership valid until 14 Feb 2027 **(paused by deactivation)**", but its own body ("Days lost aren't added back automatically") and C-93 say deactivation does not change membership dates | Change that line to "Membership valid until 14 Feb 2027 · dates not changed by deactivation" |
+| K-3 | The approved Sell frame 253:17261 says the start "Can be up to 30 days ahead"; MS-12 allows 90 days | Change the hint to "Up to 7 days back or 90 days ahead" (follow MS-12), or confirm 30 days and amend MS-12 |
+
+Observed, out of scope: the Freeze overlay 255:16913 shows "Minimum 3 days" while A-04 says the minimum is 1 day; likely a plan setting, left unchanged.
+
