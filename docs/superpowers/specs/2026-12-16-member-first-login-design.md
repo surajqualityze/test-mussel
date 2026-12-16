@@ -1,6 +1,6 @@
 # Member first login, profile and membership (Milestone 1, Member App): design
 
-Status: **approved by the owner** (2026-12-16) with corrections: brand stays MuscleHub (C-79); all seven membership states documented; no temporary-password re-entry; profile completion skippable; every frame ID verified before Figma changes.
+Status: **Milestone 1 completed in Figma** (2026-12-16; final QA passed, Figma version "Member Milestone 1 complete"). Design **approved by the owner** (2026-12-16) with corrections: brand stays MuscleHub (C-79); all seven membership states documented; no temporary-password re-entry; profile completion skippable; every frame ID verified before Figma changes.
 Scope: **Member App only.** Owner Dashboard and Trainer Portal are not touched in this milestone.
 
 ## 1. Intent
@@ -162,3 +162,19 @@ Unchanged and confirmed: receptionist may create and invite members; 15-module O
 ## 12. Open for the owner
 
 None. Profile completion is skippable with a subtle Home prompt (owner, 2026-12-16).
+
+## 12. Milestone 1 close-out (2026-12-16)
+
+Checks run in Figma Present mode at 393 × 852:
+- Journeys A–F, all seven membership states, and the date picker on both Complete profile and Edit profile (month back/forward, year grid, today view with future days disabled, Selected date, Done, the date kept after saving and shown on Profile).
+- Link audit of 33 frames and 195 prototype links: none broken, none to the retired Upgrade frames, no buy, subscribe, checkout or payment action (the only "payment" text is the Transfer note saying none happens in the app). Name and email use the locked field on all three forms. Regular Home 23:519 unchanged.
+
+Fixes in the close-out: tapping a non-interactive part of a sheet (such as a disabled day) no longer closes it; Save & continue copies the date of birth, gender and relationship that were filled in to the Profile values.
+
+Remaining prototype limitations (Figma, not product behaviour):
+- Calendar data: Feb–Apr 1996, a 1990–2001 year grid and December 2026 only; the white highlight circle does not follow the tapped day (the "Selected date" line is the selected state).
+- Validation states show fixed example values (password errors, date of birth 14/03/2031, invalid phone, 33 % complete) and do not reflect what was entered.
+- Text fields other than the dropdowns and date of birth are static; typed values are not carried to Profile.
+- The membership state switcher is a prototype-only control frame (433:52413), not part of the app.
+- Variables persist only within one Present-mode session.
+

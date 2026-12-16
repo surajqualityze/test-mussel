@@ -237,3 +237,4 @@ Tracked with owner and impact in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). Summary: Q
 | 2026-12-16 | C-82: main-only workflow, direct pushes, `.design-system/` tracked (C-40 superseded); `feat/f2-public-website` deleted after verification. C-83: pixel-accurate, fully responsive frontend before backend. C-84: three role demo accounts (implemented the same day: per-role sign-in screens, C-80 superseded). |
 | 2026-12-16 | C-85: member dock and menu replace the tab bar (FQ-04 answered); Member Home rebuilt to Figma 23:519 / 142:5641 with deviations D-F5-1…4. |
 | 2026-12-16 | C-86…C-90: owner-controlled member registration, Milestone 1 (Member App) design approved; temporary password replaces member invites; MM-3, MM-5 superseded; Upgrade removed from the member app. |
+| 2026-12-16 | Milestone 1 (Member App, C-86…C-90) completed in Figma after final QA; no decision changed. |
