@@ -52,7 +52,7 @@ Settings → Plans: list with drag sort; create/edit name, description, duration
 |---|---|
 | MS-1 | Month-based end date per [A-01]: `end = anniversary − 1 day`, where anniversary = start + N calendar months; if the start day doesn't exist in the target month, end = last day of that month. Day-based: `end = start + N − 1`. Function: `membership_end_date(start, unit, value)`. |
 | MS-2 | Validity counts **inclusive** of both start and effective end dates. |
-| MS-3 | `effective_end_date = end_date + Σ freeze days (net of early ends) + Σ extension days + Σ shift days`. Maintained only by adjustment functions. |
+| MS-3 | `effective_end_date = end_date + Σ freeze days (net of early ends) + Σ extension days + Σ shift days`. Maintained only by adjustment functions. **Exception, `plan_change` only [C-100]:** a plan change sets the old membership's effective end to the chosen change date D (earlier than before; the days after D are surrendered) and the new plan starts on D + 1. No other adjustment type (`freeze`, `freeze_end_early`, `extension`, `shift`, `cancel`) may use this exception. |
 | MS-4 | Non-cancelled memberships of a member never overlap (exclusion constraint). |
 | MS-5 | Renewal start = day after the **latest** non-cancelled effective end if ≥ today; else today/chosen. |
 | MS-6 | Status derivation in [DATABASE-SCHEMA §5](../06-architecture/DATABASE-SCHEMA.md); grace from `gym_settings.grace_days` (default 0) [C-07]. |

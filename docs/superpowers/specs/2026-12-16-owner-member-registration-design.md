@@ -1,6 +1,6 @@
 # Owner Dashboard: member registration and account management (Milestone 2): design
 
-Status: **final consistency pass done** (2026-12-17; approach A, Q-1…Q-8 answered as C-91…C-97; adjustment types, plan-change validation and audit record, and temporary-password guarantees added as C-98 and C-99). Three conflicts with approved rules or frames are open for the owner (§17). **Awaiting owner approval.** No Figma frame or application code changes until it is approved.
+Status: **final** (2026-12-17). Approach A; decisions C-91…C-105 logged; conflicts K-1…K-3 resolved (C-100…C-102). **Awaiting the owner's explicit approval to begin Milestone 2 Figma implementation.** No Figma frame or application code changes until then.
 Scope: **Owner Dashboard Members and Memberships modules only.** Member App (Milestone 1, completed), Trainer Portal and every other dashboard module are out of scope. Builds on C-86…C-90 and the [Milestone 1 design](2026-12-16-member-first-login-design.md).
 
 ## 1. Intent
@@ -147,6 +147,8 @@ Existing types are unchanged; one is added. A plan change is **one** `plan_chang
 | `cancel` | Ends validity now; outstanding treated as 0 (MS-13) | No | Cancel |
 | `plan_change` **(new)** | Ends the current membership on date D and links the new membership that starts on D + 1; records previous and new plan, dates, days surrendered and the reference price difference (§9) | **Yes** | Change plan |
 
+**MS-3 exception (C-100).** Only `plan_change` may move a membership's effective end **earlier**: the old plan ends on D and the new plan starts on D + 1. `freeze`, `freeze_end_early`, `extension` and `shift` keep the existing MS-3 rules and can never use this exception (`freeze_end_early` only returns days a pause added).
+
 `shift` changes dates without changing the plan; `plan_change` changes the plan. Because a change of plan is blocked while a later membership exists (§8, rule 5), a `plan_change` never causes a `shift`.
 
 ## 8. Change plan: calculation, validation and confirmation (C-97, C-98)
@@ -156,7 +158,7 @@ Existing types are unchanged; one is added. A plan change is **one** `plan_chang
 **Calculation**
 - **Days surrendered** = `effective end − D` (e.g. 8 Dec 2026 against 14 Feb 2027 = 68 days, matching "68 days left").
 - **New start** = D + 1. **New expiry** = MS-1(new start, new plan duration), inclusive (MS-2).
-- **Price difference (reference only)** = new plan final price (after discount) − current membership final price, shown as "+₹1,600" or "−₹1,000" with "No automatic proration. Record any payment or refund in Payments." The current membership's outstanding balance is shown separately and is not changed. *(Clarified: compares final prices; the earlier draft said "price paid", which differs when a member hasn't paid in full.)*
+- **Price difference (informational only, C-105)** = new plan final price (after discount) − current membership final price, shown as "+₹1,600" or "−₹1,000" with "No automatic proration. Record any payment or refund in Payments." The current membership's outstanding balance, when not zero, is shown separately and is not changed. No payment, refund, charge or proration is created.
 - The new membership gets the new plan's own freeze allowance (snapshot, A-20); unused freeze days on the old plan are not carried over.
 
 **Validation.** The server checks every rule again when the owner confirms. When a rule fails, the explanation appears where shown and **Change plan stays disabled**; nothing can be confirmed.
@@ -168,9 +170,9 @@ Existing types are unchanged; one is added. A plan change is **one** `plan_chang
 | 3 | Membership already ended (expired, in grace, or cancelled) | Modal body replaces the form | "This membership ended on Sat 5 Dec 2026. Assign a new membership instead." | **Assign membership** |
 | 4 | A pause is active today, or any pause falls on or after D | Modal body replaces the form | "Sara's membership is paused until Sun 13 Dec 2026. Resume it before changing the plan." / "A pause is booked from Mon 14 Dec 2026. Change the plan after it, or end the pause first." | **Go to Membership tab** |
 | 5 | A queued renewal (any later non-cancelled membership) exists | Modal body replaces the form | "Sara has a renewal starting Mon 15 Feb 2027. Cancel it first, then change the plan." | **Go to renewal** |
-| 6 | New plan same as the current plan *(my call)* | Under the plan field | "Choose a different plan." | Change the plan |
+| 6 | New plan identical to the current plan (C-103) | Under the plan field | "Sara is already on Pro · Quarterly. Choose a different plan. To add time on the same plan, renew it or extend it." | Change the plan, **Renew**, or **Extend** (owner) |
 | 7 | New plan inactive or without a price (MS-11) | Plan card disabled | "No price set for this plan yet." | Owner sets the price in Plans |
-| 8 | Membership hasn't started yet (Upcoming) *(my call)* | Modal body replaces the form | "This membership starts on Sun 13 Dec 2026. Cancel it and assign the new plan instead." | **Go to Membership tab** |
+| 8 | Membership hasn't started yet (Upcoming) (C-104) | Modal body replaces the form | "This membership starts on Sun 13 Dec 2026, so its plan can't be changed. Cancel it, then assign the new plan." | **Go to Membership tab** (Cancel, then Assign; recorded as two separate events, `cancel` and Assign) |
 | 9 | Reason missing or too short | Under the reason field | "Add a reason (at least 5 characters)." | Type a reason |
 | 10 | Data changed since the modal opened (server re-check) | Error banner | "This membership changed while you were working. Review the details and try again." | Modal reloads with fresh data |
 
@@ -239,8 +241,8 @@ Schema note for Phase 1B (no code now): `adjustment_kind` gains `plan_change`; `
 | 7 | Reset password confirm (new) | new modal | Generate or type; sign-out warning → #4 |
 | 8 | Edit member drawer | 247:15651 | Name and email editable for staff, email-change note, uniqueness error |
 | 9 | Deactivate account | 247:15699 | Wording "account"; plus new **Reactivate account** modal |
-| 10 | Deactivated member | 247:14717 | Unchanged, except the header line if the owner approves K-2 (§17) |
-| 11 | Assign membership (Sell) | 253:17261 | Title "Assign membership"; start-date hint per K-3 (§17) |
+| 10 | Deactivated member | 247:14717 | Approved copy change only (C-101): header line becomes "Membership valid until 14 Feb 2027 · dates unchanged"; the "While deactivated" list reads "Sara can't sign in to the member app.", "Check-in with her pass is blocked.", "Her membership dates don't change while the account is inactive.", "Reactivating restores access if her membership is still valid." Everything else in the frame stays |
+| 11 | Assign membership (Sell) | 253:17261 | Title "Assign membership"; start-date hint "Today. Can be up to 90 days ahead." (C-102, follows MS-12; owner backdating unchanged) |
 | 12 | Membership tab + history | 246:13467 | Audit columns per §9; receptionist variant without Extend, Change plan, Cancel |
 | 13 | Pause | 255:16913 | Unchanged |
 | 14 | **Resume** | new modal | Last paused day, days returned, new expiry, reason |
@@ -281,12 +283,18 @@ Admin sets 239:10258 / 271:33277: Text field, Form field, Select, Date field, Bu
 | C-97 | Expiry calculated (MS-1) with Extend / Custom plan for exceptions; Change plan per §8, `plan_change` adjustment, no proration |
 | C-98 | Adjustment types §7a (`shift` = dates only, `plan_change` = one atomic plan event); plan-change validation §8; `plan_change` audit record §9 |
 | C-99 | Temporary password guarantees §5: server time, atomic reissue, expired never authenticates, retry within validity limited to password setup, never plaintext |
+| C-100 | MS-3 exception: only `plan_change` may move the effective end earlier (K-1) |
+| C-101 | Deactivated member frame copy: access and check-in blocked, dates unchanged, reactivation restores access subject to membership status (K-2) |
+| C-102 | Sell frame start-date hint 90 days ahead, per MS-12 (K-3) |
+| C-103 | Same-plan change blocked, pointing to Renew or Extend |
+| C-104 | Upcoming membership cannot change plan: cancel and assign, two separate audit events |
+| C-105 | Price difference compares final prices, informational only; outstanding shown separately; no automatic payment, refund, charge or proration |
 
-Spec documents (AUTHORIZATION-AND-PERMISSIONS, MEMBER-MANAGEMENT, MEMBERSHIPS, AUTHENTICATION, DATABASE-SCHEMA) are updated to match when Milestone 2 is built, in the same change as the frames; MS-3 only after K-1 is answered.
+MS-3 in MEMBERSHIPS §5 is amended now (C-100). The other spec documents (AUTHORIZATION-AND-PERMISSIONS, MEMBER-MANAGEMENT, MEMBERSHIPS §3, AUTHENTICATION, DATABASE-SCHEMA) are updated to match when Milestone 2 is built, in the same change as the frames.
 
 ## 15. Left to the builder (Figma)
 
-Exact copy within the existing type scale; field order inside "More details"; table column widths; icon choices from the admin icon set; the calls marked *my call* in §8 (rules 6 and 8) and the price-difference clarification in §8.
+Exact copy within the existing type scale; field order inside "More details"; table column widths; icon choices from the admin icon set; nothing beyond the items above (rules 6 and 8 and the price difference are now owner decisions C-103…C-105).
 
 ## 16. Out of scope
 
@@ -304,13 +312,15 @@ Checked against the existing adjustment types, the Milestone 1 member experience
 - C-79 brand MuscleHub; C-81/C-83 Figma and responsive rules (§12); C-86…C-90 refined, not replaced, by C-94 and C-97…C-99.
 - Navigation: no new sidebar item; Requests is a view inside Memberships; Security is a tab already present in the member profile tab bar (246:13053 shows "Security").
 
-**Conflicts for the owner (not changed)**
+**Conflicts resolved by the owner (2026-12-17)**
 
-| # | Conflict | Proposal |
+| # | Conflict | Decision |
 | --- | --- | --- |
-| K-1 | MS-3 defines `effective_end_date = end_date + Σ freeze + Σ extension + Σ shift`; it has no term for a `plan_change`, which **shortens** the effective end to D | Amend MS-3 to add "− days surrendered by a `plan_change`" (follows from C-97/C-98) |
-| K-2 | The approved Deactivated frame 247:14717 says "Membership valid until 14 Feb 2027 **(paused by deactivation)**", but its own body ("Days lost aren't added back automatically") and C-93 say deactivation does not change membership dates | Change that line to "Membership valid until 14 Feb 2027 · dates not changed by deactivation" |
-| K-3 | The approved Sell frame 253:17261 says the start "Can be up to 30 days ahead"; MS-12 allows 90 days | Change the hint to "Up to 7 days back or 90 days ahead" (follow MS-12), or confirm 30 days and amend MS-12 |
+| K-1 | MS-3 had no term for an adjustment that shortens the effective end | C-100: narrow `plan_change` exception added to MS-3; other types unchanged |
+| K-2 | Deactivated frame 247:14717 said "(paused by deactivation)" | C-101: copy change only, applied during Figma implementation |
+| K-3 | Sell frame 253:17261 said "up to 30 days ahead"; MS-12 allows 90 | C-102: frame follows MS-12 (90 days), applied during Figma implementation; MS-12 unchanged |
+
+**Rule check after the amendment:** MEMBERSHIPS §5 differs from before only in the MS-3 row; MS-1, MS-2 and MS-4…MS-13 are byte-for-byte unchanged.
 
 Observed, out of scope: the Freeze overlay 255:16913 shows "Minimum 3 days" while A-04 says the minimum is 1 day; likely a plan setting, left unchanged.
 
