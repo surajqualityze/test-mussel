@@ -10,7 +10,7 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 |---|---|---|---|---|---|---|
 | Foundations, icons, base components | 16:64, 77:4880, 17:2, 19:2, 93:4917…96:4935 (approved overview), 68:4642 (motion), 68:4691 (visual direction) | — | — | all | P0 | Font + member tokens |
 | Shell: dock + App Drawer (all routes) | 20:1161 (12 variants), 23:789 Home · Drawer open | ✓ | — | Bottom bar, App Drawer, Icon button | P0 | FQ-04 answer |
-| Sign in (`/login`, member entry) | 22:408, 22:444 error | ✓ | — | Text field, Button | P1 | Shared auth flow |
+| Sign in (`/login`, member entry) **built (C-84)** | 22:408, 22:444 error | ✓ | — | Text field, Button | P1 | Shared auth flow |
 | Invite / set password, forgot, reset, verify email | 22:485, 22:536, 22:568, 197:7537, 197:7568, 197:7588, 197:7606, 22:596 inactive | ✓ | — | Text field, Button, Toast | P2 | Sign in |
 | Home (`/app`) | 23:519, 142:5641 full scroll, 23:1109 no plan, 128:4476 start a workout (choose), 66:4298 streak expanded | ✓ | — | Streak capsule, List row, Chip, Status pill, Button | P1 | Shell |
 | Home states | 28:2233 loading, 28:2509 error & offline, 28:2664 membership expired, 28:2932 resume in progress | ✓ | — | Toast, Button | P1 | Home |
@@ -41,7 +41,7 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 |---|---|---|---|---|---|---|---|
 | Foundations and components | 308:38186 photos, 309:38300, 309:38331, 318:39346, 318:39457, 318:39458, 315:39316 decisions, 368:51313 cross-role check | — | — | — | all | P0 | Member components, trainer scope |
 | Shell: tab bar / rail | 309:38300; rail in 365:139, 365:540 | ✓ | ✓ | ✓ | Tab bar | P0 | Foundations |
-| Sign in and account states | 311:38226, 311:38270, 311:38321 not a trainer, 311:38370, 311:38415, 311:38448, 311:38508/38575/38634 username, 311:38696 pending, 311:38748 suspended, 311:38800 inactive, 311:38846 session expired | ✓ | — | — | Text field, Button | P1 | Auth service roles |
+| Sign in and account states (`/trainer/login`; sign-in, error and not-a-trainer **built (C-84)**) | 311:38226, 311:38270, 311:38321 not a trainer, 311:38370, 311:38415, 311:38448, 311:38508/38575/38634 username, 311:38696 pending, 311:38748 suspended, 311:38800 inactive, 311:38846 session expired | ✓ | — | — | Text field, Button | P1 | Auth service roles |
 | Home | 313:38527, 313:38886 checked in, 313:39247 no clients, 313:39357 no sessions, 313:39515 loading, 313:39598 error, 313:39686 full scroll; tablet 365:139 | ✓ | ✓ | — | Client card, Slot, Button | P1 | Shell |
 | QR attendance (staff shift pass) | 314:38984, 314:39056 check-out pass, 314:39120 expired, 314:39182, 314:39230, 314:39278 invalid, 314:39327, 314:39370, 314:39411 scanner unavailable, 314:39454 network, 314:39491 history, 314:39621 correction sheet | ✓ | — | — | QR plate, Button | P1 | QR service (shared with member) |
 | Clients and client profile | 320:39296, 320:39733 search, 320:39931 no results, 320:40011 filter, 320:40140 empty, 320:40208 loading, 320:40267 error, 320:40330 sort; 321:40109…321:41010 six client states; 322:40357 history; sheets 322:40510, 322:40551, 322:40595; tablet 325:41239 | ✓ | ✓ | — | Client card, Duration selector, Bottom sheet | P1 | Home |
@@ -58,7 +58,7 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 |---|---|---|---|---|---|---|---|---|
 | Foundations and components | 73:5070, 73:5169 tokens, 73:5268 type, 237:10264 icons, 239:10258 components light, 271:33277 dark, 288:38141 design-system board | — | — | — | ✓ | all | P0 | Admin tokens |
 | Shell: sidebar, top bar, menus | 241:10955, 241:11005, 230:11750 phone menu, 269:25684 notifications overlay, 269:25740 account menu | ✓ | ✓ | ✓ | ✓ | Sidebar, Nav item, Top bar, Dropdown | P0 | Foundations |
-| Sign in, errors, prototype notes | 200:7724 sign in, 200:7754 403, 200:7777 404, 200:7800 500, 200:7826 503, 200:7850 offline, 200:7876 session expired, 212:10072 | ✓ | — | — | — | Form field, Button, Error state | P1 | Shell |
+| Sign in, errors, prototype notes (`/admin/login` **built (C-84)**) | 200:7724 sign in, 200:7754 403, 200:7777 404, 200:7800 500, 200:7826 503, 200:7850 offline, 200:7876 session expired, 212:10072 | ✓ | — | — | — | Form field, Button, Error state | P1 | Shell |
 | Overview (`/admin`) | 224:10056 owner, 226:10855 receptionist, 228:10123 loading, 228:10987 new gym, 228:11811 widget failed | ✓ | 230:10204 | 230:10976 | 226:11639 | KPI card, Card header, charts, Badge, Person cell | P1 | Shell, demo data |
 | QR scanner (`/admin/scanner`, 1194 × 834) | 55:3287 ready, 55:3379 confirm identity, 55:3485 checked in, 55:3586 not confirmed, 57:3353 expired/replayed, 57:3480 duplicate, 57:3609 already inside, 57:3743 check-out confirm, 58:3422 checked out, 58:3551 suspicious, 58:3679 concurrent, 58:3815 membership expired, 200:7900 camera denied, 200:7984 unavailable | — | ✓ (1194) | — | — | Button, Badge, `admin/camera` | P1 | Member secure QR |
 | Attendance | 257:18050 inside now, 257:18562 today (receptionist), 257:19040 history, 257:19526 session drawer, 257:19593 manual check-in, 257:19641 correct session, 72:4780 session history, 72:5009 suspicious activity | ✓ | 270:27197 | 270:27562 | 271:30874 | Table, Drawer, Confirmation dialog | P1 | Scanner |

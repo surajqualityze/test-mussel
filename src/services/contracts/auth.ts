@@ -1,10 +1,12 @@
 // AuthService (AUTHENTICATION; mirrors Supabase Auth in Phase 1B).
-// In Phase 1A the implementation is a demo sign-in with no real security: no password is checked
-// against a real account and nothing is protected (FRONTEND-DATA-STRATEGY §6).
+// In Phase 1A the implementation is a demo sign-in with no real security: the demo passwords are
+// public values in client-side code and nothing is protected (FRONTEND-DATA-STRATEGY §6, C-84).
 
 import { z } from "zod";
 import type { Session, SessionChange } from "@/types/domain/identity";
+import { portals } from "@/types/enums";
 import { emailSchema, textSchema, type Unsubscribe } from "./common";
+
 
 /** AUTHENTICATION §8: 10–72 characters (bcrypt limit). */
 export const newPasswordSchema = z
@@ -23,6 +25,8 @@ const mismatch = { error: "Passwords don't match.", path: ["confirmPassword"] };
 export const signInSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, { error: "Enter your password." }).max(72),
+  /** When set, an account that can't use this portal is refused (FORBIDDEN) and not signed in. */
+  portal: z.enum(portals).optional(),
 });
 export type SignInInput = z.output<typeof signInSchema>;
 
@@ -38,7 +42,10 @@ export type AcceptInviteInput = z.output<typeof acceptInviteSchema>;
 export interface AuthService {
   /** Null when signed out. */
   getSession(): Promise<Session | null>;
-  /** INVALID_CREDENTIALS (never says which part was wrong), RATE_LIMITED. */
+  /**
+   * INVALID_CREDENTIALS (never says which part was wrong), RATE_LIMITED, or FORBIDDEN with
+   * `details.account` when the right credentials belong to another portal's account.
+   */
   signIn(input: SignInInput): Promise<Session>;
   signOut(): Promise<void>;
   /** Always resolves, whether or not the email exists (no account enumeration). */

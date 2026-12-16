@@ -158,7 +158,7 @@ export function seedHistory(data: DemoData, today: IsoDate, rng: Rng, staff: { o
       return;
     }
 
-    const persona = index === 0; // Meera (MH-00001): quarterly renewals, renewal already queued.
+    const persona = index === 0; // Sara (MH-00001): quarterly renewals, renewal already queued.
     let start = member.joinedOn;
     let saleDay = member.joinedOn;
     for (let guard = 0; guard < 20; guard++) {

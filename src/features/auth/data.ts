@@ -6,14 +6,13 @@
 //
 // Hooks are hydration-safe: the server render and the first client render see "loading", and the
 // browser session is read only after mount (§5). Commands return an ActionResult.
-// Phase 1A: a browser demo sign-in. It protects nothing (C-36, C-37). The demo runtime is loaded
+// Phase 1A: a browser demo sign-in with public demo passwords. It protects nothing (C-36, C-37, C-84). The demo runtime is loaded
 // on demand (C-63), so every call awaits it; the hooks stay "loading" until it has arrived.
 
 import { useEffect, useState } from "react";
 import { toActionResult, type ActionResult } from "@/lib/result";
 import type { PermissionKey } from "@/lib/permissions/keys";
 import type { AcceptInviteInput, RequestResetInput, ResetPasswordInput, SignInInput } from "@/services/contracts/auth";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
 import { loadMockRuntime, subscribeToMockRuntime, whenMockRuntimeLoads } from "@/services/mock/load";
 import type { Session } from "@/types/domain/identity";
 
@@ -90,13 +89,10 @@ export function usePermissions(session: Session | null): PermissionsState {
 
 // Commands ---------------------------------------------------------------------------------------
 
-/** INVALID_CREDENTIALS (never says which part was wrong) or RATE_LIMITED on failure. */
 /**
- * The seeded Owner persona's demo sign-in (C-80, people.ts), shown on /login for testers: the
- * shared demo password (C-53 D1), not a separate account or password. Phase 1B removes it.
+ * INVALID_CREDENTIALS (never says which part was wrong), RATE_LIMITED, or FORBIDDEN with
+ * `details.account` when the account belongs on another sign-in screen (`input.portal`, C-84).
  */
-export const demoSignIn: { readonly email: string; readonly password: string } = { email: "owner.demo@example.com", password: DEMO_PASSWORD };
-
 export const signIn = (input: SignInInput): Promise<ActionResult<Session>> => toActionResult(async () => (await auth()).signIn(input), "mock");
 
 /** Signs out on this device only. Never triggered by gym check-out (AU-7). */

@@ -1,13 +1,14 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is Supabase Auth (Phase 1B).
 //
 // MockAuthService (AUTHENTICATION §5, FRONTEND-DATA-STRATEGY §6). Mock sign-in protects
-// nothing: anyone can sign in as any persona with the documented demo password, the session
-// sits in `localStorage` and dev tools can change it. No password is ever stored (C-53 D1, D2).
+// nothing: the demo passwords are public values in the client bundle, the session sits in
+// `localStorage` and dev tools can change it. No password is ever stored (C-53 D1, D2, C-84).
 // Idle expiry, the sign-in rate limit and reset-link expiry (C-54) are emulated on the demo
 // clock (D3); owner MFA is not.
 
+import { accountKind, canUsePortal } from "@/lib/auth/portals";
 import { acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, type AuthService } from "@/services/contracts/auth";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { demoPasswordFor } from "@/services/fixtures/demo-password";
 import type { Session, SessionChange } from "@/types/domain/identity";
 import type { IsoInstant, MemberId, UserId } from "@/types/primitives";
 import { addDays, daysBetween, gymDate } from "../rules/calendar";
@@ -47,7 +48,7 @@ export function createMockAuthService(rt: Runtime): AuthService {
 
     async signIn(input) {
       await rt.enter();
-      const { email, password } = rt.parse(signInSchema, input);
+      const { email, password, portal } = rt.parse(signInSchema, input);
       const now = rt.clock().now();
       const state = rt.sessionState();
       const recent = (state.failures[email] ?? []).filter((t) => Date.parse(now) - Date.parse(t) < SIGN_IN_WINDOW_MS);
@@ -55,13 +56,15 @@ export function createMockAuthService(rt: Runtime): AuthService {
       const user = rt.data().users.find((u) => u.email === email);
       const usable = user && rt.sessionFor(rt.data(), { userId: user.id, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now });
       // One generic error whether the email or the password was wrong (no account enumeration).
-      if (!usable || password !== DEMO_PASSWORD) {
+      if (!usable || password !== demoPasswordFor(email)) {
         rt.saveSession({ ...state, failures: { ...state.failures, [email]: [...recent, now] } }, false);
         fail("INVALID_CREDENTIALS");
       }
       const { [email]: _cleared, ...failures } = state.failures;
       void _cleared;
       rt.saveSession({ ...state, failures }, false);
+      // Right credentials, wrong screen: say which kind of account it is, and don't sign in (C-84).
+      if (portal && !canUsePortal(usable.session, portal)) fail("FORBIDDEN", { account: accountKind(usable.session), portal });
       return start(user.id, now);
     },
 

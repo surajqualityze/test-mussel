@@ -28,22 +28,22 @@ async function blockChunks(page: Page, marker: string) {
   return blocked;
 }
 
-async function signInAsMeera(page: Page) {
+async function signInAsSara(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill("member.a@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("demo-password");
+  await page.getByLabel("Email").fill("sara@musclehub.com");
+  await page.getByLabel("Password", { exact: true }).fill("sara@123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/app$/);
 }
 
-const home = (page: Page) => page.getByRole("heading", { level: 1, name: "Good morning, Meera" });
+const home = (page: Page) => page.getByRole("heading", { level: 1, name: "Good morning, Sara" });
 
 test.beforeEach(async ({ context }) => pinDemoClock(context));
 // A chunk request still in flight when a test ends mustn't fail it.
 test.afterEach(async ({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 test("the member app shows a failed runtime download, and Try again resumes the session", async ({ page }) => {
-  await signInAsMeera(page);
+  await signInAsSara(page);
   const blocked = await blockChunks(page, "MH_MOCK_RUNTIME");
   await page.reload();
 
@@ -66,21 +66,21 @@ test("the member app shows a failed runtime download, and Try again resumes the 
 test("sign-in shows a failed runtime download; signing in after it recovers carries on", async ({ page }) => {
   const blocked = await blockChunks(page, "MH_MOCK_RUNTIME");
   await page.goto("/login");
-  const alert = page.getByRole("alert").filter({ hasText: "Sign-in couldn't finish loading." });
+  const alert = page.getByRole("alert").filter({ hasText: "Sign-in couldn’t finish loading." });
   await expect(alert).toBeVisible();
   await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
 
   blocked.on = false;
   // Signing in uses the same loader, so it also retries; the session check then resumes.
-  await page.getByLabel("Email").fill("member.a@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("demo-password");
+  await page.getByLabel("Email").fill("sara@musclehub.com");
+  await page.getByLabel("Password", { exact: true }).fill("sara@123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/app$/);
   await expect(home(page)).toBeVisible();
 });
 
 test("the drawer shows a failed download, then opens on Try again with focus handling intact", async ({ page }) => {
-  await signInAsMeera(page);
+  await signInAsSara(page);
   await expect(home(page)).toBeVisible();
   const blocked = await blockChunks(page, "Close menu");
 
@@ -91,7 +91,7 @@ test("the drawer shows a failed download, then opens on Try again with focus han
 
   blocked.on = false;
   await alert.getByRole("button", { name: "Try again" }).click();
-  const drawer = page.getByRole("dialog", { name: "Meera Pillai" });
+  const drawer = page.getByRole("dialog", { name: "Sara Shah" });
   await expect(drawer).toBeVisible();
   await expect(alert).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -100,7 +100,7 @@ test("the drawer shows a failed download, then opens on Try again with focus han
 });
 
 test("the demo menu shows a failed download, then opens on Try again", async ({ page }) => {
-  await signInAsMeera(page);
+  await signInAsSara(page);
   await expect(home(page)).toBeVisible();
   const blocked = await blockChunks(page, "Browser demo: simulated");
 
@@ -111,11 +111,11 @@ test("the demo menu shows a failed download, then opens on Try again", async ({ 
   await page.getByRole("button", { name: "Demo data: try again to open the demo menu" }).click();
   const menu = page.getByRole("dialog", { name: "Demo menu" });
   await expect(menu).toBeVisible();
-  await expect(menu.getByText("Signed in as Meera Pillai")).toBeVisible();
+  await expect(menu.getByText("Signed in as Sara Shah")).toBeVisible();
 });
 
 test("opening the demo menu does not prefetch the dev tools page", async ({ page }) => {
-  await signInAsMeera(page);
+  await signInAsSara(page);
   await expect(home(page)).toBeVisible();
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));

@@ -148,10 +148,10 @@ describe("members (MEMBER-MANAGEMENT)", () => {
   });
 
   it.each([
-    ["Meera", 1],
+    ["Sara", 1],
     ["MH-00002", 1],
     ["00001", 1],
-    ["member.a@example.com", 1],
+    ["sara@musclehub.com", 1],
   ])("searches by name, code, last 4+ phone digits and email: %s", async (query, count) => {
     const d = demo();
     await d.signIn("receptionist");
@@ -209,7 +209,7 @@ describe("members (MEMBER-MANAGEMENT)", () => {
     expect(after).toMatchObject({ fullName: ANONYMISED_NAME, email: null, dateOfBirth: null, photoPath: null, staffNotes: null, userId: null, status: "inactive" });
     expect(counts()).toEqual(before);
     expect(data(d).qrCredentials.some((q) => q.memberId === m.id && q.isActive)).toBe(false);
-    await rejects(d.services.auth.signIn({ email: "member.a@example.com", password: "demo-password" }), "INVALID_CREDENTIALS");
+    await rejects(d.services.auth.signIn({ email: "sara@musclehub.com", password: "sara@123" }), "INVALID_CREDENTIALS");
   });
 
   it("clears the phone to null on anonymisation; no placeholder number anywhere (MM-7, C-54)", async () => {

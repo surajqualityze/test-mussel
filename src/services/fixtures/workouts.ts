@@ -146,7 +146,7 @@ export function demoWorkoutTemplates(createdBy: UserId): WorkoutTemplate[] {
   ];
 }
 
-/** Meera's plan (Member A): the two templates as a rotation, no fixed weekdays (WT-7). */
+/** Sara's plan (Member A): the two templates as a rotation, no fixed weekdays (WT-7). */
 export const demoPlanDays = [
   { dayIndex: 1, weekday: null, label: "Full Body A", templateId: TEMPLATE_IDS.fullBodyA },
   { dayIndex: 2, weekday: null, label: "Full Body B", templateId: TEMPLATE_IDS.fullBodyB },

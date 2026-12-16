@@ -3,10 +3,28 @@ import type { Page } from "@playwright/test";
 
 export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
-/** Violations as "rule: target, target" lines, so a failing assertion names what broke. */
+/**
+ * Violations as "rule: target, target" lines, so a failing assertion names what broke. The one
+ * exception: colour contrast inside a `[data-logotype]` brand mark, which WCAG 1.4.3 exempts ("text
+ * that is part of a logo or brand name") and axe cannot recognise. Every other rule still applies
+ * to it, and nothing else is skipped.
+ */
 export async function axeViolations(page: Page, configure: (b: AxeBuilder) => AxeBuilder = (b) => b) {
   const result = await configure(new AxeBuilder({ page }).withTags(WCAG_TAGS)).analyze();
-  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`);
+  const lines: string[] = [];
+  for (const v of result.violations) {
+    const nodes = [];
+    for (const n of v.nodes) {
+      const selector = n.target.at(-1);
+      const logotype =
+        v.id === "color-contrast" &&
+        typeof selector === "string" &&
+        (await page.evaluate((s) => !!document.querySelector(s)?.closest("[data-logotype]"), selector));
+      if (!logotype) nodes.push(n.target);
+    }
+    if (nodes.length) lines.push(`${v.id}: ${nodes.join(", ")}`);
+  }
+  return lines;
 }
 
 /**

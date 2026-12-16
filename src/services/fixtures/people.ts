@@ -1,6 +1,7 @@
 // Fictional people for the browser demo (FRONTEND-DATA-STRATEGY §4 "Fictional data").
-// Every phone is in the reserved fake range +91 90000 0xxxx and every email is @example.com, so
-// no demo record can reach a real person. Names are invented.
+// Every phone is in the reserved fake range +91 90000 0xxxx. Every email is @example.com, except the
+// three role demo accounts the owner chose (C-84, @musclehub.com); the demo never sends email, so
+// no demo record can reach a real person. Names are invented (Sara Shah is the Figma member).
 
 import type { AppRole } from "@/types/enums";
 import type { UserId } from "@/types/primitives";
@@ -8,9 +9,9 @@ import type { UserId } from "@/types/primitives";
 /** Fake phone number n (1–99999) in the reserved demo range. */
 export const demoPhone = (n: number) => `+9190000${String(n).padStart(5, "0")}`;
 export const DEMO_PHONE_PATTERN = /^\+9190000\d{5}$/;
-export const DEMO_EMAIL_PATTERN = /^[a-z0-9.+-]+@example\.com$/;
+export const DEMO_EMAIL_PATTERN = /^[a-z0-9.+-]+@(example|musclehub)\.com$/;
 
-export const personaKeys = ["owner", "receptionist", "memberA", "memberB"] as const;
+export const personaKeys = ["owner", "receptionist", "trainer", "memberA", "memberB"] as const;
 export type PersonaKey = (typeof personaKeys)[number];
 
 export interface DemoPersona {
@@ -30,8 +31,8 @@ export const personas: readonly DemoPersona[] = [
     key: "owner",
     label: "Owner",
     userId: "a1b2c3d4-0001-4000-8000-000000000001" as UserId,
-    email: "owner.demo@example.com",
-    fullName: "Kavya Iyer",
+    email: "suraj@musclehub.com",
+    fullName: "Suraj",
     staffRoles: ["owner"],
     memberIndex: null,
   },
@@ -45,11 +46,20 @@ export const personas: readonly DemoPersona[] = [
     memberIndex: null,
   },
   {
+    key: "trainer",
+    label: "Trainer",
+    userId: "a1b2c3d4-0005-4000-8000-000000000005" as UserId,
+    email: "bharat@musclehub.com",
+    fullName: "Bharat",
+    staffRoles: ["trainer"],
+    memberIndex: null,
+  },
+  {
     key: "memberA",
     label: "Member A",
     userId: "a1b2c3d4-0003-4000-8000-000000000003" as UserId,
-    email: "member.a@example.com",
-    fullName: "Meera Pillai",
+    email: "sara@musclehub.com",
+    fullName: "Sara Shah",
     staffRoles: [],
     memberIndex: 0,
   },

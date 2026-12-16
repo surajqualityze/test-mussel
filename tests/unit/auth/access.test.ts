@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessFor, homeFor, landingAfterSignIn, ruleFor, safeNext, type RouteRule } from "@/features/auth/access";
+import { accessFor, homeFor, landingAfterSignIn, loginHref, loginPath, ruleFor, safeNext, type RouteRule } from "@/features/auth/access";
 import { permissionsFor } from "@/lib/permissions/matrix";
 import type { AppRole } from "@/types/enums";
 import type { Session } from "@/types/domain/identity";
@@ -16,6 +16,7 @@ const receptionist = session(["receptionist"], null, null);
 const member = session([], "m1", "active");
 const inactive = session([], null, "inactive");
 const dual = session(["owner"], "m2", "active");
+const trainer = session(["trainer"], null, null);
 
 const rules: RouteRule[] = [
   { href: "/admin", permission: "dashboard.operational" },
@@ -25,6 +26,7 @@ const rules: RouteRule[] = [
 const perms = (s: Session) => permissionsFor(s.staffRoles);
 const admin = (path: string, s: Session | null, search = "") => accessFor({ surface: "admin", path, search, session: s, permissions: s ? perms(s) : [], rules });
 const app = (path: string, s: Session | null) => accessFor({ surface: "app", path, session: s, permissions: s ? perms(s) : [], rules: [] });
+const trainerArea = (path: string, s: Session | null) => accessFor({ surface: "trainer", path, session: s, permissions: [], rules: [] });
 
 describe("homeFor: where each persona lands", () => {
   it("sends the owner to Overview, the receptionist to Scanner and members to the app", () => {
@@ -32,6 +34,7 @@ describe("homeFor: where each persona lands", () => {
     expect(homeFor(receptionist)).toBe("/admin/scanner");
     expect(homeFor(member)).toBe("/app");
     expect(homeFor(inactive)).toBe("/app");
+    expect(homeFor(trainer)).toBe("/trainer");
   });
   it("sends a dual-role user to the admin side (no chooser in Phase 1A)", () => {
     expect(homeFor(dual)).toBe("/admin");
@@ -40,7 +43,7 @@ describe("homeFor: where each persona lands", () => {
 
 describe("accessFor: admin shell", () => {
   it("sends a signed-out visitor to sign in and keeps where they were going", () => {
-    expect(admin("/admin/scanner", null, "?tab=today")).toEqual({ kind: "redirect", to: "/login?next=%2Fadmin%2Fscanner%3Ftab%3Dtoday" });
+    expect(admin("/admin/scanner", null, "?tab=today")).toEqual({ kind: "redirect", to: "/admin/login?next=%2Fadmin%2Fscanner%3Ftab%3Dtoday" });
   });
   it("lets both staff roles into the pages their permissions allow", () => {
     for (const s of [owner, receptionist]) {
@@ -103,6 +106,8 @@ describe("safeNext: only same-origin app paths", () => {
     "/\t/evil.example",
     "javascript:alert(1)",
     "/login",
+    "/admin/login",
+    "/trainer/login?next=%2Ftrainer",
     "/about",
     "/administrator",
     "/admin/../about",
@@ -119,5 +124,30 @@ describe("landingAfterSignIn", () => {
     expect(landingAfterSignIn(receptionist, "/app")).toBe("/admin/scanner");
     expect(landingAfterSignIn(owner, "//evil.example/admin")).toBe("/admin");
     expect(landingAfterSignIn(owner, null)).toBe("/admin");
+  });
+});
+
+describe("trainer surface and per-role sign-in screens (C-84)", () => {
+  it("lets only trainers into /trainer and sends everyone else home", () => {
+    expect(trainerArea("/trainer", trainer)).toEqual({ kind: "allow" });
+    expect(trainerArea("/trainer", null)).toEqual({ kind: "redirect", to: "/trainer/login?next=%2Ftrainer" });
+    expect(trainerArea("/trainer", member)).toEqual({ kind: "redirect", to: "/app" });
+    expect(trainerArea("/trainer", owner)).toEqual({ kind: "redirect", to: "/admin" });
+  });
+  it("keeps a trainer out of the admin and the member app", () => {
+    expect(admin("/admin", trainer)).toEqual({ kind: "redirect", to: "/trainer" });
+    expect(app("/app", trainer)).toEqual({ kind: "redirect", to: "/trainer" });
+  });
+  it("sends each surface to its own sign-in screen", () => {
+    expect(loginHref("app")).toBe("/login");
+    expect(loginHref("trainer")).toBe("/trainer/login");
+    expect(loginHref("admin")).toBe("/admin/login");
+    expect(loginPath("/app/workout")).toBe("/login?next=%2Fapp%2Fworkout");
+    expect(loginPath("/admin?x=1")).toBe("/admin/login?next=%2Fadmin%3Fx%3D1");
+  });
+  it("honours next only on the trainer's own surface", () => {
+    expect(landingAfterSignIn(trainer, "/trainer/schedule")).toBe("/trainer/schedule");
+    expect(landingAfterSignIn(trainer, "/admin")).toBe("/trainer");
+    expect(landingAfterSignIn(owner, "/trainer")).toBe("/admin");
   });
 });

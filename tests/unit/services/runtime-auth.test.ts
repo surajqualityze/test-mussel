@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { demoKey } from "@/services/mock/store/storage";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
-import { demoSignIn } from "@/features/auth/data";
+import { DEMO_PASSWORD, demoPasswordFor } from "@/services/fixtures/demo-password";
+import { canUsePortal } from "@/lib/auth/portals";
 import { landingAfterSignIn } from "@/features/auth/access";
 import { personas } from "@/services/fixtures/people";
 import { createClock } from "@/services/mock/clock";
@@ -19,7 +19,7 @@ const owner = personas[0];
 describe("command pipeline (C-53)", () => {
   it("refuses signed-out calls with UNAUTHENTICATED", async () => {
     const d = demo();
-    await rejects(d.services.members.search(gymId, { query: "Meera", limit: 10 }), "UNAUTHENTICATED");
+    await rejects(d.services.members.search(gymId, { query: "Sara", limit: 10 }), "UNAUTHENTICATED");
   });
 
   it("refuses another gym's id with NOT_FOUND (no cross-tenant ids)", async () => {
@@ -46,7 +46,7 @@ describe("command pipeline (C-53)", () => {
       const store = createDemoStore({ storage, now: () => START, seed: () => generateDemoData("2026-12-04" as IsoDate) });
       const { services } = createMockServices({ store, storage, clock: () => createClock({ fixedNow: START }), random: () => 0 });
       let done = false;
-      void services.auth.signIn({ email: owner.email, password: DEMO_PASSWORD }).then(() => (done = true));
+      void services.auth.signIn({ email: owner.email, password: demoPasswordFor(owner.email) }).then(() => (done = true));
       await vi.advanceTimersByTimeAsync(149);
       expect(done).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
@@ -78,34 +78,71 @@ describe("command pipeline (C-53)", () => {
   });
 });
 
-describe("demo sign-in shown on /login (C-80)", () => {
-  it("is the seeded Owner persona with the shared demo password, not a separate account", () => {
-    expect(demoSignIn).toEqual({ email: owner.email, password: DEMO_PASSWORD });
-    expect(owner.staffRoles).toEqual(["owner"]);
+describe("role demo accounts (C-84)", () => {
+  const accounts = [
+    { key: "memberA", email: "sara@musclehub.com", password: "sara@123", portal: "member", home: "/app" },
+    { key: "trainer", email: "bharat@musclehub.com", password: "bharat@123", portal: "trainer", home: "/trainer" },
+    { key: "owner", email: "suraj@musclehub.com", password: "suraj@123#2027", portal: "admin", home: "/admin" },
+  ] as const;
+
+  it.each(accounts)("$email signs in on the $portal screen with its own password and lands on $home", async (a) => {
+    const d = demo();
+    const p = personas.find((x) => x.key === a.key)!;
+    expect(p.email).toBe(a.email);
+    expect(demoPasswordFor(a.email)).toBe(a.password);
+    const session = await d.services.auth.signIn({ email: a.email, password: a.password, portal: a.portal });
+    expect(session).toMatchObject({ userId: p.userId, email: a.email, staffRoles: p.staffRoles, gymId });
+    expect(landingAfterSignIn(session, null)).toBe(a.home);
+    expect(landingAfterSignIn(session, "//evil.example/admin")).toBe(a.home);
   });
 
-  it("signs in as the Owner with exactly the Owner permissions and lands on /admin", async () => {
+  it("the owner gets exactly the owner permissions; the trainer gets none of the admin's", async () => {
     const d = demo();
-    const session = await d.services.auth.signIn(demoSignIn);
-    expect(session).toMatchObject({ userId: owner.userId, email: owner.email, staffRoles: ["owner"], gymId, memberId: null });
+    await d.services.auth.signIn({ email: "suraj@musclehub.com", password: "suraj@123#2027", portal: "admin" });
     expect(await d.services.permissions.myPermissions(gymId)).toEqual([...roleMatrix.owner]);
-    expect(landingAfterSignIn(session, null)).toBe("/admin");
-    expect(landingAfterSignIn(session, "//evil.example/admin")).toBe("/admin");
+    await d.services.auth.signOut();
+    await d.services.auth.signIn({ email: "bharat@musclehub.com", password: "bharat@123", portal: "trainer" });
+    expect(await d.services.permissions.myPermissions(gymId)).toEqual([]);
   });
 
-  it("has no alias: only persona emails sign in, whatever the password", async () => {
+  it("the shared demo password doesn't open the three accounts", async () => {
     const d = demo();
-    for (const email of ["admin@example.com", "owner@example.com"]) {
-      await rejects(d.services.auth.signIn({ email, password: DEMO_PASSWORD }), "INVALID_CREDENTIALS");
-    }
+    for (const a of accounts) await rejects(d.services.auth.signIn({ email: a.email, password: DEMO_PASSWORD }), "INVALID_CREDENTIALS");
     expect(await d.services.auth.getSession()).toBeNull();
+  });
+
+  it.each([
+    ["sara@musclehub.com", "sara@123", "trainer", "member"],
+    ["sara@musclehub.com", "sara@123", "admin", "member"],
+    ["bharat@musclehub.com", "bharat@123", "member", "trainer"],
+    ["bharat@musclehub.com", "bharat@123", "admin", "trainer"],
+    ["suraj@musclehub.com", "suraj@123#2027", "member", "admin"],
+    ["suraj@musclehub.com", "suraj@123#2027", "trainer", "admin"],
+  ] as const)("%s on the %s screen is refused as a %s account and not signed in", async (email, password, portal, account) => {
+    const d = demo();
+    const e = await rejects(d.services.auth.signIn({ email, password, portal }), "FORBIDDEN");
+    expect(e.details).toEqual({ account, portal });
+    expect(await d.services.auth.getSession()).toBeNull();
+  });
+
+  it("a wrong password on the wrong screen still says only that the credentials are wrong", async () => {
+    const d = demo();
+    await rejects(d.services.auth.signIn({ email: "sara@musclehub.com", password: "nope", portal: "admin" }), "INVALID_CREDENTIALS");
+  });
+
+  it("reception uses the admin screen; an inactive member may still use the member screen (AU-3)", () => {
+    const base = { memberId: null, memberStatus: null };
+    expect(canUsePortal({ ...base, staffRoles: ["receptionist"] }, "admin")).toBe(true);
+    expect(canUsePortal({ ...base, staffRoles: ["receptionist"] }, "trainer")).toBe(false);
+    expect(canUsePortal({ staffRoles: [], memberId: null, memberStatus: "inactive" }, "member")).toBe(true);
+    expect(canUsePortal({ ...base, staffRoles: [] }, "member")).toBe(false);
   });
 });
 
 describe("mock sign-in (C-53 D1–D3, D7)", () => {
-  it.each(personas)("$label signs in with the demo password", async (p) => {
+  it.each(personas)("$label signs in with its demo password", async (p) => {
     const d = demo();
-    const session = await d.services.auth.signIn({ email: p.email.toUpperCase(), password: DEMO_PASSWORD });
+    const session = await d.services.auth.signIn({ email: p.email.toUpperCase(), password: demoPasswordFor(p.email) });
     expect(session).toMatchObject({ userId: p.userId, email: p.email, staffRoles: p.staffRoles, gymId });
     expect(session.memberId === null).toBe(p.memberIndex === null);
     expect(session.memberStatus).toBe(p.memberIndex === null ? null : "active");
@@ -123,17 +160,17 @@ describe("mock sign-in (C-53 D1–D3, D7)", () => {
     const d = demo();
     await d.signIn("owner");
     const saved = [demoKey("data"), demoKey("session"), demoKey("outbox")].map((k) => d.storage.get(k) ?? "").join("");
-    expect(saved).not.toContain(DEMO_PASSWORD);
+    for (const p of personas) expect(saved).not.toContain(demoPasswordFor(p.email));
   });
 
   it("rate-limits after 5 failures in 5 minutes on the demo clock, then lets the person try again", async () => {
     const d = demo();
     for (let i = 0; i < 5; i++) await rejects(d.services.auth.signIn({ email: owner.email, password: "wrong" }), "INVALID_CREDENTIALS");
-    await rejects(d.services.auth.signIn({ email: owner.email, password: DEMO_PASSWORD }), "RATE_LIMITED");
+    await rejects(d.services.auth.signIn({ email: owner.email, password: demoPasswordFor(owner.email) }), "RATE_LIMITED");
     // Another email isn't affected.
-    await expect(d.services.auth.signIn({ email: personas[1].email, password: DEMO_PASSWORD })).resolves.toBeTruthy();
+    await expect(d.services.auth.signIn({ email: personas[1].email, password: demoPasswordFor(personas[1].email) })).resolves.toBeTruthy();
     d.clock.advance(5 * 60 * 1000);
-    await expect(d.services.auth.signIn({ email: owner.email, password: DEMO_PASSWORD })).resolves.toBeTruthy();
+    await expect(d.services.auth.signIn({ email: owner.email, password: demoPasswordFor(owner.email) })).resolves.toBeTruthy();
   });
 
   it("expires staff after 12 h idle and members after 30 days idle (AU-4)", async () => {
@@ -194,7 +231,7 @@ describe("mock sign-in (C-53 D1–D3, D7)", () => {
     await d.services.auth.resetPassword({ token, password: "a-new-password", confirmPassword: "a-new-password" });
     await rejects(d.services.auth.resetPassword({ token, password: "a-new-password", confirmPassword: "a-new-password" }), "VALIDATION");
     // D2: the chosen password was discarded; the demo password still works.
-    await expect(d.services.auth.signIn({ email: owner.email, password: DEMO_PASSWORD })).resolves.toBeTruthy();
+    await expect(d.services.auth.signIn({ email: owner.email, password: demoPasswordFor(owner.email) })).resolves.toBeTruthy();
   });
 
   describe("reset links expire after 1 hour on the demo clock (C-54)", () => {

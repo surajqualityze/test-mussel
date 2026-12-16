@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { PermissionKey } from "@/lib/permissions/keys";
 import type { Session } from "@/types/domain/identity";
-import { accessFor, type RouteRule, type Surface } from "../access";
+import { accessFor, loginHref, type RouteRule, type Surface } from "../access";
 import { signOut as signOutCommand, usePermissions, useSession } from "../data";
 import { replaceTo } from "../navigate";
 
@@ -29,8 +29,8 @@ export function useGate(): Gate | null {
 }
 
 /**
- * Coarse client-side gating for a shell (AUTHENTICATION §7a): `/admin/*` for staff, `/app/*` for
- * members. Hydration-safe: the server and first client render show the checking state, and the
+ * Coarse client-side gating for a shell (AUTHENTICATION §7a): `/admin/*` for owner and reception,
+ * `/trainer/*` for trainers, `/app/*` for members. Hydration-safe: the server and first client render show the checking state, and the
  * browser session is read only after mount. `src/proxy.ts` can't read the demo session, so it does
  * no auth work in Phase 1A. This shapes the UI only; it protects nothing (C-36).
  *
@@ -64,7 +64,7 @@ export function SessionGate({
   const kind = verdict?.kind ?? null;
 
   useEffect(() => {
-    // After "Sign out" the button sends the user to /login itself, without a `next`.
+    // After "Sign out" the button sends the user to the sign-in screen itself, without a `next`.
     if (redirectTo && !signingOut) replaceTo(router, redirectTo);
   }, [redirectTo, signingOut, router]);
 
@@ -72,8 +72,8 @@ export function SessionGate({
     setSigningOut(true);
     await signOutCommand();
     // A full page load: nothing from the signed-out user's screens stays in memory.
-    window.location.replace("/login");
-  }, []);
+    window.location.replace(loginHref(surface));
+  }, [surface]);
 
   const gate = useMemo<Gate | null>(
     () => (session && permissions && kind && kind !== "redirect" ? { session, permissions, access: kind, signOut } : null),

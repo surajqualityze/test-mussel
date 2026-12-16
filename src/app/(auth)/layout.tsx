@@ -6,9 +6,9 @@ import { DemoBadge } from "@/features/demo/components/DemoBadge";
 export const metadata = { robots: { index: false, follow: false } };
 
 /**
- * Sign-in screens (AUTHENTICATION §4): the website's editorial surface. Desktop: photo panel
- * left, form right. Mobile: form only, with the logo. Every screen posts to the demo sign-in, so
- * the "Demo data" badge is shown (AC-FDS-03).
+ * Password reset and invite screens (AUTHENTICATION §4): the website's editorial surface. Desktop:
+ * photo panel left, form right. Mobile: form only, with the logo. Each uses the demo auth service,
+ * so the "Demo data" badge is shown (AC-FDS-03). Sign-in has its own per-role screens (C-84).
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const photo = siteImages.spaceStrength;

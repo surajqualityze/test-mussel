@@ -8,19 +8,20 @@ import { collectErrors, OUTBOX_KEY } from "./demo";
 // Inactive-member routing has no demo account to sign in with; it is unit-tested in
 // tests/unit/auth/access.test.ts.
 
-// The documented demo personas and password (src/services/fixtures; C-53 D1). Not secrets.
+// The role demo accounts (C-84) and the supporting personas (C-53 D1), each with its own sign-in
+// screen. Public demo values from src/services/fixtures, not secrets.
 const PERSONAS = {
-  owner: { email: "owner.demo@example.com", name: "Kavya Iyer" },
-  receptionist: { email: "desk.demo@example.com", name: "Arjun Menon" },
-  memberA: { email: "member.a@example.com", name: "Meera Pillai" },
+  owner: { email: "suraj@musclehub.com", password: "suraj@123#2027", name: "Suraj", login: "/admin/login" },
+  receptionist: { email: "desk.demo@example.com", password: "demo-password", name: "Arjun Menon", login: "/admin/login" },
+  memberA: { email: "sara@musclehub.com", password: "sara@123", name: "Sara Shah", login: "/login" },
 } as const;
-const DEMO_PASSWORD = "demo-password";
 
-/** Signs in with the login form, the way a person would. */
+/** Signs in with the persona's own sign-in form, the way a person would. */
 async function signIn(page: Page, who: keyof typeof PERSONAS, next?: string) {
-  await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
-  await page.getByLabel("Email").fill(PERSONAS[who].email);
-  await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
+  const { login, email, password } = PERSONAS[who];
+  await page.goto(next ? `${login}?next=${encodeURIComponent(next)}` : login);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -29,9 +30,9 @@ const path = (page: Page) => new URL(page.url()).pathname;
 test.describe("role routing", () => {
   test("a signed-out visitor is sent to sign in, and comes back after", async ({ page }) => {
     await page.goto("/admin/scanner");
-    await expect(page).toHaveURL(/\/login\?next=%2Fadmin%2Fscanner$/);
+    await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin%2Fscanner$/);
     await page.getByLabel("Email").fill(PERSONAS.owner.email);
-    await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PERSONAS.owner.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/admin\/scanner$/);
 
@@ -58,7 +59,7 @@ test.describe("role routing", () => {
 
     await signIn(page, "memberA");
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Meera$/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Sara$/ })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -89,69 +90,20 @@ test.describe("role routing", () => {
   });
 
   test("wrong credentials get one generic message", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/admin/login");
     await page.getByLabel("Email").fill(PERSONAS.owner.email);
     await page.getByLabel("Password", { exact: true }).fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.locator("main").getByRole("alert")).toHaveText("Email or password is incorrect.");
-    expect(path(page)).toBe("/login");
+    await expect(page.locator("main").getByRole("alert")).toHaveText("That email and password don’t match. Check them or reset your password.");
+    expect(path(page)).toBe("/admin/login");
   });
 });
 
-
-async function signInWith(page: Page, email: string, password: string) {
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-test.describe("demo sign-in shown on /login (C-80)", () => {
-  test("the login screen labels the demo credentials as testing only", async ({ page }) => {
-    await page.goto("/login");
-    const notice = page.getByRole("region", { name: "Demo credentials — testing only" });
-    await expect(notice).toBeVisible();
-    // The Owner persona's own sign-in with the shared demo password: no separate admin alias.
-    await expect(notice.getByText(PERSONAS.owner.email, { exact: true })).toBeVisible();
-    await expect(notice.getByText(DEMO_PASSWORD, { exact: true })).toBeVisible();
-  });
-
-  test("the shown credentials open /admin as the Owner, and nothing stores the password", async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto("/login");
-    await signInWith(page, PERSONAS.owner.email, DEMO_PASSWORD);
-    await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-
-    const persisted = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
-    expect(persisted).not.toContain(DEMO_PASSWORD);
-    expect(errors).toEqual([]);
-  });
-
-  test("a wrong password or an unknown email gets the one generic message", async ({ page }) => {
-    await page.goto("/login");
-    await signInWith(page, PERSONAS.owner.email, "not-the-demo-password");
-    await expect(page.locator("main").getByRole("alert")).toHaveText("Email or password is incorrect.");
-    await signInWith(page, "admin@example.com", DEMO_PASSWORD);
-    await expect(page.locator("main").getByRole("alert")).toHaveText("Email or password is incorrect.");
-    expect(path(page)).toBe("/login");
-  });
-
-  test("the existing personas still sign in with the shared demo password", async ({ page }) => {
-    await signIn(page, "owner");
-    await expect(page).toHaveURL(/\/admin$/);
-    await page.evaluate(() => localStorage.clear());
-    await signIn(page, "receptionist");
-    await expect(page).toHaveURL(/\/admin\/scanner$/);
-    await page.evaluate(() => localStorage.clear());
-    await signIn(page, "memberA");
-    await expect(page).toHaveURL(/\/app$/);
-  });
-});
 
 async function signOutFromAdmin(page: Page) {
   await page.getByRole("button", { name: /^Account: / }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/admin\/login$/);
 }
 
 test.describe("admin shell", () => {
@@ -220,7 +172,7 @@ test.describe("admin shell", () => {
     await expect(page).toHaveURL(/\/admin$/);
     await signOutFromAdmin(page);
     await page.goto("/admin");
-    await expect(page).toHaveURL(/\/login\?next=%2Fadmin$/);
+    await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin$/);
   });
 });
 
@@ -239,7 +191,7 @@ test.describe("member shell", () => {
     await signIn(page, "memberA");
     const open = page.getByRole("button", { name: "Open menu" });
     await open.click();
-    const drawer = page.getByRole("dialog", { name: "Meera Pillai" });
+    const drawer = page.getByRole("dialog", { name: "Sara Shah" });
     await expect(drawer).toBeVisible();
     // Focus stays inside the dialog however far you tab.
     for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
@@ -310,7 +262,7 @@ test.describe("password reset and invites", () => {
 });
 
 test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
-  for (const route of ["/login", "/forgot-password", "/auth/reset?token=x", "/auth/accept-invite?token=x"]) {
+  for (const route of ["/login", "/trainer/login", "/admin/login", "/forgot-password", "/auth/reset?token=x", "/auth/accept-invite?token=x"]) {
     test(`${route} has no violations`, async ({ page }) => {
       await page.goto(route);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -332,7 +284,7 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
 
   test("member shell and drawer", async ({ page }) => {
     await signIn(page, "memberA");
-    await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Meera$/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Sara$/ })).toBeVisible();
     // Home's blocks fade in; scan once they settle (a real violation still fails when the poll times out).
     await expect.poll(() => axeViolations(page)).toEqual([]);
     await page.getByRole("button", { name: "Open menu" }).click();

@@ -9,7 +9,7 @@ import { replaceTo } from "@/features/auth/navigate";
 import type { ActionResult } from "@/lib/result";
 import { FormAlert } from "../../_components/Field";
 import { NewPasswordForm } from "../../_components/NewPasswordForm";
-import { useSearchParam } from "../../_components/use-search-param";
+import { useSearchParam } from "@/features/auth/use-search-param";
 
 type Failure = Extract<ActionResult<never>, { ok: false }>;
 type Problem = { message: string; signIn: boolean };

@@ -22,7 +22,7 @@
       "licenceUrl": "https://unsplash.com/license",
       "usedIn": [
         "Home §7 facilities",
-        "Sign-in screens (desktop photo panel)"
+        "Password reset and invite screens (desktop photo panel)"
       ],
       "placeholder": true
     },
@@ -315,6 +315,30 @@
       "usedIn": [
         "Home §14 blog",
         "Blog draft (placeholder)"
+      ],
+      "placeholder": true
+    },
+    "signInMember": {
+      "src": "/images/signin/member-kick.webp",
+      "alt": "",
+      "author": "Unknown (from the approved Figma design)",
+      "source": "Approved MuscleHub Figma file zTX6ZmzmEANsNFMHAuZK7o (owner-supplied, C-81), node 77:4902 \"Photo · kick (placeholder)\"",
+      "licence": "Not recorded: confirm before launch (FQ-02)",
+      "licenceUrl": "",
+      "usedIn": [
+        "Member sign-in (/login)"
+      ],
+      "placeholder": true
+    },
+    "signInTrainer": {
+      "src": "/images/signin/trainer-coaching.webp",
+      "alt": "",
+      "author": "Unknown (from the approved Figma design)",
+      "source": "Approved MuscleHub Figma file zTX6ZmzmEANsNFMHAuZK7o (owner-supplied, C-81), node 311:38227 \"Photo · Coaching\"",
+      "licence": "Not recorded: confirm before launch (FQ-02)",
+      "licenceUrl": "",
+      "usedIn": [
+        "Trainer sign-in (/trainer/login)"
       ],
       "placeholder": true
     }

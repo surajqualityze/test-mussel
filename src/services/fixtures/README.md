@@ -8,8 +8,8 @@ and pure functions, with no browser APIs and no imports from `src/services/mock`
 |---|---|---|
 | `gym.ts` | Gym, default settings, the public gym profile, **demo opening hours** | Public site (profile), demo store |
 | `plans.ts` | Public plan catalogue (no prices), **demo prices and freeze limits**, a demo preset discount | Public site (`publicPlans`), demo store |
-| `people.ts` | Demo personas, invented member names, fake phone and email helpers | Demo store, mock sign-in |
-| `demo-password.ts` | The one documented demo password (C-53 D1), on its own so website code never reaches it | Mock sign-in, dev tools |
+| `people.ts` | Demo personas (the three C-84 role accounts and two supporting personas), invented member names, fake phone and email helpers | Demo store, mock sign-in |
+| `demo-password.ts` | The demo passwords: one per C-84 role account, and the shared one for the other personas (C-53 D1); on their own so website code never reaches them | Mock sign-in, dev tools |
 | `leads.ts` | Invented leads for the pipeline | Demo store |
 | `exercises.json` | Ten demo exercises (Full Body A and B) in EXERCISE-STARTER-CATALOG's content format; general text, no media, **not reviewed by a trainer** [C-65] | Demo store; source for the Phase 1B seed (C-37) |
 | `workouts.ts` | Workout categories, fixed exercise ids, the two library templates, Member A's plan days, the demo-content label | Demo store |
@@ -24,26 +24,31 @@ owner answers Q-01 and Q-02.
 
 ## Personas
 
-| Persona | Name | Email | Can do |
-|---|---|---|---|
-| Owner | Kavya Iyer | owner.demo@example.com | Everything (owner role) |
-| Receptionist | Arjun Menon | desk.demo@example.com | Desk work (receptionist role) |
-| Member A | Meera Pillai | member.a@example.com | Member app; first member (MH-00001) |
-| Member B | Rahul Desai | member.b@example.com | Member app; second member (MH-00002) |
+| Persona | Name | Email | Password | Signs in at | Can do |
+|---|---|---|---|---|---|
+| Owner (C-84) | Suraj | suraj@musclehub.com | `suraj@123#2027` | `/admin/login` | Everything (owner role) → `/admin` |
+| Receptionist | Arjun Menon | desk.demo@example.com | `demo-password` | `/admin/login` | Desk work (receptionist role) → `/admin/scanner` |
+| Trainer (C-84) | Bharat | bharat@musclehub.com | `bharat@123` | `/trainer/login` | Trainer Portal (trainer role) → `/trainer` |
+| Member A (C-84) | Sara Shah | sara@musclehub.com | `sara@123` | `/login` | Member app; first member (MH-00001) → `/app` |
+| Member B | Rahul Desai | member.b@example.com | `demo-password` | `/login` | Member app; second member (MH-00002) → `/app` |
 
-Every persona signs in with the shared demo password **`demo-password`** (`DEMO_PASSWORD` in
-`demo-password.ts`, kept out of `people.ts` so the website's enquiry code never carries it; C-53, C-57 E7). Members who accept an invite in the demo use the same password: the password
-they choose is checked and then discarded. No password is ever stored.
+The three role accounts use the passwords the owner chose (C-84, `demoPasswordFor()` in
+`demo-password.ts`); every other persona and invited member uses the shared **`demo-password`**
+(`DEMO_PASSWORD`, C-53 D1). They live apart from `people.ts` so the website's enquiry code never
+carries them (C-57 E7). Members who accept an invite in the demo use the shared password: the
+password they choose is checked and then discarded. No password is ever stored.
 
-`/login` shows the Owner's demo sign-in (`owner.demo@example.com` with the shared demo password) for
-testers (C-80; it replaced a separate demo admin alias).
+Each account signs in only on its own screen: mock sign-in refuses the wrong one with `FORBIDDEN`
+before any session starts, and the screen links to the right one.
 
-**There is no real security**: anyone can sign in as any persona, and the demo session sits in
-`localStorage` where browser dev tools can change it.
+**These are public demo values, not secrets, and this is not security.** The passwords sit in
+client-side code, anyone can sign in as any persona, and the demo session sits in `localStorage`
+where browser dev tools can change it. Never reuse these credentials anywhere real. Phase 1B
+replaces mock sign-in with Supabase Auth behind the same `AuthService` contract.
 
 ## Fictional data rules
 
-- Phones are in the reserved fake range `+91 90000 0xxxx`; emails end in `@example.com`.
+- Phones are in the reserved fake range `+91 90000 0xxxx`; emails end in `@example.com`, except the three C-84 role accounts on `@musclehub.com`, which the demo never emails.
 - Names are invented. QR tokens use the real format (`mh1_` + 43 base64url characters) but come
   from a fixed seed, so they are not secret.
 - Never enter real personal data into the demo.

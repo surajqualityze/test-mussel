@@ -3,9 +3,10 @@
 // shapes the UI: the demo session lives in the browser and protects nothing (C-36, C-37).
 
 import type { PermissionKey } from "@/lib/permissions/keys";
+import { canUsePortal } from "@/lib/auth/portals";
 import type { Session } from "@/types/domain/identity";
 
-export type Surface = "admin" | "app";
+export type Surface = "admin" | "app" | "trainer";
 
 /** A shell route and the permission it needs (null: any staff member, or any member). */
 export interface RouteRule {
@@ -22,24 +23,34 @@ export type Access =
   /** A member whose membership record is inactive: only the notice (AU-3, C-53 D7). */
   | { kind: "inactive" };
 
-const isStaff = (s: Session) => s.staffRoles.length > 0;
+/** Owner and reception use the admin; a trainer-only account uses the Trainer Portal (C-84). */
+const isStaff = (s: Session) => canUsePortal(s, "admin");
+const isTrainer = (s: Session) => canUsePortal(s, "trainer");
 /** An inactive member signs in with `memberId: null` but keeps a member status. */
 const isInactiveMember = (s: Session) => s.memberId === null && s.memberStatus !== null;
 const hasMemberSide = (s: Session) => s.memberId !== null || isInactiveMember(s);
 
 /**
- * Where a user lands after sign-in. Owner → Overview; other staff → Scanner, their primary tool
- * (the screen says "coming soon" until F7); members → the app. Staff win for a dual-role user.
+ * Where a user lands after sign-in. Owner → Overview; reception → Scanner, their primary tool
+ * (the screen says "coming soon" until F7); trainers → the Trainer Portal; members → the app.
+ * Staff win for a dual-role user.
  * shortcut: no dual-role chooser (AUTHENTICATION §3): no demo persona is both; add it with one.
  */
 export function homeFor(session: Session): string {
   if (session.staffRoles.includes("owner")) return "/admin";
   if (isStaff(session)) return "/admin/scanner";
+  if (isTrainer(session)) return "/trainer";
   return "/app";
 }
 
+const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
+
 export const surfaceOf = (path: string): Surface | null =>
-  path === "/admin" || path.startsWith("/admin/") ? "admin" : path === "/app" || path.startsWith("/app/") ? "app" : null;
+  under(path, "/admin") ? "admin" : under(path, "/app") ? "app" : under(path, "/trainer") ? "trainer" : null;
+
+/** Each surface's own sign-in screen (C-84): members at /login, trainers and staff in their area. */
+export const loginHref = (surface: Surface): string => (surface === "admin" ? "/admin/login" : surface === "trainer" ? "/trainer/login" : "/login");
+export const isLoginPath = (path: string) => path === "/login" || path === "/admin/login" || path === "/trainer/login";
 
 /**
  * A `?next=` value that is safe to send the user to: a same-origin path inside the admin or member
@@ -55,7 +66,7 @@ export function safeNext(next: string | null | undefined): string | null {
   } catch {
     return null;
   }
-  if (url.origin !== "https://musclehub.invalid" || !surfaceOf(url.pathname)) return null;
+  if (url.origin !== "https://musclehub.invalid" || !surfaceOf(url.pathname) || isLoginPath(url.pathname)) return null;
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
@@ -63,11 +74,12 @@ export function safeNext(next: string | null | undefined): string | null {
 export function landingAfterSignIn(session: Session, next: string | null | undefined): string {
   const target = safeNext(next);
   const surface = target && surfaceOf(target);
-  if (target && ((surface === "admin" && isStaff(session)) || (surface === "app" && hasMemberSide(session)))) return target;
+  if (target && ((surface === "admin" && isStaff(session)) || (surface === "trainer" && isTrainer(session)) || (surface === "app" && hasMemberSide(session)))) return target;
   return homeFor(session);
 }
 
-export const loginPath = (next: string) => `/login?next=${encodeURIComponent(next)}`;
+/** The sign-in screen for `next`'s surface, coming back to `next` afterwards. */
+export const loginPath = (next: string) => `${loginHref(surfaceOf(next.split(/[?#]/)[0]!) ?? "app")}?next=${encodeURIComponent(next)}`;
 
 /** The rule for a path: the longest matching `href` (so `/admin/scanner` beats `/admin`). */
 export function ruleFor(path: string, rules: readonly RouteRule[]): RouteRule | null {
@@ -93,6 +105,8 @@ export function accessFor(input: {
 }): Access {
   const { surface, path, session, permissions, rules } = input;
   if (!session) return { kind: "redirect", to: loginPath(`${path}${input.search ?? ""}`) };
+
+  if (surface === "trainer") return isTrainer(session) ? { kind: "allow" } : { kind: "redirect", to: homeFor(session) };
 
   if (surface === "admin") {
     if (!isStaff(session)) return { kind: "redirect", to: homeFor(session) };

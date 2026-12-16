@@ -312,6 +312,117 @@
   --elev-neu: var(--shadow-dark-neu);
 }
 
+/*
+ * ---------- 3.5 White glass (Figma C-81: Member · White glass core + member/*) ----------
+ * Member and Trainer sign-in first (C-84); the member and trainer shells move here in their own
+ * features. Values: DESIGN-TOKENS §2. Dark photo mode only.
+ */
+[data-surface="glass"] {
+  color-scheme: dark;
+  --bg: #060b22; /* core/photo-base */
+  --bg-subtle: rgb(255 255 255 / 0.08);
+  --surface: rgb(255 255 255 / 0.13); /* core/glass */
+  --surface-raised: rgb(255 255 255 / 0.16); /* core/glass-raised */
+  --surface-glass: rgb(255 255 255 / 0.25); /* core/glass-strong */
+  --fg: #ffffff;
+  --fg-muted: rgb(255 255 255 / 0.82); /* core/text-body */
+  --fg-subtle: rgb(255 255 255 / 0.6);
+  --border: rgb(255 255 255 / 0.22); /* core/glass-border-small */
+  --border-strong: rgb(255 255 255 / 0.28); /* core/glass-border */
+  --ring: #ffffff;
+  --accent: #ffffff; /* member/accent: the primary action is white */
+  --accent-hover: rgb(255 255 255 / 0.9);
+  --accent-pressed: rgb(255 255 255 / 0.8);
+  --accent-fg: #0a0a0a; /* core/black */
+  --accent-text: #ffffff;
+  --accent-subtle: rgb(255 255 255 / 0.16);
+  /* Sign-in notes (Figma 22:444, 311:38270, 311:38321): tint 14 %, text per frame. */
+  --status-danger-fg: #f87171;
+  --status-danger-bg: rgb(248 113 113 / 0.14);
+  --status-danger-text: #fecaca;
+  --status-warning-fg: #fbbf24;
+  --status-warning-bg: rgb(251 191 36 / 0.14);
+  --status-warning-text: #fcd34d;
+  /* Member/Glass strong and Member/Glass effect styles (drop + 1 px top highlight). */
+  --elev-glass-strong: 0 24px 48px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  --elev-glass: 0 24px 48px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+/*
+ * ---------- 3.6 Staff console (Figma C-81: Admin, "Minimal Navy & Frosted White") ----------
+ * Admin sign-in first (C-84); the admin shell moves here in its own feature. DESIGN-TOKENS §4.
+ */
+[data-surface="staff"] {
+  color-scheme: light;
+  --bg: #eef2f8;
+  --bg-subtle: #e4eaf3;
+  --bg-inverse: #0e1733; /* navy-900: the sign-in brand panel in both themes */
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-glass: #ffffff; /* admin/glass-subtle (opaque) */
+  --fg: #0e1733;
+  --fg-muted: #4a5570;
+  --fg-subtle: #58637b;
+  --fg-inverse: #eef2f8;
+  --fg-inverse-muted: #a9b3cc;
+  --fg-inverse-tag: #e4eaf3;
+  --border: #e2e7ef;
+  --border-strong: #cbd3e1;
+  --border-input: #848fa6;
+  --border-inverse: #4a5570;
+  --ring: rgb(36 87 197 / 0.9); /* admin/focus */
+  --accent: #0e1733;
+  --accent-hover: #1f2c57;
+  --accent-pressed: #060b22;
+  --accent-fg: #ffffff;
+  --accent-text: #2457c5;
+  --accent-subtle: rgb(36 87 197 / 0.08);
+  --status-success-fg: #166534;
+  --status-success-bg: rgb(21 128 61 / 0.12);
+  --status-warning-fg: #92400e;
+  --status-warning-bg: rgb(180 83 9 / 0.12);
+  --status-danger-fg: #b91c1c;
+  --status-danger-bg: rgb(220 38 38 / 0.1);
+  --status-info-fg: #1d4ed8;
+  --status-info-bg: rgb(37 99 235 / 0.1);
+  --elev-xs: 0 1px 2px rgb(14 23 51 / 0.1); /* Admin/Button */
+  --elev-sm: 0 1px 1px rgb(14 23 51 / 0.1);
+  --elev-md: 0 8px 24px -8px rgb(14 23 51 / 0.1), 0 1px 2px rgb(14 23 51 / 0.1); /* Admin/Card */
+}
+[data-theme="dark"] [data-surface="staff"]:not([data-theme="light"]),
+[data-surface="staff"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #060b22;
+  --bg-subtle: #0b1330;
+  --surface: #0f1838;
+  --surface-raised: #141f45;
+  --surface-glass: #0f1838;
+  --fg: #eef2fa;
+  --fg-muted: #a9b3cc;
+  --fg-subtle: #8a95b0;
+  --border: #22305a;
+  --border-strong: #33437a;
+  --border-input: #5b6b9a;
+  --ring: rgb(143 180 255 / 0.8);
+  --accent: #e6ecf8;
+  --accent-hover: #ffffff;
+  --accent-pressed: #c9d4ea;
+  --accent-fg: #0e1733;
+  --accent-text: #8fb4ff;
+  --accent-subtle: rgb(143 180 255 / 0.14);
+  --status-success-fg: #4ade80;
+  --status-success-bg: rgb(74 222 128 / 0.14);
+  --status-warning-fg: #fbbf24;
+  --status-warning-bg: rgb(251 191 36 / 0.14);
+  --status-danger-fg: #f87171;
+  --status-danger-bg: rgb(248 113 113 / 0.14);
+  --status-info-fg: #60a5fa;
+  --status-info-bg: rgb(96 165 250 / 0.14);
+  --elev-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elev-sm: 0 1px 1px rgb(0 0 0 / 0.4);
+  --elev-md: 0 8px 24px -8px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
 /* Every surface paints its own canvas and text colour. */
 [data-surface],
 [data-tone] {

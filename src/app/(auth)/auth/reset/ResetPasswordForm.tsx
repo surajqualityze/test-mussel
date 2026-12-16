@@ -5,7 +5,7 @@ import Link from "next/link";
 import { resetPassword } from "@/features/auth/data";
 import { FormAlert } from "../../_components/Field";
 import { NewPasswordForm } from "../../_components/NewPasswordForm";
-import { useSearchParam } from "../../_components/use-search-param";
+import { useSearchParam } from "@/features/auth/use-search-param";
 
 /**
  * `/auth/reset?token=…` (AUTHENTICATION §3, C-54, C-55). A link works once and expires after 1 hour;

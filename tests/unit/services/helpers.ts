@@ -9,7 +9,7 @@ import { generateDemoData } from "@/services/mock/seed/generate";
 import { createDemoStore } from "@/services/mock/store/demo-store";
 import { memoryStorage, type KeyValueStorage } from "@/services/mock/store/storage";
 import { validateDemoData } from "@/services/mock/store/validate-import";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { demoPasswordFor } from "@/services/fixtures/demo-password";
 import { personas, type PersonaKey } from "@/services/fixtures/people";
 import { GYM_ID } from "@/services/fixtures/gym";
 import type { IdempotencyKey, IsoInstant } from "@/types/primitives";
@@ -61,7 +61,7 @@ export function demo(options: { storage?: KeyValueStorage; now?: string; session
     clock,
     async signIn(persona) {
       if (persona) await mock.services.auth.signOut();
-      await mock.services.auth.signIn({ email: personas.find((p) => p.key === persona)!.email, password: DEMO_PASSWORD });
+      await mock.services.auth.signIn({ email: personas.find((p) => p.key === persona)!.email, password: demoPasswordFor(personas.find((p) => p.key === persona)!.email) });
     },
   };
 }

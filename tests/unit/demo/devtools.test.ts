@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ServiceError } from "@/lib/errors";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { demoPasswordFor } from "@/services/fixtures/demo-password";
 import { personas, type PersonaKey } from "@/services/fixtures/people";
 import { gymInstant } from "@/services/mock/clock";
 import { createMockServices, MH_MOCK_RUNTIME } from "@/services/mock/index";
@@ -40,7 +40,7 @@ function tab(storage: KeyValueStorage = memoryStorage()) {
     store,
     gymId: () => store.getSnapshot().data.gym.id,
     async signIn(key: PersonaKey) {
-      await mock.services.auth.signIn({ email: personas.find((p) => p.key === key)!.email, password: DEMO_PASSWORD });
+      await mock.services.auth.signIn({ email: personas.find((p) => p.key === key)!.email, password: demoPasswordFor(personas.find((p) => p.key === key)!.email) });
     },
   };
   tabs.push(t);

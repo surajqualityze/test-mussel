@@ -5,10 +5,10 @@ import { collectErrors, pinDemoClock } from "./demo";
 // F4.2.1 Member Home (MEMBER-APPLICATION §4, C-62). The demo clock is pinned to Fri 4 Dec 2026,
 // 10:30 IST, so the seed and every date on screen are the same on every run.
 
-async function signInAsMeera(page: Page) {
+async function signInAsSara(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill("member.a@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("demo-password");
+  await page.getByLabel("Email").fill("sara@musclehub.com");
+  await page.getByLabel("Password", { exact: true }).fill("sara@123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/app$/);
 }
@@ -17,13 +17,13 @@ test.beforeEach(async ({ context }) => pinDemoClock(context));
 
 test("Home answers: am I active, have I checked in, what's my workout, how consistent am I", async ({ page }) => {
   const errors = collectErrors(page);
-  await signInAsMeera(page);
+  await signInAsSara(page);
   const main = page.locator("main");
 
-  await expect(main.getByRole("heading", { level: 1, name: "Good morning, Meera" })).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
   await expect(main.getByText("Friday, 4 December")).toBeVisible();
 
-  // Exact figures for Meera on the pinned clock, worked out from the seed in
+  // Exact figures for Sara on the pinned clock, worked out from the seed in
   // tests/unit/member/home-figures.test.ts (C-62 review).
   const today = main.getByRole("region", { name: "Today" });
   await expect(today.getByText("Quarterly", { exact: true })).toBeVisible();
@@ -64,7 +64,7 @@ test("Home answers: am I active, have I checked in, what's my workout, how consi
 
 test("Home has no accessibility violations and no sideways scroll at 360 px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await signInAsMeera(page);
+  await signInAsSara(page);
   await expect(page.getByRole("region", { name: "Consistency" }).getByText("Gym streak")).toBeVisible();
   await expect(page.locator("main [class*=\"animate-pulse\"]")).toHaveCount(0); // every block has loaded
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);

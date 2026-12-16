@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ServiceError } from "@/lib/errors";
 import { ok, toActionResult, toFailure, type ActionResult } from "@/lib/result";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { demoPasswordFor } from "@/services/fixtures/demo-password";
 import { personas, type DemoPersona, type PersonaKey } from "@/services/fixtures/people";
 import { getBrowserMockServices, ignoredMockUrlOptions } from "@/services/mock";
 import { LATENCY_PRESETS, type Faults, type Latency, type LatencyPreset } from "@/services/mock/runtime/context";
@@ -204,12 +204,12 @@ export function useHydrated(): boolean {
 
 // Commands ---------------------------------------------------------------------------------------
 
-/** Signs in as a persona with the documented demo password (C-53 D1), like the real login screen. */
+/** Signs in as a persona with its demo password (C-53 D1, C-84), like the real sign-in screens. */
 export function signInAs(key: PersonaKey): Promise<ActionResult<Session>> {
   const persona = personas.find((p) => p.key === key)!;
   return toActionResult(async () => {
     await mock().services.auth.signOut();
-    return mock().services.auth.signIn({ email: persona.email, password: DEMO_PASSWORD });
+    return mock().services.auth.signIn({ email: persona.email, password: demoPasswordFor(persona.email) });
   }, "mock");
 }
 

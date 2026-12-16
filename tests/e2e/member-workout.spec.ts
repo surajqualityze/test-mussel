@@ -3,17 +3,18 @@ import { axeViolations } from "./axe";
 import { DATA_KEY, DEMO_NOW, collectErrors, pinDemoClock } from "./demo";
 
 // F4.2.2b Member workout reading screens (C-65). The demo clock is pinned to Fri 4 Dec 2026,
-// 10:30 IST, so Meera's plan starts "today" and nothing has been trained yet (WT-7: Day 1).
+// 10:30 IST, so Sara's plan starts "today" and nothing has been trained yet (WT-7: Day 1).
 
-const MEERA = "member.a@example.com";
-const RAHUL = "member.b@example.com";
-const OWNER = "owner.demo@example.com";
+// Each account signs in on its own screen with its own demo password (C-84; public demo values).
+const SARA = { email: "sara@musclehub.com", password: "sara@123", login: "/login" };
+const RAHUL = { email: "member.b@example.com", password: "demo-password", login: "/login" };
+const OWNER = { email: "suraj@musclehub.com", password: "suraj@123#2027", login: "/admin/login" };
 const NOTICE_KEY = "musclehub:demo-rebuild-notice";
 
-async function signIn(page: Page, email: string, home = /\/app$/) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill("demo-password");
+async function signIn(page: Page, who: { email: string; password: string; login: string }, home = /\/app$/) {
+  await page.goto(who.login);
+  await page.getByLabel("Email").fill(who.email);
+  await page.getByLabel("Password", { exact: true }).fill(who.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(home);
 }
@@ -30,9 +31,9 @@ async function makeOutdated(page: Page) {
 
 test.beforeEach(async ({ context }) => pinDemoClock(context));
 
-test("Meera sees today's plan day, the whole plan, a plan day and an exercise", async ({ page }) => {
+test("Sara sees today's plan day, the whole plan, a plan day and an exercise", async ({ page }) => {
   const errors = collectErrors(page);
-  await signIn(page, MEERA);
+  await signIn(page, SARA);
 
   // The Workout tab is built now: a link in the bottom bar.
   const nav = page.getByRole("navigation", { name: "Primary" });
@@ -115,14 +116,14 @@ test("a plan day that isn't in the member's plan says so", async ({ page }) => {
 });
 
 test("an exercise link that doesn't match the plan says so", async ({ page }) => {
-  await signIn(page, MEERA);
+  await signIn(page, SARA);
   await page.goto("/app/workout/day/not-a-day/exercise/not-an-exercise");
   await expect(page.getByRole("heading", { name: "Exercise not found" })).toBeVisible();
 });
 
 test("a workout in progress shows the resume banner first (WT-1), Resume disabled until logging", async ({ page }) => {
   const errors = collectErrors(page);
-  await signIn(page, MEERA);
+  await signIn(page, SARA);
   await page.goto("/app/workout");
   await expect(page.getByRole("region", { name: "Full Body A" })).toBeVisible();
   // An in-progress workout started 25 minutes before the pinned "now", as if from another device.
@@ -168,7 +169,7 @@ test("a workout in progress shows the resume banner first (WT-1), Resume disable
 
 test.describe("the one-time rebuild notice (C-65)", () => {
   test("members see it after a rebuild until they dismiss it, and never again for that rebuild", async ({ page }) => {
-    await signIn(page, MEERA);
+    await signIn(page, SARA);
     await page.goto("/app/workout");
     await expect(page.getByRole("region", { name: "Full Body A" })).toBeVisible();
     await expect(page.getByText("Demo data was refreshed")).toHaveCount(0);
@@ -209,7 +210,7 @@ test.describe("accessibility", () => {
     // Blocks fade in; each scan polls until they settle (a real violation still fails at the timeout).
     test(`the workout tab, a plan day and an exercise pass axe at ${name}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
-      await signIn(page, MEERA);
+      await signIn(page, SARA);
       await page.goto("/app/workout");
       await expect(page.getByRole("region", { name: "Beginner full body" })).toBeVisible();
       await expect.poll(() => axeViolations(page)).toEqual([]);

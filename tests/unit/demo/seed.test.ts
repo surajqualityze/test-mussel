@@ -59,7 +59,7 @@ describe("seed generator", () => {
         expect(data.members[p.memberIndex].status).toBe("active");
       }
     }
-    expect(data.staff.map((s) => s.role).sort()).toEqual(["owner", "receptionist"]);
+    expect(data.staff.map((s) => s.role).sort()).toEqual(["owner", "receptionist", "trainer"]);
   });
 
   it("uses only fictional contact details", () => {

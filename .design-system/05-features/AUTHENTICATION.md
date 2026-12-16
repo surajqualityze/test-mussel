@@ -16,8 +16,9 @@ Anonymous (sign-in pages), Member, Receptionist, Owner, Trainer (P2). Owner mana
 4. Invite expiry 7 days [A-18]; **Resend invite** issues a new link (old invalid).
 
 ### Sign in
-`/login`: email, password, "Forgot password?" → on success:
-- Staff only → `/admin`; member only → `/app`; both (e.g., owner who also trains) → chooser remembered in a cookie, switchable from the profile menu.
+Each role has its own screen [C-84]: `/login` (members, Figma 22:408), `/trainer/login` (trainers, 311:38226) and `/admin/login` (owner and reception, 200:7724). An account used on another role's screen is refused before any session starts, with a note linking to its own screen (Figma 311:38321); a protected page sends a signed-out visitor to the sign-in screen of that surface. Each screen: email, password, "Forgot password?" → on success:
+- Owner/reception → `/admin` (reception `/admin/scanner`); trainer → `/trainer`; member → `/app`; both (e.g., owner who also trains) → chooser remembered in a cookie, switchable from the profile menu.
+- **Phase 1A (C-84):** sign-in is the mock `AuthService` in the browser with public demo credentials (`src/services/fixtures/README.md`). It is **not security-grade authentication**: values are in client code and the session can be edited in dev tools. Never reuse them; Phase 1B swaps in Supabase Auth behind the same contract.
 - Next-path preservation (`?next=/admin/scanner`), validated as a same-origin relative path.
 
 ### Password reset

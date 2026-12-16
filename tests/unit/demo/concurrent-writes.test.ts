@@ -9,7 +9,7 @@
 // Real-browser versions of these tests come with the F2e.5 Playwright suite.
 
 import { describe, expect, it } from "vitest";
-import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
+import { demoPasswordFor } from "@/services/fixtures/demo-password";
 import { personas } from "@/services/fixtures/people";
 import { createMockServices } from "@/services/mock/index";
 import { LATENCY_PRESETS } from "@/services/mock/runtime/context";
@@ -61,7 +61,7 @@ async function twoTabs() {
   const a = tab(race.storage);
   const b = tab(shared);
   const owner = personas.find((p) => p.key === "owner")!;
-  await b.services.auth.signIn({ email: owner.email, password: DEMO_PASSWORD }); // the session key is shared
+  await b.services.auth.signIn({ email: owner.email, password: demoPasswordFor(owner.email) }); // the session key is shared
   a.store.getSnapshot();
   b.store.getSnapshot();
   return { shared, race, a, b };

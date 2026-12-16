@@ -6,6 +6,10 @@
 export const appRoles = ["owner", "receptionist", "trainer"] as const;
 export type AppRole = (typeof appRoles)[number];
 
+/** The sign-in screen used: each role signs in on its own screen (C-84). */
+export const portals = ["member", "trainer", "admin"] as const;
+export type Portal = (typeof portals)[number];
+
 export const memberStatuses = ["active", "inactive"] as const;
 export type MemberStatus = (typeof memberStatuses)[number];
 

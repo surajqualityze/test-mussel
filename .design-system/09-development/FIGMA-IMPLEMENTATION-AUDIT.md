@@ -119,3 +119,21 @@ Each step changes `tokens.css`/`globals.css` and every screen of that surface at
 - No visual diff was run between the running app and Figma; the comparison is token- and component-level.
 - Photography: the member design needs photos that do not exist under C-03 (FQ-02). Building the member restyle before that answer risks a second restyle.
 - Changing the member navigation (FQ-04) touches approved, committed F4 work.
+
+## 9. Demo sign-in screens (C-84, 2026-12-16)
+
+Implemented from Figma: member `/login` (22:408, error 22:444), trainer `/trainer/login` (311:38226, error 311:38270, not-a-trainer 311:38321), admin `/admin/login` (200:7724). New scoped tokens, only on these screens for now: `[data-surface="glass"]` (Member/Trainer White glass, DESIGN-TOKENS §3–4) and `[data-surface="staff"]` (Admin navy, light and dark, DESIGN-TOKENS §4), the `text-glass-*` and `text-adm-*` type scales and `shadow-glass(-strong)`. The member shell and admin shell keep their current tokens until their own restyle steps (§7). Photos are the Figma images (nodes 77:4902, 311:38227), registered as placeholders with no recorded licence (FQ-02).
+
+Measured at 393×852 against the frames: member card top 337 px (Figma 339), card height 485 (≈483), heading 30/300, labels 14/500, inputs 54 px, button 52 px; trainer brand row y 74 (74), panel top ≈349 (347).
+
+Deviations (business or accessibility rules win, C-83):
+
+- Trainer field label "Email", not "Username or email": the auth contract is email only.
+- Inputs render at 16 px on touch devices (TYPOGRAPHY: no iOS zoom); Figma draws 14.
+- The device status bar and home indicator are not drawn.
+- A "Demo data" badge sits in each header row (AC-FDS-03); not in Figma.
+- Admin: input border `#848FA6` (3:1 contrast) instead of border-strong; brand-panel subtitle `#A9B3CC` instead of `#58637B` (fails contrast on navy); demo chips use the component padding (≥31 px targets) instead of the frame's squeezed 43 px row; box title "Demo: …" instead of "Prototype: …".
+- Persona names Suraj and Bharat are single names, as the owner gave them.
+- Tablet and desktop layouts for member and trainer sign-in, and phone/tablet for admin, are adaptations: Figma has no such frames. Member and trainer: full-screen photo with a centred 420 px card from 768 px; admin: navy panel on top below 1024 px, side by side from 1024 px.
+
+Not checked: Figma Present-mode interactions; dark-mode admin against a Figma dark frame (none exists for 200:7724).

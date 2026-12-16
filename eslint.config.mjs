@@ -121,7 +121,15 @@ const eslintConfig = defineConfig([
   {
     // The sign-in screens and the app shells use demo data, so they show the "Demo data" badge
     // (AC-FDS-03, C-57 E5). They still reach data only through feature data layers.
-    files: ["src/app/(auth)/**", "src/app/(admin)/admin/(shell)/**", "src/app/(admin)/admin/_components/**", "src/app/(member)/**"],
+    files: [
+      "src/app/(auth)/**",
+      "src/app/(signin)/**",
+      "src/app/(trainer)/**",
+      "src/app/(admin)/admin/login/**",
+      "src/app/(admin)/admin/(shell)/**",
+      "src/app/(admin)/admin/_components/**",
+      "src/app/(member)/**",
+    ],
     rules: { "no-restricted-imports": restrictedImports([dataLayerBan, gsapBan, demoPasswordBan]) },
   },
   {
@@ -133,6 +141,12 @@ const eslintConfig = defineConfig([
   {
     files: ["tests/**"],
     rules: { "no-restricted-imports": restrictedImports([gsapBan]) },
+  },
+  {
+    // The Member and Trainer screens use Plus Jakarta Sans from Figma (TYPOGRAPHY, C-81), loaded
+    // only here; everything else keeps Geist.
+    files: ["src/lib/fonts/plus-jakarta.ts"],
+    rules: { "no-restricted-imports": ["error", { patterns: [supabaseBan] }] },
   },
   {
     // Contracts and domain types are permanent and framework-free (FRONTEND-DATA-STRATEGY §7):
