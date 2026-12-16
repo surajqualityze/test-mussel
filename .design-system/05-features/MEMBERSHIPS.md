@@ -36,6 +36,13 @@ Active membership → **Freeze** → start (≥ today; owner may backdate ≤ 7 
 ### Cancel (owner)
 **Cancel** → reason → confirmation (type the member code). Membership becomes `cancelled` from now (status immediately cancelled; history kept). Refunds are a separate action in Payments [A-27]. Cancelled memberships don't block new sales (exclusion constraint ignores them).
 
+### Resume, change plan, requests (Milestone 2, 2026-12-17)
+- **Resume** ends an active pause early (last paused day, days returned, new expiry, reason); part of `memberships.freeze` within limits.
+- **Change plan** (owner): one atomic `plan_change`: the current plan ends on D, the new one starts D + 1; no proration, price difference for reference only; validation rules 1–10 and blocked states (C-97, C-98, C-100, C-103…C-105).
+- **Requests**: a view inside Memberships for pause and transfer requests from the member app. Pause: Approve opens Pause pre-filled, or Decline with a reason. Transfer: Approve or Decline with a note only (C-95).
+- "Sell" is labelled **Assign membership**; start up to 90 days ahead (C-102).
+Details: [Milestone 2 design](../../docs/superpowers/specs/2026-12-16-owner-member-registration-design.md) §7–§10.
+
 ### Plans (owner)
 Settings → Plans: list with drag sort; create/edit name, description, duration (months 1/3/6/12 or custom months/days), price (empty = "Ask at reception"), freeze limits, preset discounts, website visibility, features (bullets), highlight flag, active toggle. Editing never alters existing memberships [A-20]. A plan with sales can be deactivated, not deleted.
 

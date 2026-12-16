@@ -31,11 +31,12 @@ Legend: ✓ granted · ✗ denied · S = self only (enforced by RLS on member ow
 |---|---|---|---|---|
 | `members.view` | ✓ | ✓ | A | S |
 | `members.create` | ✓ | ✓ | ✗ | ✗ |
-| `members.edit` (contact, photo, emergency) | ✓ | ✓ | ✗ | S (limited: phone, emergency contact, photo) |
+| `members.edit` (name, email, contact, photo, emergency; C-92) | ✓ | ✓ | ✗ | S (C-88: photo, gender, DOB, phone, address, emergency contact; never name or email) |
+| `members.reset_password` (issue a new temporary password; C-92, C-94) | ✓ | ✓ | ✗ | ✗ |
 | `members.view_staff_notes` | ✓ | ✓ | A | ✗ |
 | `members.deactivate` | ✓ | ✗ | ✗ | ✗ |
 | `members.anonymize` | ✓ | ✗ | ✗ | ✗ |
-| `members.invite` (send/resend invite) | ✓ | ✓ | ✗ | ✗ |
+| `members.invite` (staff accounts only; members get a temporary password at creation, C-86) | ✓ | ✓ | ✗ | ✗ |
 | `members.export` | ✓ | ✗ | ✗ | ✗ |
 | `qr.print` (view another member's QR to print) | ✓ | ✓ | ✗ | S (own QR) |
 | `qr.regenerate` | ✓ | ✓ (reason required) | ✗ | ✗ |

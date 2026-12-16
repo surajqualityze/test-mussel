@@ -9,6 +9,8 @@ Register and maintain member records, issue member IDs and QR credentials, and g
 Owner (all incl. deactivate, anonymise, export), Receptionist (create, edit, invite, QR print/regenerate), Member (view/edit limited own fields), Trainer P2 (view assigned).
 
 ## 3. User flows
+> **Milestone 2 (C-91…C-99, 2026-12-17):** Add member creates the **account first**: full name*, email*, phone (optional) and an **App access** temporary password; other details sit under "More details (optional)"; the one-time credentials screen follows. The profile gains a **Security** tab (password state, reset, owner deactivate/reactivate). See the [Milestone 2 design](../../docs/superpowers/specs/2026-12-16-owner-member-registration-design.md) §5–§11; it supersedes the Create form sections below.
+
 - **Create:** [USER-JOURNEYS J-2](../01-product/USER-JOURNEYS.md). Form sections: Identity (full name*, phone*, email, DOB, gender), Emergency contact, Address, Photo (camera capture on tablets via `<input type="file" accept="image/*" capture="user">`), Notes (staff). Duplicate check runs as you type phone/email and shows "Possible duplicate: Arjun Mehta MH-00042 (same phone)".
 - **Search:** global ⌘K and the Members page search (name, phone, `MH-` code, email); results within 200 ms of typing stop.
 - **Filter:** status (active/inactive), membership status (active, grace, expiring, expired, frozen, none), plan, balance due, joined date range, last visit (> 14 days = "at risk").

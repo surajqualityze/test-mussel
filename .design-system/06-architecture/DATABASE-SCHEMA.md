@@ -62,7 +62,7 @@ member_status       : active | inactive
 invite_status       : not_invited | invited | accepted
 duration_unit       : month | day
 discount_kind       : percent | amount
-adjustment_kind     : freeze | freeze_end_early | extension | shift | cancel
+adjustment_kind     : freeze | freeze_end_early | extension | shift | cancel | plan_change   -- plan_change: C-98, C-100
 payment_kind        : payment | refund | reversal | waiver
 payment_method      : cash | upi | bank_transfer | other
 scan_method         : qr | manual_search
@@ -235,6 +235,7 @@ Constraints:
 - `check (end_date >= start_date)`, `check (effective_end_date >= end_date)` (early unfreeze can reduce the effective end, but never below `end_date`).
 - **No overlaps:** `exclude using gist (member_id with =, daterange(start_date, effective_end_date, '[]') with &&) where (cancelled_at is null)`.
 - Indexes: `(gym_id, member_id, start_date desc)`, `(gym_id, effective_end_date) where cancelled_at is null` (expiring lists).
+- `changed_from_id uuid null` → the membership a `plan_change` ended (C-98).
 - No UPDATE grants. Changes go through functions that also write `membership_adjustments`.
 
 ### `membership_adjustments` (append-only)
@@ -246,6 +247,7 @@ Constraints:
 | related_adjustment_id | uuid null | `freeze_end_early` → the freeze it shortens; `shift` → the adjustment that caused it |
 | days_delta | int not null | + extends, − shortens |
 | reason | text not null | |
+| previous_value, new_value | jsonb null | `plan_change`: plan, dates, days surrendered, reference price difference (C-98) |
 | created_by, created_at | | |
 
 ### Derived status (SQL function, not a column)

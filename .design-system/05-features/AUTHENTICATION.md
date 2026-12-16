@@ -10,7 +10,7 @@ Anonymous (sign-in pages), Member, Receptionist, Owner, Trainer (P2). Owner mana
 
 ## 3. User flows
 ### Member invitation [C-12]
-> **Superseded for members by C-86 (2026-12-16):** staff set a temporary password at creation; the member replaces it and gives Q-04 consent at first sign-in, then may complete their profile (skippable). See [member first-login design](../../docs/superpowers/specs/2026-12-16-member-first-login-design.md). The invite steps below remain for staff accounts until revisited.
+> **Superseded for members by C-86 (2026-12-16):** staff set a temporary password at creation; the member replaces it and gives Q-04 consent at first sign-in, then may complete their profile (skippable). See [member first-login design](../../docs/superpowers/specs/2026-12-16-member-first-login-design.md). The invite steps below remain for staff accounts until revisited. **Temporary-password lifecycle (C-94, C-99):** Issued → Expired (7 days if unused) / Replaced (reset) / Revoked (deactivation); shown once on the staff credentials screen, never stored in plaintext; reset by owner or receptionist (`members.reset_password`). See the [Milestone 2 design](../../docs/superpowers/specs/2026-12-16-owner-member-registration-design.md) §5.
 
 1. Staff create the member (email required for an invite) → **Send invite** (default on).
 2. Server action checks `members.invite`, calls Supabase Auth admin `inviteUserByEmail(email, { data: { gym_id, member_id }, redirectTo: /auth/accept-invite })`, sets `members.user_id`, `invite_status = invited`.
