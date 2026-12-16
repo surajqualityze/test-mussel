@@ -1,5 +1,7 @@
 # Typography
 
+> **Figma sync (2026-12-16, C-81):** the Member App and Trainer Portal use **Plus Jakarta Sans** (300/400/500/600), not Geist; Admin and website keep Geist / Geist Mono. Exact Figma text styles: [DESIGN-TOKENS §6](DESIGN-TOKENS.md). The *Member app scale* and *Admin scale* tables below are the **implemented, pre-Figma** scales (current code) and are superseded by DESIGN-TOKENS §6.1–6.2 when those surfaces are migrated. Numeric rules, the website scale and the text-animation rules below still apply. One rule is kept over Figma: inputs render at ≥ 16 px on touch devices (Figma draws 14) to avoid iOS zoom.
+
 ## Families
 
 | Family | Role | Loading |

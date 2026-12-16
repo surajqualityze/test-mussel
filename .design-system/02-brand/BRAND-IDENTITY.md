@@ -1,5 +1,7 @@
 # Brand Identity
 
+> **Figma sync (2026-12-16):** in Figma the Member and Trainer sign-in screens use an "MH" brand mark and the Admin uses a navy "M" tile; no lime logo dot appears outside the website. Whether the lime dot (C-20) stays on the apps is open (FQ-01 in [FIGMA-DESIGN-INVENTORY](../03-design-system/FIGMA-DESIGN-INVENTORY.md)).
+
 > No final logo exists [C-03]. This document defines the brand's character and an interim wordmark so the product can ship. Replace the wordmark when the real logo arrives, and keep the rules.
 
 ## Name

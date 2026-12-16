@@ -1,5 +1,7 @@
 # Glassmorphism and Neumorphism
 
+> **Figma sync (2026-12-16, C-81):** glass is now experience-specific. **Member/Trainer:** white glass is the card material itself (13% base, 16% raised, 20% floating, 25% strong; drawer and sheets 35%), with Figma effect styles *Glass small / Glass / Glass strong* (DESIGN-TOKENS §2, §7.1); this replaces the "glass is not a card style" rule for those two experiences. **Admin:** solid surfaces everywhere; a light frost (blur 6–8, 96–97% opaque) only on floating layers (dropdowns, notifications panel, modals, drawers, phone sheets); **no neumorphism** (§6 below is retired for the Figma admin). The tokens in §2 are the implemented, pre-Figma values. The readability, fallback (reduced transparency, increased contrast, no `backdrop-filter`) and max-three-blurred-layers rules still apply to every experience.
+
 Glass is a **material for layers that float over content**. It is not a card style. Neumorphism is a **subtle tactile hint** on a few admin tiles. Both are subordinate to readability.
 
 ## 1. Where glass is allowed

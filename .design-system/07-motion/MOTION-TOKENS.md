@@ -1,5 +1,7 @@
 # Motion Tokens
 
+> **Figma sync (2026-12-16, C-81):** the Member motion board in Figma (68:4642) specifies durations not yet tokenised here: drawer 280 ms, streak expand 320 ms, check-in check 400 ms, card flip 480 ms, milestone sparks 600 ms, each with a reduced-motion fallback ([DESIGN-TOKENS §9](../03-design-system/DESIGN-TOKENS.md)). Map to the nearest token below or add tokens when the screen is built.
+
 Defined once in `src/lib/motion/tokens.ts` (TS for Motion/GSAP) and as CSS custom properties (for CSS transitions). Components import tokens; no inline magic numbers.
 
 ## Durations

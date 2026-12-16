@@ -1,5 +1,7 @@
 # Responsive Design
 
+> **Figma sync (2026-12-16, C-81):** Figma design widths: Member 393 (phone only, no tablet/desktop frames, FQ-03); Trainer 393, tablet 1194 × 834 and 834 × 1194, desktop 1440 (schedule only); Admin 1440, 768, 390 with the behaviour in [DESIGN-TOKENS §8](DESIGN-TOKENS.md) (rail 768–1279, off-canvas menu and lists-not-tables below 768, drawers become bottom sheets). Scanner 1194 × 834. Screen coverage per width: [SCREEN-FIGMA-MAP](../09-development/SCREEN-FIGMA-MAP.md).
+
 Breakpoints and containers are defined in [SPACING-AND-LAYOUT](SPACING-AND-LAYOUT.md). This document defines **behaviour** per experience.
 
 ## Strategy

@@ -32,3 +32,6 @@ Unresolved items. **Do not build behaviour that depends on an open question** be
 | Q-26 | Who is the **Super admin** (platform operator) and what may they do (provision gyms, support access with consent)? | Platform permissions, audit | Provisioning and consented support only; every action audited; no data browsing | Roadmap 0 | Owner |
 | Q-27 | What happens to the remaining **Phase 1A** milestones (F4.2.2b awaiting review, then F4.2.3–F11) once the architecture is approved? | Order of work; avoids building screens twice | Nothing starts without approval; recommended: approve F4.2.2b, then backend Phase 0; Trainer Portal built directly on the backend ([DECISION-SUMMARY](DECISION-SUMMARY.md)) | Roadmap 0 | Owner |
 | Q-28 | A trainer **leaves or is suspended** while members hold active packages: transfer, pause or refund? | Members' paid sessions; trainer offboarding | No automatic action; owner handles case by case (recommended: owner transfers to another trainer, balance unchanged, member notified) | Roadmap 4–5 | Owner |
+
+> **Design questions from the Figma sync (2026-12-16):** FQ-01…FQ-15 live in [FIGMA-DESIGN-INVENTORY §6](../03-design-system/FIGMA-DESIGN-INVENTORY.md). Most urgent: FQ-02 (member photography under C-03) and FQ-04 (member dock + drawer vs the built 5-tab bar).
+

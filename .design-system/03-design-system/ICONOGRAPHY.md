@@ -1,5 +1,7 @@
 # Iconography
 
+> **Figma sync (2026-12-16, C-81):** Figma draws its own icon sets: Member/Trainer **24 px** line icons (56 components, `Icon/*`, e.g. home, workouts, qr, apps, flame, snowflake) and Admin **20 px** icons (51 components, `Admin/Icon/*`). They follow Lucide's grid and names closely; implement them with the matching Lucide icon (rule below) and add a custom icon only where no Lucide equivalent exists. Sizes: Member 24 (20 inside 44 px circles), Admin 20.
+
 ## Library
 
 **Lucide** (`lucide-react`) only. Tree-shaken named imports (`import { Dumbbell } from "lucide-react"`). No second icon set; custom icons are drawn on Lucide's 24 px grid, 2 px stroke, round caps and joins, and stored in `src/components/icons/`.

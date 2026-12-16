@@ -5,25 +5,26 @@
 > **Architecture (C-31…C-33):** Supabase is the confirmed *future* backend but is **deferred**. The current phase has no Supabase packages, clients, migrations or env vars, and the app must run without it ([FRONTEND-DATA-STRATEGY](06-architecture/FRONTEND-DATA-STRATEGY.md)); demo data lives in browser `localStorage`, and nothing (website included) launches to production before Phase 1B. Next.js lives at the **repository root** with code in `src/` ([PROJECT-STRUCTURE](08-engineering/PROJECT-STRUCTURE.md)). **pnpm only** (pnpm 10, Node.js 22 LTS): never npm or yarn. Decisions C-31…C-39.
 > **Spelling (C-79, 2026-12-11):** the brand is **MuscleHub** (it replaces "Mussel Hub", C-01). Domain `musclehub.com`. Code, spec and Figma were renamed on 2026-12-11. Only the GitHub repository (`test-mussel`) and the local folder (`mussel-hub`) keep the old name. Any other "Mussel Hub" you find is a leftover; rename it.
 > **Stage A (2026-12-11):** the owner confirmed the Trainer Portal as a fourth experience and the rules C-66…C-77 (usernames, booking confirmation, 12-hour cancellation, earnings visibility, deactivated packages, product separation, QR security, server-side authority). Architecture proposals SA-01…SA-12 (database, app shape, ledger, booking constraints, rotating QR, no Redis) **await owner approval**; no implementation starts before it. See [DATABASE-COMPARISON](06-architecture/DATABASE-COMPARISON.md), [ADRs](06-architecture/adr/README.md), [IMPLEMENTATION-ROADMAP](09-development/IMPLEMENTATION-ROADMAP.md).
-> **Last updated:** 2026-12-11
+> **Figma design-system sync (2026-12-16) [C-81]:** Figma is now the visual source of truth. The Member App (White glass), Trainer Portal and Admin Dashboard (Minimal Navy & Frosted White) were audited from the Figma file and documented in [DESIGN-TOKENS](03-design-system/DESIGN-TOKENS.md), [FIGMA-DESIGN-INVENTORY](03-design-system/FIGMA-DESIGN-INVENTORY.md), [COMPONENT-LIBRARY](03-design-system/COMPONENT-LIBRARY.md), [FIGMA-IMPLEMENTATION-AUDIT](09-development/FIGMA-IMPLEMENTATION-AUDIT.md) and [SCREEN-FIGMA-MAP](09-development/SCREEN-FIGMA-MAP.md). Documentation only: code still uses the earlier tokens until each surface is migrated in its milestone. Open design questions FQ-01…FQ-15 are in the inventory.
+> **Last updated:** 2026-12-16
 
 This directory is the **single source of truth** for building MuscleHub, a gym management and fitness tracking platform with **four** connected experiences sharing one backend, one identity system and one data model [C-75]:
 
 | Experience | Primary device | Visual direction | Doc |
 |---|---|---|---|
 | Public marketing website | All, SEO-critical | White editorial, black contrast bands, lime accent | [PUBLIC-WEBSITE](04-experiences/PUBLIC-WEBSITE.md) |
-| Member fitness application | Phone (mobile-first PWA) | Dark black/deep-teal, cyan highlights, glass nav | [MEMBER-APPLICATION](04-experiences/MEMBER-APPLICATION.md) |
+| Member fitness application | Phone (mobile-first PWA) | White glass over cinematic navy photos, white accent, Plus Jakarta Sans (Figma; code still teal/cyan) | [MEMBER-APPLICATION](04-experiences/MEMBER-APPLICATION.md) |
 | Trainer Portal [C-66] | Phone-first, tablet and desktop layouts | Member App's dark photo language: navy base, blue/warm ambient light, white glass cards, floating tab bar; dark only | [TRAINER-APPLICATION](04-experiences/TRAINER-APPLICATION.md) |
-| Owner / staff admin dashboard | Desktop-first, works on tablet/phone | Neutral SaaS surfaces, lime accent, light + dark | [ADMIN-DASHBOARD](04-experiences/ADMIN-DASHBOARD.md) |
+| Owner / staff admin dashboard | Desktop-first, works on tablet/phone | Minimal Navy & Frosted White: pale blue-grey canvas, solid white cards, navy primary, Geist, light + dark (Figma; code still neutral/lime) | [ADMIN-DASHBOARD](04-experiences/ADMIN-DASHBOARD.md) |
 
-> **Known visual-direction gap (not changed here):** the Figma Member App uses "White Glass" over dark photos and the Figma Admin was restyled to "Minimal Navy & Frosted White" (pending owner review). The rows above still describe the earlier tokens (C-20). Reconciling them is a design decision for the owner, logged as a Stage A risk; tokens are not changed in this update.
+> **Visual-direction gap resolved in the spec (2026-12-16):** the table now follows Figma [C-81]. *Superseded note, kept for history: the rows above described the earlier tokens (C-20) while Figma had moved to White Glass and Minimal Navy; reconciling them was a Stage A risk.* The code migration is tracked in [FIGMA-IMPLEMENTATION-AUDIT](09-development/FIGMA-IMPLEMENTATION-AUDIT.md).
 
 ## How to read this
 
 1. Start with [DECISIONS-LOG](01-product/DECISIONS-LOG.md): every confirmed decision, every assumption and every open question in one place. **If a document and the decisions log disagree, the decisions log wins**, and the document is a bug.
 2. Read [PRODUCT-OVERVIEW](01-product/PRODUCT-OVERVIEW.md) and [PRODUCT-REQUIREMENTS](01-product/PRODUCT-REQUIREMENTS.md).
 3. Before touching data access, read [FRONTEND-DATA-STRATEGY](06-architecture/FRONTEND-DATA-STRATEGY.md) (current phase). Before backend work (Phase 1B), read [DATABASE-SCHEMA](06-architecture/DATABASE-SCHEMA.md) and [AUTHORIZATION-AND-PERMISSIONS](06-architecture/AUTHORIZATION-AND-PERMISSIONS.md).
-4. Before touching the UI, read [DESIGN-PRINCIPLES](03-design-system/DESIGN-PRINCIPLES.md), [COLOR-TOKENS](03-design-system/COLOR-TOKENS.md) and [TYPOGRAPHY](03-design-system/TYPOGRAPHY.md).
+4. Before touching the UI, read [DESIGN-PRINCIPLES](03-design-system/DESIGN-PRINCIPLES.md), [DESIGN-TOKENS](03-design-system/DESIGN-TOKENS.md) (Figma values), [COMPONENT-LIBRARY](03-design-system/COMPONENT-LIBRARY.md), [COLOR-TOKENS](03-design-system/COLOR-TOKENS.md) and [TYPOGRAPHY](03-design-system/TYPOGRAPHY.md), then find the screen's frames in [SCREEN-FIGMA-MAP](09-development/SCREEN-FIGMA-MAP.md).
 5. Follow [IMPLEMENTATION-PLAN](09-development/IMPLEMENTATION-PLAN.md) and update [PROGRESS-TRACKER](09-development/PROGRESS-TRACKER.md) as work lands.
 
 ## Labels used in every document
@@ -56,6 +57,9 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
 │   ├── DESIGN-REFERENCES.md       what we take from each of the 10 references
 │   └── CONTENT-PLACEHOLDERS.md    placeholder assets and copy rules
 ├── 03-design-system/
+│   ├── DESIGN-TOKENS.md           Figma-synced token reference (all experiences)
+│   ├── FIGMA-DESIGN-INVENTORY.md  what exists in Figma, per experience; open design questions FQ-xx
+│   ├── COMPONENT-LIBRARY.md       Figma component specs (Member, Trainer, Admin, shared)
 │   ├── DESIGN-PRINCIPLES.md
 │   ├── COLOR-TOKENS.md
 │   ├── TYPOGRAPHY.md
@@ -125,6 +129,8 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
     ├── IMPLEMENTATION-ROADMAP.md  Stage B phases 0–7 (proposed)
     ├── DEVELOPMENT-PHASES.md      1A frontend → 1B backend → launch
     ├── ACCEPTANCE-CRITERIA.md     cross-module release gate
+    ├── FIGMA-IMPLEMENTATION-AUDIT.md  code vs Figma tokens and components
+    ├── SCREEN-FIGMA-MAP.md        every screen → Figma frames, priority, build order
     └── PROGRESS-TRACKER.md
 ```
 

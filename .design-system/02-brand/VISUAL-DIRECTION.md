@@ -1,5 +1,7 @@
 # Visual Direction
 
+> **Figma sync (2026-12-16, C-81):** the approved Figma dialects replace §2 and §3 below. **Member App:** "White glass over cinematic athlete photos" (navy `#060B22`, white glass cards, white accent, green only for live, orange only for streaks, Plus Jakarta Sans). **Trainer Portal:** the same language with navy + blue/warm ambient light instead of photos. **Admin:** "Minimal Navy & Frosted White" (pale blue-grey canvas, solid white cards r20, navy primary, slate/cyan charts, Geist). The website (§1) is unchanged. "Every dialect shares Geist" no longer holds for Member/Trainer. Details: [FIGMA-DESIGN-INVENTORY](../03-design-system/FIGMA-DESIGN-INVENTORY.md). §2 and §3 are kept as history of the earlier direction.
+
 One brand, three dialects. Every dialect shares Geist, the spacing scale, the radius scale, the motion tokens and the icon set. They differ in surface, accent and density.
 
 ## 1. Website: "Editorial daylight"

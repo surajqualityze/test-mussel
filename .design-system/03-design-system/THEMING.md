@@ -1,5 +1,7 @@
 # Theming
 
+> **Figma sync (2026-12-16, C-81):** the scope model stays. Figma adds a fourth app scope, `[data-surface="trainer"]` [Proposed], inheriting the member mapping plus `trainer/*` tokens (dark only). Admin keeps light + dark (Figma collection *Admin* has both modes). The *What changes between admin light and dark* table below describes the pre-Figma lime admin; the Figma values are in [DESIGN-TOKENS §4](DESIGN-TOKENS.md).
+
 ## Model
 
 Two orthogonal attributes on a wrapping element:

@@ -28,8 +28,16 @@ Tab bar: **Home · Clients · Schedule · Workouts · Profile**. Tablet uses a r
 ## Member-side counterparts
 Member App drawer item **My trainer** and PT screens: trainer card, package and balance, bookings (Pending / Confirmed / Cancelled late), plan recommendations to accept or decline. The Member App never shows "Assigned by" a trainer for a plan the member didn't accept [C-67].
 
-## Visual
-Member App language, not Admin tokens. Contrast tokens `member/warning-on-tint` and `member/danger-on-tint` are used on tinted chips (Phase 7 contrast pass: 0 failures of 4,457 checked texts against the dark base; photo highlights not measured).
+## Visual (Figma, synced 2026-12-16 [C-81])
+Member App language, not Admin tokens. Tokens: [DESIGN-TOKENS §2–3](../03-design-system/DESIGN-TOKENS.md); components: [COMPONENT-LIBRARY §2–3](../03-design-system/COMPONENT-LIBRARY.md); screens: [SCREEN-FIGMA-MAP §2](../09-development/SCREEN-FIGMA-MAP.md).
+
+- **Canvas:** navy `#060B22` with two radial ambient lights (`trainer/ambient-blue` `#2457C5` 42%, `trainer/ambient-warm` `#FF8A3D` 10%); no photo behind screens.
+- **Material and type:** Member white glass and Plus Jakarta Sans text styles. Sheets are near-solid `trainer/sheet` (`#0C1433` 96%) over a 62% navy scrim, unlike the member's 35% glass sheets.
+- **Colour jobs:** category accents `trainer/cat-*` only on session counts and dots; `trainer/info` chips for neutral notices; pending bookings amber-outlined (`member/warning`).
+- **Layout:** phone 393 with 16 px gutters and a floating 5-tab bar (361 × 64, selected tab white); tablet (1194 × 834, 834 × 1194) and desktop (1440) use an 82 px rail (radius 32) with columns (desktop schedule: day column 680 + requests column 592).
+- **Components:** Member Button, Chip, Icon button, Text field, Toggle, Toast reused; new Tab bar, Slot (Available, Selected, Booked, Unavailable, Pending), Package card, Client card, Duration selector.
+
+Contrast tokens `member/warning-on-tint` and `member/danger-on-tint` are used on tinted chips (Phase 7 contrast pass: 0 failures of 4,457 checked texts against the dark base; photo highlights not measured).
 
 ## Acceptance criteria
 - [ ] AC-TRX-01: A trainer account can open only `/trainer/*`; `/admin/*` and other members' data return 403/redirect; checked on the server, not only in navigation.

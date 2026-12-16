@@ -1,5 +1,7 @@
 # Spacing and Layout
 
+> **Figma sync (2026-12-16, C-81):** the 4 px scale and breakpoints below match Figma. Figma-specific layout values (member 393 frame and 16 gutters, member dock and drawer, trainer tab bar and rail, admin floating sidebar 264/72 inset 12 r20, top bar 64, content 1128, drawer 440, modal 560, table rows) are in [DESIGN-TOKENS §1 and §8](DESIGN-TOKENS.md) and supersede the *Shell dimensions* rows for the member bottom nav / FAB and the admin sidebar/top bar/slide-over where they differ.
+
 ## Spacing scale (4 px base)
 
 | Token | px | Token | px |

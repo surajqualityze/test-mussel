@@ -26,6 +26,7 @@ Surface: `data-surface="member"` (dark only, v1) · Primary reference 5; supplem
 | `/app/achievements`, `/app/notifications`, `/app/announcements` | Drawer destinations |
 
 ## 3. Shell
+> **Figma (2026-12-16):** the approved design replaces the tab bar and QR FAB with a dock + App Drawer and changes the shell's visuals (§7). Until FQ-04 is answered, the shell below remains the built behaviour.
 - **Top bar** (56 px + safe area): menu (drawer) left; screen title or greeting; right: notifications bell, and on Home a **"Today ⌄"** scope chip where relevant (ref 5). Transparent at top, glass after scroll with edge blur.
 - **Content:** single column, 16 px gutters, cards radius 20, 12–16 px gaps; bottom padding clears the nav.
 - **Bottom nav + QR FAB:** [COMPONENT-SYSTEM §3](../03-design-system/COMPONENT-SYSTEM.md).
@@ -69,8 +70,16 @@ Loading: skeletons per block; each block loads independently (Suspense boundarie
 - **Attendance:** month calendar with credited days filled cyan (closed days hatched), list of sessions (date, in, out, duration, status: "Completed", "Auto checked out at closing", "Inside now"). Summary: visits this month, average duration (completed visits only), gym streak.
 - **Profile:** photo, name, code, contact (editable fields per MM-5), weekly goal, notification preferences, privacy (download my data, Phase 2 delete request), app version, sign out.
 
-## 7. Visual language
-Tokens: [COLOR-TOKENS §3.2](../03-design-system/COLOR-TOKENS.md). Hero numbers dot-matrix/mono; segmented bars and capsules for progress; thin cyan line charts; photography blurred behind hero cards only; everything else solid teal surfaces. No lime except the logo dot [C-20].
+## 7. Visual language (Figma, approved: "White glass", synced 2026-12-16 [C-81])
+Figma section **MEMBER APP** (16:54), approved overview 93:4917–96:4935, visual direction board 68:4691, motion board 68:4642. Tokens: [DESIGN-TOKENS §2, §6.1, §7.1](../03-design-system/DESIGN-TOKENS.md); components: [COMPONENT-LIBRARY §2](../03-design-system/COMPONENT-LIBRARY.md); screens: [SCREEN-FIGMA-MAP §1](../09-development/SCREEN-FIGMA-MAP.md).
+
+- **Canvas:** navy `#060B22` with a full-bleed, blue-graded athlete photo behind every screen and a lower-half navy scrim (30% → 70%). Until licensed photos exist (C-03) the fallback is open (FQ-02).
+- **Material:** white glass cards, 13% base / 16% raised / 20% floating / 25% strong (drawer and sheets 35%), heavy background blur, 1 px white border (22–28%), 1 px inner highlight. Radii 18–32 (cards 20–24, Home hero and drawer 32, sheets 28 top corners).
+- **Colour jobs:** white is the accent (primary buttons are white pills with black text and a trailing black arrow circle); green `#3DFF6E` only for live states; orange `#FF8A3D` only for streaks; amber/red for warning/danger with dedicated on-tint text colours. One accent per region; one glow per screen at most.
+- **Type:** Plus Jakarta Sans. Screen titles Light 300 / 30 px, often mixed with a SemiBold word ("Your **schedule**"); stats SemiBold 44/36/24; body Regular 14; overlines uppercase +8%.
+- **Data:** white for met, 20% white track for not yet, dashed for partial; no categorical chart colours.
+- **Navigation (Figma):** floating dock (Launcher · current-section pill · QR) and a glass App Drawer with six primary tiles (Home, Workouts, Progress, Attendance, Membership, Profile) plus Personal training, Exercise library, Workout history, Streaks & milestones, Settings. This differs from §2–3 (5-tab bar + QR FAB, already built); which one ships is open (FQ-04).
+- **Superseded wording, kept for history:** "Hero numbers dot-matrix/mono; segmented bars and capsules for progress; thin cyan line charts; photography blurred behind hero cards only; everything else solid teal surfaces. No lime except the logo dot [C-20]." This describes the implemented pre-Figma code.
 
 ## 8. PWA
 - `manifest.webmanifest`: name "MuscleHub", short_name "MuscleHub", `start_url: /app`, `display: standalone`, `background_color: #050B0C`, `theme_color: #050B0C`, icons 192/512 + maskable, shortcuts: "Show my QR" (`/app/card`), "Start workout".

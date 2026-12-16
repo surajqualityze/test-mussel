@@ -1,5 +1,7 @@
 # Data Visualization
 
+> **Figma sync (2026-12-16, C-81):** chart colours now differ by experience. **Admin:** slate base series (`chart-slate`) with the current/selected period in cyan (`chart-4`); lines cyan with a 10% cyan area; donuts navy, muted blue, cyan, light blue; progress teal (`chart-5`); heatmap navy ramp `heat-0…5`; horizontal grid only ([DESIGN-TOKENS §4](DESIGN-TOKENS.md)). **Member:** white for met, faint white track (20%) for not yet, dashed for partial; no categorical colours. The validated palettes in §1 are the implemented, pre-Figma values; form choice, mark, interaction, accessibility and state rules below still apply.
+
 Rules for every chart in the member app and admin. Built with **Recharts**, wrapped in our own chart components so the rules are applied once. Method follows the `dataviz` skill: pick the form first, assign colour by job, validate, apply mark specs, add hover, then an accessibility pass.
 
 ## 1. Validated categorical palettes

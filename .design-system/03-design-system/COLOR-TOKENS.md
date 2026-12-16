@@ -1,5 +1,7 @@
 # Color Tokens
 
+> **Figma sync (2026-12-16, C-81):** Figma is the visual source of truth. The target colour values for the Member App, Trainer Portal and Admin Dashboard are in [DESIGN-TOKENS](DESIGN-TOKENS.md) (White glass for Member/Trainer, Minimal Navy & Frosted White for Admin). The layer model below (primitives → semantic → surface scopes, no raw colours in components) still applies. §1 teal/cyan primitives, §3.2 (member), §3.3–3.4 (admin), §5 (elevation, neumorphism) and the member/admin chart palettes describe the **implemented, pre-Figma** values: they stay accurate for the current code until each surface is migrated ([FIGMA-IMPLEMENTATION-AUDIT](../09-development/FIGMA-IMPLEMENTATION-AUDIT.md)), then they are replaced. §3.1 (website) matches Figma.
+
 Three layers:
 
 1. **Primitives:** raw palette steps (`--lime-400`). Never referenced by components.

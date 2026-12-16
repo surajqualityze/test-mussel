@@ -8,6 +8,7 @@ Surface: `data-surface="admin"`, light and dark [C-20] · References 9–10 · D
 3. Every action is permission-checked and auditable.
 
 ## 2. Navigation (sidebar groups)
+> **Figma (2026-12-16):** grouping and labels differ in the approved design; see §6 *Navigation in Figma* and FQ-14. Permissions below are unchanged.
 
 | Group | Items | Visible to |
 |---|---|---|
@@ -67,11 +68,23 @@ All values come from `admin_overview` and report functions ([BUSINESS-ANALYTICS]
 - **Empty states** with a single next action (e.g., "No plans yet. Create your first plan").
 - **Confirmation:** AlertDialog for destructive or financial actions; type-to-confirm for refunds > ₹10,000, cancellations, QR regeneration and anonymisation.
 
-## 6. Visual language
-Neutral layered surfaces, minimal borders, soft shadows (light) / lighter surfaces (dark), restrained neumorphism on KPI tiles, glass only for top bar, palette and slide-over chrome ([GLASSMORPHISM](../03-design-system/GLASSMORPHISM.md)). Lime marks primary actions, selection and the "now" indicator; status colours are separate. One hero visual per page. Charts per [DATA-VISUALIZATION](../03-design-system/DATA-VISUALIZATION.md).
+## 6. Visual language (Figma: "Minimal Navy & Frosted White", synced 2026-12-16 [C-81])
+Figma section **GYM ADMIN DASHBOARD** (16:63), design-system board 288:38141, components 239:10258 (light) and 271:33277 (dark). Tokens: [DESIGN-TOKENS §4, §6.2, §7.2](../03-design-system/DESIGN-TOKENS.md); components: [COMPONENT-LIBRARY §4](../03-design-system/COMPONENT-LIBRARY.md); screens: [SCREEN-FIGMA-MAP §3](../09-development/SCREEN-FIGMA-MAP.md).
+
+- **Mood:** bright, solid, quiet; about 80% white and pale blue-grey (`#EEF2F8` canvas), 15% navy and dark neutral, 5% blue/cyan/teal highlight. Every element has a job; no decoration, gradients, glows or ambient blobs.
+- **Surfaces:** solid white cards, radius 20, 1 px border + the *Card* shadow (1 px contact + one wide 10% navy shadow). Frost (blur 6–8, 96–97% opaque) only on floating layers: dropdowns, notifications panel, modals, drawers, phone sheets. No neumorphism.
+- **Actions:** one solid navy primary per view (radius 10; hover navy-700); secondary white with `border-strong`; ghost text-only; destructive solid red, never navy. Dark mode: primary turns `#E6ECF8` with navy text.
+- **Selection:** soft blue `accent-soft` for active nav items and selected segments; links and "View →" in `accent-text` blue.
+- **Overview hero:** one dark navy band per Overview (today's unique visitors as a dot-matrix count + hourly check-ins bars, cyan for today, slate for the average).
+- **Charts:** slate base series with cyan for the current period; cyan lines with a 10% area; teal progress; navy heatmap ramp; horizontal grid only.
+- **Type:** Geist and Geist Mono; page title 32, KPI values 28, card titles 18, body 14; sentence-case labels, uppercase only for table headers and sidebar group labels.
+- Light and dark themes both designed (dark frames per module).
+- **Superseded wording, kept for history:** "Neutral layered surfaces, minimal borders, soft shadows (light) / lighter surfaces (dark), restrained neumorphism on KPI tiles, glass only for top bar, palette and slide-over chrome. Lime marks primary actions, selection and the "now" indicator; status colours are separate. One hero visual per page." This describes the implemented pre-Figma code.
+
+**Navigation in Figma (differs from §2, FQ-14):** Owner sidebar groups Front desk (Overview, QR Scanner, Attendance) · People (Members, Leads, Staff, Trainers) · Business (Memberships, PT packages, Payments, Expenses, Reports & Analytics) · Content (Exercise Library, Workout Plans) · System (Notifications, Audit History, Gym Settings). Receptionist: Overview (operational), QR Scanner, Attendance, Members, Leads, Memberships (lookup, sell, renew), Payments (record only, no totals); its footer says owner pages are blocked on the server and a direct link shows the 403 page. Permissions in §2 are unchanged; only grouping and labels follow Figma once FQ-14 is confirmed.
 
 ## 7. Responsive
-[RESPONSIVE-DESIGN §Admin](../03-design-system/RESPONSIVE-DESIGN.md). The reception tablet in landscape is a first-class layout for Scanner, Members and Record payment.
+[RESPONSIVE-DESIGN §Admin](../03-design-system/RESPONSIVE-DESIGN.md). The reception tablet in landscape is a first-class layout for Scanner, Members and Record payment. Figma (board §8): **1440** floating 264 px sidebar (inset 12, radius 20) + 12-column content 1128 px, full tables; **768** 72 px icon rail, 2-column KPI grid, fewer table columns, 440 px drawers inside the viewport; **390** top bar with off-canvas menu, lists instead of tables, full-width primary action, KPI tiles without icons, drawers become bottom sheets (max height viewport − 48). Scanner frames are 1194 × 834.
 
 ## 8. Acceptance criteria
 - [ ] AC-ADM-01: Every module page renders correctly in light and dark (visual regression), with no hardcoded colours.

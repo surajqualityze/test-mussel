@@ -1,5 +1,7 @@
 # Component System
 
+> **Figma sync (2026-12-16, C-81):** what each component looks like per experience (anatomy, sizes, variants, states, tokens) is now specified from Figma in [COMPONENT-LIBRARY](COMPONENT-LIBRARY.md). This document keeps the engineering rules (shadcn base, states, focus ring, touch targets, locations). Where a visual value below (button radius and heights, member bottom nav + QR FAB, admin slide-over) differs from COMPONENT-LIBRARY, COMPONENT-LIBRARY wins once the surface is migrated.
+
 **Foundation:** shadcn/ui (Radix primitives, copied into the repo) restyled with our semantic tokens. We do **not** install other UI kits. A shadcn component is added only when a screen needs it (Ponytail).
 
 Every component:
