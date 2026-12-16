@@ -10,6 +10,8 @@ Anonymous (sign-in pages), Member, Receptionist, Owner, Trainer (P2). Owner mana
 
 ## 3. User flows
 ### Member invitation [C-12]
+> **Superseded for members by C-86 (2026-12-16):** staff set a temporary password at creation; the member replaces it and gives Q-04 consent at first sign-in, then may complete their profile (skippable). See [member first-login design](../../docs/superpowers/specs/2026-12-16-member-first-login-design.md). The invite steps below remain for staff accounts until revisited.
+
 1. Staff create the member (email required for an invite) → **Send invite** (default on).
 2. Server action checks `members.invite`, calls Supabase Auth admin `inviteUserByEmail(email, { data: { gym_id, member_id }, redirectTo: /auth/accept-invite })`, sets `members.user_id`, `invite_status = invited`.
 3. Member opens the email (Resend-delivered, MuscleHub branded) → `/auth/accept-invite` → sets password (min 10 chars, strength meter, HIBP leaked check) → accepts privacy terms and health-data consent (Q-04) → `invite_status = accepted`, `health_consent_at` set → lands on `/app` with a 3-card welcome (QR card, today's workout, install app).

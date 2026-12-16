@@ -26,9 +26,9 @@ DataTable (server-side), columns: member (avatar + name + code), phone, plan, va
 |---|---|
 | MM-1 | `member_code` = `MH-` + 5-digit zero-padded sequence per gym; generated in-transaction; never reused; immutable [C-13]. |
 | MM-2 | QR credential created with the member. |
-| MM-3 | Phone required (E.164 +91 default); email optional but required for app access. |
+| MM-3 | ~~Phone required; email optional.~~ **Superseded by C-87:** full name, email and temporary password required; phone optional (E.164 +91 default). |
 | MM-4 | Members are never hard-deleted [A-19]. |
-| MM-5 | Member self-edit limited to phone, emergency contact, photo (name/DOB changes via reception). |
+| MM-5 | ~~Member self-edit limited to phone, emergency contact, photo.~~ **Superseded by C-88:** members edit photo, gender, DOB, phone, address, emergency contact; name and email read-only for members. |
 | MM-6 | Staff notes never visible to the member. |
 | MM-7 | Anonymisation: requires no open attendance session; replaces name with "Anonymised member", nulls PII (phone included, never a placeholder number [C-54]) and photo, revokes QR, deletes Auth user, keeps financial/attendance rows. |
 
