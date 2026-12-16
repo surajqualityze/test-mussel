@@ -132,6 +132,7 @@ Locked fields show a lock icon, no Edit control, and on the Edit profile screen:
 5. Home → avatar → Profile view (email locked) → **Edit** → Edit profile → **Save changes** → Profile view + "Profile updated" toast.
 6. Dock menu → Membership tile → Membership details. A prototype variable `membershipState` (active / expiring / expired / upcoming / paused / none) swaps the variant, so "owner assigns membership → member sees it" is demonstrated by switching from **none** to **active**.
 7. Membership → Pause / Transfer → existing request sheets → Requested. No path leads to a purchase or upgrade.
+8. Final QA additions (2026-12-16, no decision change): Gender and Relationship open option sheets with a selected tick; Date of birth opens a calendar sheet (month back/forward, year grid, a "Today" view with future days disabled, range 1 Jan 1920 to today). First-visit Home shows new-member empty states ("Your fitness journey starts here.", "Your first gym visit will appear here.", 0-day streak, a Getting started checklist); the regular Home 23:519 is unchanged. Tapping Confirm on Set password and Phone on Complete profile shows the validation states. The prototype control covers all 7 states, Inactive included.
 
 Frames go in a new section **"Member · First login & profile"** on the Product Screens page, next to the existing member auth frames, at 393 × 852 like the existing member frames.
 
