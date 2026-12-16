@@ -8,14 +8,14 @@ Supabase is **deferred** [C-31]. In the current phase (Phase 1A, frontend) the r
 
 ```
 mussel-hub/                          ← repository root = Next.js project root
-├── .design-system/                  this documentation (source of truth). Local only, git-ignored [C-40]
-├── .claude/                         Claude Code project settings. Local only, git-ignored [C-40]
+├── .design-system/                  this documentation (source of truth). Version controlled [C-82; C-40 superseded]
+├── .claude/                         Claude Code project settings (`settings.json` tracked; `settings.local.json` ignored)
 ├── public/                          static assets served at /
 ├── src/                             all application code (see §2)
 ├── tests/                           Vitest unit/contract tests and Playwright e2e (see §3)
 ├── scripts/                         repo scripts (e.g. check-placeholders.ts, check-lockfiles.ts)
 ├── supabase/                        (Phase 1B) config.toml, migrations/, seed/, functions/, tests/. Does not exist in Phase 1A
-├── AGENTS.md / CLAUDE.md            agent pointers to .design-system, browser-support policy, pnpm-only rule. Local only, git-ignored [C-40]
+├── AGENTS.md / CLAUDE.md            agent pointers to .design-system, browser-support policy, pnpm-only rule, Git workflow. Version controlled [C-82; C-40 superseded]
 ├── components.json                  shadcn/ui config (aliases point into src/)
 ├── next.config.ts
 ├── tsconfig.json                    "paths": { "@/*": ["./src/*"] }
@@ -29,7 +29,7 @@ mussel-hub/                          ← repository root = Next.js project root
 ├── vitest.config.ts  playwright.config.ts
 ├── .github/workflows/ci.yml         pnpm CI (§5)
 ├── .env.example                     variable names only (§6)
-└── .gitignore                       .env* (except .env.example), other lockfiles, build/test output, and the local-only items above
+└── .gitignore                       .env* (except .env.example), other lockfiles, build/test output, `.claude/settings.local.json` and the design reference images
 ```
 
 There's no root `app/`, `components/`, `lib/` or `styles/`. All of them live under `src/`.

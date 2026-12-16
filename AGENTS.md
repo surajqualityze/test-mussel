@@ -8,6 +8,18 @@
 - **Browser support:** Baseline Widely available (`.design-system/08-engineering/PERFORMANCE.md`).
 - **Engineering rules:** Ponytail rules in `.design-system/08-engineering/CODING-STANDARDS.md` §1. End every change summary with what was skipped, not checked, and risks.
 
+## Git workflow (permanent, C-82)
+- **Main only.** All work happens on `main`; no feature, development or temporary branches. Never force-push, rewrite history or hard-reset.
+- **One verified feature per commit**, conventional message (`feat(member): implement app drawer`, `docs(design-system): …`). A feature is committed only when it matches Figma, its interactions work, responsive behaviour is verified, relevant tests pass and the staged diff holds only that feature. Never commit broken or half-built work: keep it and report the blocker.
+- **Commit and push without asking.** After each verified commit, push to `origin/main` and check that local `HEAD` equals `origin/main`. Routine commits and pushes need no permission (owner, 2026-12-16).
+- **`.design-system/`, `AGENTS.md`, `CLAUDE.md` and `.claude/settings.json` are version controlled** (C-40 superseded). Spec and design-system updates are committed like code. Only `.claude/settings.local.json` and the reference images stay local.
+
+## Design and delivery rules (permanent)
+- **Figma is the visual source of truth** (C-81): https://www.figma.com/design/zTX6ZmzmEANsNFMHAuZK7o. Reproduce frames pixel-accurately: assets, crops, fonts, sizes, weights, line heights, colours, gradients, glass, shadows, borders, radii, spacing, icons, navigation, overlays, motion and states. No substitute images, fonts, icons, layouts, approximate colours or shadcn defaults; no redesign without the owner's approval. Start from `.design-system/09-development/SCREEN-FIGMA-MAP.md` and `03-design-system/DESIGN-TOKENS.md`, then recheck the frame in Figma. If a frame or asset can't be accessed, report the exact reference instead of inventing one. Compare screenshots with Figma before calling a screen done (C-83).
+- **Responsive on phone, tablet and desktop for every experience** (Member, Trainer, Admin, Website) (C-83). Use Figma's responsive frames first; where none exists, adapt with the design-system rules without changing the visual identity. Check at least 360×800, 390×844, 430×932, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080 for overflow, navigation, drawers, stacking, wrapping, cropping, forms, touch targets, modals, scroll and sticky elements.
+- **Business rules win over visuals.** If Figma conflicts with a documented product rule, follow the rule and log the conflict.
+- **Backend is deferred until the whole frontend is done** (C-31, C-83): every Member, Trainer, Admin and Website screen, responsive layouts, mock auth and E2E flows first.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

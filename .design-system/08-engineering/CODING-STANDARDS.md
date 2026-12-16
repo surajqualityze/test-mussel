@@ -10,14 +10,14 @@ Adopted from `dietrichgebert/ponytail` (the "laziest senior dev" ruleset), appli
 6. **Shortcuts are labelled:** `// shortcut: <the limit>, <when to upgrade>`; collected by review.
 7. **Comments say why**, in one line.
 8. **Never cut:** validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything specified here.
-9. **Every PR description ends** with what was skipped or not checked and any risk.
+9. **Every change report ends** with what was skipped or not checked and any risk (commit body or session report; there are no PRs under C-82).
 
 ## 2. Repository, tooling and data access
 - **pnpm only** [C-33]: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm add <pkg>`, `pnpm dlx <cli>`. Never use `npm`, `npx` or `yarn`. Never commit `package-lock.json` or `yarn.lock`. Commit `pnpm-lock.yaml` with every dependency change.
 - **Layout** [C-32]: Next.js at the repository root; application code in `src/`; import via `@/` (→ `src/`). No nested app folders ([PROJECT-STRUCTURE](PROJECT-STRUCTURE.md)).
 - **Data access** [C-31, C-35]: UI reaches data only through the feature data layer (`src/features/<feature>/data.ts`), which sits on the `src/services` contracts. Never touch `localStorage` outside `src/services/mock/`. Never read browser storage during render; follow the hydration rules ([FRONTEND-DATA-STRATEGY](../06-architecture/FRONTEND-DATA-STRATEGY.md)). No `@supabase/*` imports in Phase 1A. In Phase 1B they are allowed only inside `src/services/supabase/`.
 - **Mock honesty:** mock code lives under `src/services/mock/`, is labelled as such, and is never described in UI copy, PRs or docs as production behaviour.
-- **New dependencies** need a reason in the PR (Ponytail rule 2) and, for UI libraries, a decisions-log entry.
+- **New dependencies** need a reason in the commit message (Ponytail rule 2) and, for UI libraries, a decisions-log entry.
 
 ## 2b. TypeScript
 - `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`.
@@ -64,7 +64,8 @@ Adopted from `dietrichgebert/ponytail` (the "laziest senior dev" ruleset), appli
 Prettier (default + `prettier-plugin-tailwindcss`), ESLint (Next.js config + `@typescript-eslint` strict + `jsx-a11y` + import rules above). CI fails on lint errors and type errors.
 
 ## 8. Git and reviews
-- Branches `feat/…`, `fix/…`, `docs/…`; conventional commit messages.
-- PRs small (< 400 lines changed excluding generated/migrations where possible), linked to a `.design-system` section and its acceptance criteria IDs.
-- PR checklist: acceptance criteria ticked; anti-generic UI review ([DESIGN-PRINCIPLES](../03-design-system/DESIGN-PRINCIPLES.md)) for UI changes; screenshots light/dark (admin); reduced-motion check; `.design-system` updated if behaviour changed; "Skipped / not checked / risks" section.
-- **Documentation first:** if implementation must deviate from this spec, update the spec (and the decisions log) in the same PR.
+- **Main only [C-82]:** no branches and no PRs. Work on `main`, one verified feature per commit, conventional messages (`feat(member): …`, `fix(admin): …`, `docs(design-system): …`), then push straight to `origin/main` and confirm local `HEAD` = `origin/main`. No permission needed for routine commits and pushes; never force-push, rewrite history or hard-reset. *Superseded rule, kept for history: "Branches `feat/…`, `fix/…`, `docs/…`; PRs small (< 400 lines)…"*
+- Commits small and single-purpose, linked in the message body to a `.design-system` section or acceptance criteria IDs where relevant. Never commit broken or partial work.
+- `.design-system/` is version controlled; spec updates are committed like code.
+- Commit checklist (before each feature commit): acceptance criteria ticked; anti-generic UI review ([DESIGN-PRINCIPLES](../03-design-system/DESIGN-PRINCIPLES.md)) for UI changes; screenshots light/dark (admin); reduced-motion check; `.design-system` updated if behaviour changed; "Skipped / not checked / risks" section.
+- **Documentation first:** if implementation must deviate from this spec, update the spec (and the decisions log) in the same commit.

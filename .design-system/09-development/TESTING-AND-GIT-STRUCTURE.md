@@ -1,5 +1,7 @@
 # Testing and Git structure
 
+> **Git workflow (2026-12-16, C-82):** main-only. One verified feature per commit, pushed straight to `origin/main`; no branches or PRs. `.design-system/` is tracked. As of 2026-12-16 the repository has exactly one branch, `main` (local and remote).
+
 Audited 2026-12-11. What test code exists, where it lives, what Git tracks and what it ignores. Test strategy and the Phase 1B plan are in [TESTING](../08-engineering/TESTING.md).
 
 ## 1. Summary
