@@ -353,5 +353,46 @@ New components in 239:10258: Admin/Credentials card 473:52942, Admin/Change summ
 
 Builder calls: at 390, tall sheets are drawn at full height (the frame shows the scrolled sheet) rather than clipped; change-summary rows stack (previous over → new). At 768, history and request tables drop the least important column (Sold by, Details).
 
-Present mode tested 2026-12-17: Add member → credentials → tick → Done → Security; Security → reset → member-specific credentials; Membership tab → Change plan → after-change history, Freeze, back; Memberships → Requests → drawer → pre-filled Pause. Not done: the prototype **role variable** (owner and receptionist are separate frames instead); wiring covers the 1440 frames only; dark variants deferred (C-91).
+Present mode tested 2026-12-17: Add member → credentials → tick → Done → Security; Security → reset → member-specific credentials; Membership tab → Change plan → after-change history, Freeze, back; Memberships → Requests → drawer → pre-filled Pause. Wiring covers the 1440 frames only; dark variants deferred (C-91). Role switching and the remaining journeys: see §19.
+
+## 19. Final acceptance QA (2026-12-17)
+
+Figma version "Milestone 2 · final acceptance QA (light)" (id 2433899215794254691). Every interaction below was clicked in Figma Present mode; screenshots in `docs/superpowers/qa/2026-12-17-milestone-2/`. No business rule was added or changed.
+
+**New frames (1440).** Extend: opened 498:58695, reason missing 498:58740, 14 days 498:58816, days out of range 498:58876, results 498:58084 (7 days) and 498:58285 (14 days). Cancel: opened 498:58975, missing fields 498:59017, reason chosen 498:59082, wrong code 498:59133 (478:54806 is the matching-code state), result 498:58486. Transfer: decline without reason 498:59520, reason chosen 498:59568, approved 498:59207, declined 498:59360.
+
+| Journey | Step | Result |
+| --- | --- | --- |
+| Extend | Membership tab → Extend opens with reason empty | Pass |
+| | Extend without a reason → "Choose a reason…", button disabled | Pass |
+| | Days 7 → 14 → 400: end date Sun 21 Feb → Sun 28 Feb 2027; 400 shows "Enter between 1 and 365 days.", button disabled | Pass |
+| | Confirm 14 days → tab shows valid until 28 Feb 2027, history row "Extended 14 days, End 14 Feb → 28 Feb 2027, reason, Ravi · Owner", toast | Pass |
+| Cancel | Confirm with nothing filled → reason and code errors, button disabled | Pass |
+| | Reason chosen, code empty → button disabled | Pass |
+| | Wrong code MH-00024 → "Doesn't match. Type MH-00042 exactly.", disabled | Pass |
+| | Correct code MH-00042 → red Cancel membership enabled | Pass |
+| | Confirm → membership "Cancelled", ends 8 Dec 2026, history "Cancelled" row with reason and actor, header "account active", Assign membership offered | Pass |
+| | Account stays active: Security tab still shows Account status Active | Pass (see limitation 3) |
+| Transfer | Requests → Review on Arjun's transfer → drawer | Pass |
+| | Approve → row Approved "transfer handled at reception", toast "No membership was changed" (C-95) | Pass |
+| | Decline without a reason → "Choose a reason to decline." | Pass |
+| | Reason chosen → Decline → row Declined with reason, toast | Pass |
+| Roles | T toggles owner ↔ receptionist on Directory, Membership tab, Security, Assign, Requests, Deactivated | Pass |
+| | Receptionist: Extend, Change plan, Cancel membership, Deactivate (whole Account access card), Reactivate, custom discount (field and Custom option), Plans catalogue, Export CSV are absent (layout reflows, not disabled); sidebar switches to the Desk set; top bar reads Receptionist | Pass |
+| | Role carries across navigation (Membership tab → Security) | Pass |
+
+**Role switching (prototype).** Collection "Admin · Prototype role": `Role is owner` (boolean) and `Role label` (string). Owner-only elements bind their visibility to `Role is owner`; the Sidebar `Role` variant and the Top bar `Role` text bind to `Role label`. Each owner frame listed above has an On key down T interaction that flips both variables (R is taken by Figma's own Restart). To test: open any of those frames in Present mode as owner, press T for receptionist, press T again for owner. The separate receptionist frames (267:25764, 474:54331, 475:54127, 483:58608) stay as static references.
+
+**Backdate and pause limits.** Neither role sees a control for backdating beyond 7 days or for overriding pause limits on these screens (the Assign start-date hint and the Freeze allowance already show the within-limit path), so there is nothing to hide; the owner-only paths stay as written in §4.
+
+**Responsive QA (768, 390).** Checked: sidebar rail and phone top bar, bottom sheets, credentials, Add member and errors, Security, Membership tab, Assign, Requests list and drawer/sheet, Pause, Resume, Extend, Change plan, Cancel. Fixed in this pass: interactive controls (buttons, filter options, tabs, icon buttons, input boxes) raised to 44 px on all 768 and 390 Milestone 2 frames; profile tabs on phone scroll sideways instead of being cut; request details wrap instead of being truncated; frames and sheets grown where content got taller. A script found no content past the frame edge after the fixes.
+
+**Visual QA.** Text uses Geist and Geist Mono only; the Change summary panel fill was off-token and is now `admin/bg`; new frames reuse existing components (Modal header and footer, Form field, Badge, Table cell, Admin/Toast, Drawer header). No new visual direction.
+
+**Limitations.**
+1. Role switching works on the 1440 owner frames listed; overlays, result frames and the 768/390 frames are drawn as owner (they are not wired).
+2. Form inputs are simulated: each click moves to the next drawn state (7 → 14 → 400 days; empty → wrong → correct code).
+3. Frames reached after a result (for example Security after Cancel) are the shared frames and show the pre-change membership in the header.
+4. Prototype variables reset when Present mode restarts.
+5. Transfer review has no 768/390 frames; dark variants deferred (C-91).
 

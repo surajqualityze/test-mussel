@@ -257,3 +257,4 @@ Tracked with owner and impact in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). Summary: Q
 | 2026-12-17 | C-98, C-99: Milestone 2 consistency pass (plan-change event, validation and audit record; temporary-password guarantees). Conflicts K-1 (MS-3), K-2 (Deactivated frame copy) and K-3 (Sell start-date hint) logged in the spec for the owner; no approved decision changed. |
 | 2026-12-17 | C-100…C-105: owner resolved K-1 (MS-3 `plan_change` exception, MEMBERSHIPS MS-3 amended), K-2, K-3 and the three plan-change calls; Milestone 2 spec final, awaiting approval to start Figma. |
 | 2026-12-17 | Milestone 2 built in Figma (light, 1440/768/390) per the final spec; no decision changed. Frame IDs in the spec §18 and SCREEN-FIGMA-MAP. |
+| 2026-12-17 | Milestone 2 final acceptance QA in Present mode (Extend, Cancel, Transfer, role switching via a prototype variable, 768/390 touch targets); no decision changed. Record in the spec §19. |
