@@ -336,13 +336,13 @@ File zTX6ZmzmEANsNFMHAuZK7o, page Product Screens; Members section 30:3085, Memb
 | 4 Credentials (one-time) | 247:15729, confirmed 473:53008 | 482:56046 | 482:56093 |
 | 5 Header account pill | on the Security frames (#6) | | |
 | 6 Security tab | 474:52781 owner, 474:53295 awaiting, 474:53811 expired, 474:54331 receptionist | 482:56141 | 482:56501 |
-| 7 Reset / issue new / failed | 475:53809, 475:53869, 475:53929 | 482:56713 | 482:56758 |
+| 7 Reset / issue new / failed | 475:53809 Sara, 493:59256 Aarav, 475:53869, 475:53929; reset credentials 493:58963 Sara, 493:59060 Aarav, 493:59158 Rohan (each with a confirmed frame beside it) | 482:56713 | 482:56758 |
 | 8 Edit drawer | 247:15651, email taken 475:53995 | 482:56804 | 482:56848 |
 | 9 Deactivate / Reactivate | 247:15699, 475:53764 | — | 482:57603, 482:57637 |
 | 10 Deactivated | 247:14717 (C-101 copy) | | |
 | 11 Assign membership | 253:17261 (C-102 hint) | 483:56709 | 483:57082 |
 | 12 Membership tab | 246:13467, receptionist 475:54127, after plan change 479:55121 | 482:56893 | 482:57322 |
-| 13 Pause | 255:16913 (unchanged) | 483:58032 | 483:58088 |
+| 13 Pause | 255:16913 (unchanged); pre-filled from a request 493:59306 | 483:58032 | 483:58088 |
 | 14 Resume | 477:54116 | 483:58145 | 483:58210 |
 | 15 Extend | 477:54183 | — | 483:58276 |
 | 16 Change plan | 477:54253; field errors 478:54234; date before start 478:54346; data changed 478:54426; blocked: ended 478:54471, paused 478:54538, pause booked 478:54605, queued renewal 478:54672, not started 478:54739 | — | 483:58337 |
@@ -353,5 +353,5 @@ New components in 239:10258: Admin/Credentials card 473:52942, Admin/Change summ
 
 Builder calls: at 390, tall sheets are drawn at full height (the frame shows the scrolled sheet) rather than clipped; change-summary rows stack (previous over → new). At 768, history and request tables drop the least important column (Sold by, Details).
 
-Not done: the prototype **role variable** (owner and receptionist are separate frames instead); prototype wiring covers the 1440 frames only; Present mode not tested (needs a Figma sign-in in the test browser); dark variants deferred (C-91).
+Present mode tested 2026-12-17: Add member → credentials → tick → Done → Security; Security → reset → member-specific credentials; Membership tab → Change plan → after-change history, Freeze, back; Memberships → Requests → drawer → pre-filled Pause. Not done: the prototype **role variable** (owner and receptionist are separate frames instead); wiring covers the 1440 frames only; dark variants deferred (C-91).
 
