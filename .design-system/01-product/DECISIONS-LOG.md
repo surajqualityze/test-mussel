@@ -258,3 +258,4 @@ Tracked with owner and impact in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). Summary: Q
 | 2026-12-17 | C-100…C-105: owner resolved K-1 (MS-3 `plan_change` exception, MEMBERSHIPS MS-3 amended), K-2, K-3 and the three plan-change calls; Milestone 2 spec final, awaiting approval to start Figma. |
 | 2026-12-17 | Milestone 2 built in Figma (light, 1440/768/390) per the final spec; no decision changed. Frame IDs in the spec §18 and SCREEN-FIGMA-MAP. |
 | 2026-12-17 | Milestone 2 final acceptance QA in Present mode (Extend, Cancel, Transfer, role switching via a prototype variable, 768/390 touch targets); no decision changed. Record in the spec §19. |
+| 2026-12-17 | Milestone 2 owner review corrections: owner paths for backdate >7 days, custom discount and freeze over limit; receptionist blocked states; role switching on 768/390; transfer review at 768/390; post-cancel Overview and Security; no decision changed. Record in the spec §20. |

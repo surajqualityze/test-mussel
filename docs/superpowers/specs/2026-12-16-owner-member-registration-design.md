@@ -378,21 +378,45 @@ Figma version "Milestone 2 · final acceptance QA (light)" (id 24338992157942546
 | | Decline without a reason → "Choose a reason to decline." | Pass |
 | | Reason chosen → Decline → row Declined with reason, toast | Pass |
 | Roles | T toggles owner ↔ receptionist on Directory, Membership tab, Security, Assign, Requests, Deactivated | Pass |
-| | Receptionist: Extend, Change plan, Cancel membership, Deactivate (whole Account access card), Reactivate, custom discount (field and Custom option), Plans catalogue, Export CSV are absent (layout reflows, not disabled); sidebar switches to the Desk set; top bar reads Receptionist | Pass |
+| | Receptionist: Extend, Change plan, Cancel membership, Deactivate (whole Account access card), Reactivate, custom discount field, Plans catalogue, Export CSV are absent (layout reflows, not disabled); sidebar switches to the Desk set; top bar reads Receptionist | Pass |
 | | Role carries across navigation (Membership tab → Security) | Pass |
 
 **Role switching (prototype).** Collection "Admin · Prototype role": `Role is owner` (boolean) and `Role label` (string). Owner-only elements bind their visibility to `Role is owner`; the Sidebar `Role` variant and the Top bar `Role` text bind to `Role label`. Each owner frame listed above has an On key down T interaction that flips both variables (R is taken by Figma's own Restart). To test: open any of those frames in Present mode as owner, press T for receptionist, press T again for owner. The separate receptionist frames (267:25764, 474:54331, 475:54127, 483:58608) stay as static references.
 
-**Backdate and pause limits.** Neither role sees a control for backdating beyond 7 days or for overriding pause limits on these screens (the Assign start-date hint and the Freeze allowance already show the within-limit path), so there is nothing to hide; the owner-only paths stay as written in §4.
+**Backdate and pause limits.** Superseded by §20: the owner now has drawn paths for backdating more than 7 days and for freezing past the plan limit, and the receptionist sees the blocked state.
 
 **Responsive QA (768, 390).** Checked: sidebar rail and phone top bar, bottom sheets, credentials, Add member and errors, Security, Membership tab, Assign, Requests list and drawer/sheet, Pause, Resume, Extend, Change plan, Cancel. Fixed in this pass: interactive controls (buttons, filter options, tabs, icon buttons, input boxes) raised to 44 px on all 768 and 390 Milestone 2 frames; profile tabs on phone scroll sideways instead of being cut; request details wrap instead of being truncated; frames and sheets grown where content got taller. A script found no content past the frame edge after the fixes.
 
 **Visual QA.** Text uses Geist and Geist Mono only; the Change summary panel fill was off-token and is now `admin/bg`; new frames reuse existing components (Modal header and footer, Form field, Badge, Table cell, Admin/Toast, Drawer header). No new visual direction.
 
 **Limitations.**
-1. Role switching works on the 1440 owner frames listed; overlays, result frames and the 768/390 frames are drawn as owner (they are not wired).
+1. Role switching works on the 1440 owner frames listed (extended to 768/390 and result frames in §20); overlays are drawn as owner.
 2. Form inputs are simulated: each click moves to the next drawn state (7 → 14 → 400 days; empty → wrong → correct code).
-3. Frames reached after a result (for example Security after Cancel) are the shared frames and show the pre-change membership in the header.
+3. Fixed in §20: Overview and Security after Cancel now have their own frames.
 4. Prototype variables reset when Present mode restarts.
-5. Transfer review has no 768/390 frames; dark variants deferred (C-91).
+5. Transfer review 768/390 added in §20; dark variants deferred (C-91).
 
+## 20. Owner review corrections (2026-12-17)
+
+Figma version "Milestone 2 · owner review corrections (light)" (id 2433912525891216384). Each interaction below was clicked in Figma Present mode; screenshots 16–37 in `docs/superpowers/qa/2026-12-17-milestone-2/`. No business rule or decision ID changed; the paths follow §4, MEMBERSHIPS MS-7, MS-10 and MS-12.
+
+**1. Owner-only operations: a usable path for each (1440).**
+
+| Operation (permission) | Owner path | Receptionist |
+| --- | --- | --- |
+| Backdate more than 7 days (`memberships.backdate_start`, MS-12) | Assign → Starts on → 513:59889: Mon 23 Nov 2026, "15 days back. Owner only; add a reason below.", Backdate reason field, summary term 23 Nov 2026 – 23 Feb 2027 | Starts on → 513:60038: error "More than 7 days back needs the owner. Pick Tue 1 Dec 2026 or later.", Confirm disabled |
+| Custom discount (`membership.discount.custom`, MS-10) | Assign → Discount → 513:60199: ₹500, Discount reason field, summary "Custom discount −₹500", total ₹3,800 | Discount field absent |
+| Pause beyond plan limits (`memberships.freeze_override_limits`, MS-7) | Freeze → To → 513:60352: 14 days ("7 over this plan's limit"), checked "Override the plan limit (owner only)", Freeze 14 days | To → 513:60418: "Only 7 freeze days left on this plan.", Freeze disabled |
+| Extend, Change plan, Cancel | Membership tab buttons (§19) | Absent |
+
+The Starts on field and the Freeze To field branch on `Role is owner`, so the same click shows the owner path or the blocked state. The Freeze overlay's Cancel, Close and confirm now return to the Membership tab (they used Close overlay, which did nothing when the frame was reached by navigation). Correction to §19: the "Custom" pill in Assign → Plan is a plan tier (Plus/Pro/Elite/Custom), not a custom discount; it is visible to both roles again.
+
+**2. Responsive role coverage (768, 390).** Role bindings and the T key were added to Add member, Security, Membership tab, Assign and Requests on tablet and phone (and the directory frames 270:25677, 270:26029), plus the Extend, Cancel, plan-change and Transfer result frames. Tested: tablet Membership tab (Extend, Change plan, Cancel gone as receptionist; Freeze and Renew stay), phone Security (Account access card gone), tablet and phone Requests (Plans catalogue gone), phone Add member (no owner-only control to hide; same as owner). Sidebar rail and top bar switch to Receptionist.
+
+**3. Transfer review at 768 and 390.** Tablet drawer 513:61134 and phone sheet 513:61211 reuse the pause drawer and sheet patterns with the desktop transfer body. Requests (483:57307, 483:57697) → Review on Arjun's transfer opens them; close and scrim go back. The workflow and copy are unchanged; Approve/Decline results stay on the desktop frames.
+
+**4. Cancellation consistency.** New Overview 513:62054 and Security 513:62253 after cancel: header badge "No membership", plan badge removed, "Membership cancelled 8 Dec 2026 · account active", Assign membership instead of Renew. Overview Membership card shows "Pro · Quarterly · cancelled", term 14 Nov – 8 Dec 2026, "Ended 8 Dec 2026 (cancelled)", no progress bar. Security keeps Account status Active. The cancel result 498:58486 links to both, and they link to each other and back. Tested as owner and receptionist (receptionist loses the Account access card only).
+
+**5. Visual QA.** Toast (white, bottom-right over `admin/bg`): title 17.7:1, detail 6.0:1, both above 4.5:1. Tablet and phone directory frames after the 44 px change: no overlap or clipping. New helpers wrap inside their field; the phone transfer request text uses the Textarea field so it is not clipped; tablet drawer header has the desktop padding.
+
+**Limitations.** Form inputs are still simulated by clicking (one drawn state per click). Variables reset when Present mode restarts. Overlays (Freeze, Extend, Cancel) are drawn once; the receptionist variant is shown by the branch on the field click, not by hiding controls inside them. Transfer Approve/Decline results on 768/390 reuse the desktop result frames' content but are not drawn at those widths. Dark variants deferred (C-91).
