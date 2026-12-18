@@ -7,7 +7,7 @@
 // other tabs' writes (FRONTEND-DATA-STRATEGY §4).
 
 import { pageRequestSchema } from "@/services/contracts/common";
-import { attendanceCorrectionSchema, checkInSchema, checkOutSchema, correctionDateWindow, scanSchema, sessionFilterSchema, type AttendanceService } from "@/services/contracts/attendance";
+import { attendanceCorrectionSchema, checkInSchema, checkOutSchema, correctionDateWindow, scanSchema, sessionFilterSchema, type AttendanceService, type DemoReception } from "@/services/contracts/attendance";
 import type { AttendanceSession, LiveAttendanceEvent, ScanOutcome } from "@/types/domain/attendance";
 import type { AttendanceSessionId, GymId, IsoInstant, MemberId, Paise, ScanEventId, ScannerDeviceId } from "@/types/primitives";
 import { ServiceError } from "@/lib/errors";
@@ -58,7 +58,7 @@ function liveEvents(before: ReadonlyMap<string, AttendanceSession>, after: reado
   return events;
 }
 
-export function createMockAttendanceService(rt: Runtime): AttendanceService {
+export function createMockAttendanceService(rt: Runtime): AttendanceService & DemoReception {
   async function staff(gymId: GymId, ...anyOf: Parameters<Runtime["need"]>[1][]) {
     await rt.enter();
     const a = rt.actor(gymId);
@@ -177,7 +177,51 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService {
     });
   }
 
+  // A demo pass is an opaque, single-use reference in this tab. No credential reaches the UI.
+  const passes = new Map<string, { owner: MemberId; session: AttendanceSessionId | null; expires: number; credential: string }>();
   return {
+    async issueDemoPass(gymId, session) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      if (!a.member || a.member.id !== a.session.memberId || a.user.onboarding === "password") fail("FORBIDDEN");
+      catchUp(a.now);
+      const d = rt.data();
+      const credential = d.qrCredentials.find(q => q.memberId === a.session.memberId && q.isActive);
+      if (!credential) fail("FORBIDDEN");
+      const open = d.sessions.find(s => s.memberId === a.session.memberId && s.status === "open");
+      if ((open?.id ?? null) !== session) fail("SESSION_NOT_OPEN");
+      const id = rt.newId();
+      const issued = Date.now();
+      passes.clear();
+      passes.set(id, {owner:a.member.id,session,expires:issued+30000,credential:credential.id});
+      return { id, issued };
+    },
+
+    async simulateReception(gymId, id) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      const pass = passes.get(id);
+      passes.delete(id);
+      if (!pass || pass.expires <= Date.now() || pass.owner !== a.session.memberId || a.user.onboarding === "password") fail("FORBIDDEN");
+      const credential = rt.data().qrCredentials.find(q => q.memberId === pass.owner && q.id === pass.credential && q.isActive);
+      if (!credential) fail("FORBIDDEN");
+      if (!pass.session) {
+        const outcome = admit(gymId,a,{method:"qr",requestId:id,deviceId:null,token:credential.token,memberId:null,overrideReason:null});
+        return outcome.result === "checked_in" ? "entered" : outcome.result === "already_inside" ? "inside" : "denied";
+      }
+      const sessionId = pass.session;
+      return rt.write(d => {
+        rt.sameGym(d,gymId);
+        closeDue(d,a.now);
+        const session = findSession(d,sessionId);
+        if (session.memberId !== pass.owner) fail("FORBIDDEN");
+        replaceSession(d,checkOut(session,a.now,"scanner_staff",a.user.id));
+        d.scanEvents.push({ id:(d.scanEvents.reduce((max,e) => Math.max(max,e.id),0)+1) as ScanEventId, gymId, scannedAt:a.now,
+          actorUserId:a.user.id,deviceId:null,method:"qr",credentialId:credential.id,memberId:pass.owner,result:"checked_out",sessionId,overrideReason:null });
+        return "left" as const;
+      });
+    },
+
     async scan(gymId, input) {
       const a = await staff(gymId, "attendance.scan");
       const s = rt.parse(scanSchema, input);

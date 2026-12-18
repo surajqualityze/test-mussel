@@ -4,7 +4,7 @@ export function AccountIcon({ name, size = 20 }: { name: string; size?: number }
   return <Image alt="" src={"/images/member/account/" + name + ".svg"} width={size} height={size} />;
 }
 
-export function MemberPhoto({ name }: { name: "profile" | "notifications" | "workout" | "settings" }) {
+export function MemberPhoto({ name }: { name: "attendance" | "profile" | "notifications" | "workout" | "settings" }) {
   if (process.env.NODE_ENV !== "development") return null;
   return <div aria-hidden className="fixed inset-0 -z-10">
     <Image src={"/local-member-photo/" + name} unoptimized loading="eager" alt="" fill className="object-cover" />

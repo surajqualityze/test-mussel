@@ -42,7 +42,7 @@ export { MH_MOCK_RUNTIME };
  * and the member-facing part of WorkoutsService (C-65). Phase 1B provides the full services;
  * screens only call what is listed here.
  */
-export type DemoServices = Pick<Services, DemoServiceName> & { notifications: ReturnType<typeof createMemberNotifications>; progress: DemoProgressService; workouts: DemoWorkoutsService };
+export type DemoServices = Pick<Services, DemoServiceName> & { attendance: ReturnType<typeof createMockAttendanceService>; notifications: ReturnType<typeof createMemberNotifications>; progress: DemoProgressService; workouts: DemoWorkoutsService };
 
 export interface MockServices {
   /**

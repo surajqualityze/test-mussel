@@ -1,3 +1,4 @@
+import type { AttendanceSessionId } from "@/types/primitives";
 // AttendanceService (`attendance_scan/check_in/check_out/correct`, live updates; QR-ATTENDANCE,
 // API-ARCHITECTURE §1 Attendance). Scan and check-in return a ScanOutcome: rejections are
 // outcomes, not errors. In Phase 1A the state machine runs in the browser for the UI only.
@@ -109,4 +110,10 @@ export interface AttendanceService {
   currentlyInside(gymId: GymId): Promise<InsideNow[]>;
   /** Phase 1A: other tabs of this browser. Phase 1B: Supabase Realtime. */
   subscribeLive(gymId: GymId, onEvent: (event: LiveAttendanceEvent) => void): Unsubscribe;
+}
+
+/** Local-only reception simulation. The staff scanner contract remains separate. */
+export interface DemoReception {
+  issueDemoPass(gym: GymId, session: AttendanceSessionId | null): Promise<{id:string;issued:number}>;
+  simulateReception(gym: GymId, id:string): Promise<"entered" | "inside" | "denied" | "left">;
 }
