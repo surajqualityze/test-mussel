@@ -58,7 +58,7 @@ export function createMockAuthService(rt: Runtime): AuthService {
       // One generic error whether the email or the password was wrong (no account enumeration).
       if (!usable || password !== demoPasswordFor(email)) {
         rt.saveSession({ ...state, failures: { ...state.failures, [email]: [...recent, now] } }, false);
-        fail("INVALID_CREDENTIALS");
+        fail("INVALID_CREDENTIALS", { attemptsLeft: SIGN_IN_ATTEMPTS - recent.length - 1 });
       }
       const { [email]: _cleared, ...failures } = state.failures;
       void _cleared;

@@ -13,7 +13,7 @@ import { useSearchParam } from "./use-search-param";
 
 /** A failed sign-in, ready for the screen's note. */
 export type SignInProblem =
-  | { tone: "danger"; text: string }
+  | { tone: "danger"; text: string; attemptsLeft?: number }
   /** Right credentials, wrong screen (C-84): points to the account's own sign-in screen. */
   | { tone: "warning"; text: string; href: string; linkLabel: string };
 
@@ -69,7 +69,8 @@ export function usePortalSignIn(portal: Portal) {
     if (result.code === "FORBIDDEN" && (account === "member" || account === "trainer" || account === "admin")) {
       setProblem(wrongPortalProblem(portal, account, values.email));
     } else if (result.code === "INVALID_CREDENTIALS") {
-      setProblem({ tone: "danger", text: invalidText[portal] });
+      const attemptsLeft = result.details?.attemptsLeft;
+      setProblem({ tone: "danger", text: invalidText[portal], ...(typeof attemptsLeft === "number" && { attemptsLeft }) });
     } else {
       setProblem({ tone: "danger", text: result.message });
     }

@@ -1,3 +1,4 @@
+import { siteImages } from "@/content/site/images";
 import { Suspense } from "react";
 import { GateMessage } from "@/features/auth/components/SessionGate";
 import { MemberShell } from "../_components/MemberShell";
@@ -8,7 +9,7 @@ import { MemberShell } from "../_components/MemberShell";
 export default function MemberShellLayout({ children }: LayoutProps<"/app">) {
   return (
     <Suspense fallback={<GateMessage />}>
-      <MemberShell>{children}</MemberShell>
+      <MemberShell photo={siteImages.signInMember.src}>{children}</MemberShell>
     </Suspense>
   );
 }

@@ -3,6 +3,7 @@
 // White glass sign-in pieces (Figma C-81: Text field 19:75/19:79, Primary button 19:18/96:4910,
 // sign-in notes 22:453, 311:38307, 311:38356). Member and Trainer screens share them.
 
+import Image from "next/image";
 import { useId } from "react";
 import Link from "next/link";
 import { ArrowRight, LoaderCircle, TriangleAlert } from "lucide-react";
@@ -50,7 +51,7 @@ export function GlassSubmit({ busy, size, children }: { busy: boolean; size: "me
     >
       <span>{children}</span>
       <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-accent-fg text-accent">
-        {busy ? <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" /> : <ArrowRight size={20} strokeWidth={1.75} absoluteStrokeWidth />}
+        {busy ? <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" /> : size === "member" ? <Image alt="" src="/images/member/auth/arrow.svg" width={20} height={20} /> : <ArrowRight size={20} strokeWidth={1.75} absoluteStrokeWidth />}
       </span>
     </button>
   );
@@ -71,7 +72,7 @@ export function GlassNote({ problem, look, children }: { problem: SignInProblem;
         look === "member" ? "gap-3 rounded-[16px] p-3.5 text-glass-body-sm text-fg" : cn("gap-2.5 rounded-[18px] px-3.5 py-3 text-glass-note", warning ? "text-warning-text" : "text-danger-text"),
       )}
     >
-      <TriangleAlert aria-hidden size={look === "member" ? 20 : 18} strokeWidth={1.75} className={cn("shrink-0", warning ? "text-warning" : "text-danger")} />
+      {look === "member" && !warning ? <Image alt="" src="/images/member/auth/alert.svg" width={20} height={20} /> : <TriangleAlert aria-hidden size={look === "member" ? 20 : 18} strokeWidth={1.75} className={cn("shrink-0", warning ? "text-warning" : "text-danger")} />}
       <p className="min-w-0">
         {problem.text}
         {problem.tone === "warning" && (

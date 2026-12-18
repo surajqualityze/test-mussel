@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { LogOut, UserX } from "lucide-react";
+import Image from "next/image";
+import { MemberAuthBackdrop } from "@/features/auth/components/MemberAuthBackdrop";
 import { SessionGate, type Gate } from "@/features/auth/components/SessionGate";
 import { DemoBadge } from "@/features/demo/components/DemoBadge";
 import { RebuildNoticeSlot } from "@/features/demo/components/RebuildNoticeSlot";
@@ -17,9 +18,9 @@ import { memberTitleFor } from "./nav";
 const loadMenu = () => import("./MemberMenu").then((m) => m.MemberMenu);
 
 /** The member shell: the session gate, then the frame around the page. */
-export function MemberShell({ children }: { children: React.ReactNode }) {
+export function MemberShell({ children, photo }: { photo: string; children: React.ReactNode }) {
   return (
-    <SessionGate surface="app" rules={[]} frame={(gate, page) => <MemberFrame gate={gate}>{page}</MemberFrame>}>
+    <SessionGate surface="app" rules={[]} frame={(gate, page) => <MemberFrame gate={gate} photo={photo}>{page}</MemberFrame>}>
       {children}
     </SessionGate>
   );
@@ -31,7 +32,7 @@ export function MemberShell({ children }: { children: React.ReactNode }) {
  * screens keep their column and a title until their own Figma frames are built. An inactive
  * member sees only the notice and can sign out (AU-3, C-53 D7).
  */
-function MemberFrame({ gate, children }: { gate: Gate; children: React.ReactNode }) {
+function MemberFrame({ gate, children, photo }: { photo: string; gate: Gate; children: React.ReactNode }) {
   const pathname = usePathname();
   const home = pathname === "/app";
   // The menu is open on the page it was opened on, so any navigation (a link, back or forward)
@@ -48,6 +49,25 @@ function MemberFrame({ gate, children }: { gate: Gate; children: React.ReactNode
   const inactive = gate.access === "inactive";
   const me = useMe(gate.session.gymId, menu.status !== "idle" && !inactive);
   const name = gate.session.fullName ?? gate.session.email;
+
+  if (inactive) {
+    return (
+      <main data-surface="glass" className="relative isolate min-h-dvh font-glass text-fg">
+        <MemberAuthBackdrop photo={photo} />
+        <section className="mx-auto flex max-w-[425px] flex-col items-center gap-5 px-4 pt-[min(210px,25dvh)] pb-10 text-center">
+          <span className="grid size-[88px] place-items-center rounded-full bg-warning-bg">
+            <Image alt="" src="/images/member/auth/inactive.svg" width={36} height={36} />
+          </span>
+          <h1 className="text-glass-title">Account <span className="font-semibold">inactive</span></h1>
+          <p className="text-glass-body text-fg-muted">Your membership account is inactive. Contact reception to reactivate it.</p>
+          <button type="button" onClick={() => void gate.signOut()} className="h-[52px] w-full cursor-pointer rounded-full border border-border bg-surface-raised text-glass-body font-medium backdrop-blur-[12px]">
+            Sign out
+          </button>
+        </section>
+        <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4"><DemoBadge /></div>
+      </main>
+    );
+  }
 
   const launcherIcon = <NavigationIcon name="open" />;
   const launcher = (
@@ -70,7 +90,7 @@ function MemberFrame({ gate, children }: { gate: Gate; children: React.ReactNode
       <div className={cn("relative mx-auto flex min-h-dvh flex-col", !home && "max-w-120")}>
         {!home && (
           <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center px-4 pt-[env(safe-area-inset-top)]">
-            <p className="min-w-0 flex-1 truncate text-app-heading">{inactive ? "Account" : memberTitleFor(pathname)}</p>
+            <p className="min-w-0 flex-1 truncate text-app-heading">{memberTitleFor(pathname)}</p>
           </header>
         )}
         {menu.status === "error" && (
@@ -82,57 +102,33 @@ function MemberFrame({ gate, children }: { gate: Gate; children: React.ReactNode
           </div>
         )}
 
-        <main id="main" tabIndex={-1} className={cn("flex-1 outline-none", !home && "px-4 pt-2", inactive ? "pb-8" : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]")}>
+        <main id="main" tabIndex={-1} className={cn("flex-1 outline-none", !home && "px-4 pt-2", "pb-[calc(7.5rem+env(safe-area-inset-bottom))]")}>
           <RebuildNoticeSlot surface="app" className={cn("mb-4", home && "mx-auto max-w-280 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-6 lg:px-8")} />
-          {inactive ? <InactiveNotice onSignOut={() => void gate.signOut()} /> : children}
+          {children}
           <div className={cn("mt-10", home && "mx-auto max-w-280 px-4 md:px-6 lg:px-8")}>
             <DemoBadge />
           </div>
         </main>
       </div>
 
-      {!inactive && (
-        <MemberDock
-          pathname={pathname}
-          launcher={
-            menu.status === "ready" ? (
-              <menu.value
-                open={menuOpen}
-                onOpenChange={setMenuOpen}
-                pathname={pathname}
-                name={name}
-                memberCode={me.status === "ready" ? me.data.memberCode : null}
-                onSignOut={() => void gate.signOut()}
-                trigger={launcher}
-              />
-            ) : (
-              idleLauncher(menu.status === "loading")
-            )
-          }
-        />
-      )}
+      <MemberDock
+        pathname={pathname}
+        launcher={
+          menu.status === "ready" ? (
+            <menu.value
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              pathname={pathname}
+              name={name}
+              memberCode={me.status === "ready" ? me.data.memberCode : null}
+              onSignOut={() => void gate.signOut()}
+              trigger={launcher}
+            />
+          ) : (
+            idleLauncher(menu.status === "loading")
+          )
+        }
+      />
     </div>
-  );
-}
-
-function InactiveNotice({ onSignOut }: { onSignOut: () => void }) {
-  return (
-    <section aria-labelledby="inactive-title" className="rounded-lg bg-surface p-6 text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-accent-subtle text-accent-text">
-        <UserX aria-hidden className="size-5" />
-      </span>
-      <h1 id="inactive-title" className="mt-4 text-app-heading">
-        Your account is inactive
-      </h1>
-      <p className="mt-2 text-app-body-sm text-fg-muted">Your membership record at the gym is inactive, so the app is paused. Please speak to reception to reactivate it.</p>
-      <button
-        type="button"
-        onClick={onSignOut}
-        className="mx-auto mt-5 flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface-raised px-5 text-app-body hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        <LogOut aria-hidden className="size-5" />
-        Sign out
-      </button>
-    </section>
   );
 }
