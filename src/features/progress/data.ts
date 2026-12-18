@@ -15,3 +15,7 @@ export function useMeasurements(gym:GymId,member:MemberId) {
 
 export const record = (gym:GymId,value:RecordBodyMetricInput) => toActionResult(async () =>
   (await services()).progress.recordBodyMetric(gym,value),"mock");
+
+export function useAwards(gym:GymId,member:MemberId) {
+  return useQuery("awards:"+member,async () => (await services()).progress.memberAchievements(gym,member));
+}

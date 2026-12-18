@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="Ring" cx="24" cy="24" r="24" fill="url(#paint0_linear_0_213)"/>
+<defs>
+<linearGradient id="paint0_linear_0_213" x1="0" y1="0" x2="34.2857" y2="34.2857" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9AA4A8"/>
+<stop offset="1" stop-color="#0B1024"/>
+</linearGradient>
+</defs>
+</svg>

@@ -460,3 +460,16 @@
   background: var(--membership-chip);
   box-shadow: 0 1px 1px rgb(0 0 0 / 20%);
 }
+
+/* Figma 65:4193 and achievement share previews */
+[data-surface="glass"] {
+  --belt-0: #eef1f2;
+  --belt-1: #f5c84c;
+  --belt-2: #f39a4c;
+  --belt-3: #3cc98a;
+  --belt-4: #a9744b;
+  --belt-5: #2a2a2c;
+  --share-0: linear-gradient(221.1943427819058deg, rgb(20, 27, 61) 14.099%, rgb(7, 12, 36) 50%, rgb(11, 26, 58) 85.901%);
+  --share-1: linear-gradient(221.1943427819058deg, rgb(58, 77, 122) 14.099%, rgb(24, 34, 63) 50%, rgb(44, 59, 99) 85.901%);
+  --share-2: linear-gradient(221.1943427819058deg, rgb(248, 222, 156) 14.099%, rgb(195, 145, 63) 38.033%, rgb(243, 214, 141) 61.967%, rgb(163, 116, 42) 85.901%);
+}

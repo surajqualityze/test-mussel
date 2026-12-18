@@ -1,3 +1,6 @@
+import { belts } from "@/types/domain/belts";
+import type { MemberAchievement } from "@/types/domain/progress";
+import type { MemberAchievementId } from "@/types/primitives";
 import { addDays } from "@/lib/iso-date";
 import type { BodyMetricType } from "@/types/domain/progress";
 import type { BodyMetricId, BodyMetricTypeId } from "@/types/primitives";
@@ -14,7 +17,7 @@ import { goalForWeek, gymStreak, workoutStreak } from "../rules/streaks";
 import { copy, type Runtime } from "../runtime/context";
 import { findMember } from "./members";
 
-export type DemoProgressService = Pick<ProgressService, "metricTypes" | "bodyMetrics" | "recordBodyMetric" | "memberStreaks" | "goals" | "setWeeklyGoal">;
+export type DemoProgressService = Pick<ProgressService, "metricTypes" | "bodyMetrics" | "recordBodyMetric" | "memberAchievements" | "memberStreaks" | "goals" | "setWeeklyGoal">;
 
 const types: BodyMetricType[] = ["Weight","Body fat","Waist","Chest","Hips","Thigh","Upper arm"].map((label,i) => ({
   id: ("60000000-0000-4000-8000-00000000000"+i) as BodyMetricTypeId,
@@ -85,6 +88,23 @@ export function createMockProgressService(rt: Runtime): DemoProgressService {
       });
     },
 
+    async memberAchievements(gymId, memberId) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      if (!memberId || a.session.memberId !== memberId || a.member?.status !== "active") fail("FORBIDDEN");
+      const d = rt.data();
+      const credits = new Map(d.dailyCredits.filter(c => c.memberId === memberId).map(c => [c.gymDate,c]));
+      const earned: MemberAchievement[] = [];
+      gymStreak({today:a.today,creditDates:credits.keys(),isClosed:date=>dayHours(date,d.hours,d.overrides).isClosed},(date,run)=>{
+        const belt = belts[earned.length];
+        const credit = credits.get(date);
+        if (credit && belt && belt.days === run) earned.push({
+          id:String(credit.firstSessionId) as MemberAchievementId, memberId, achievementKey:belt.name,
+          earnedAt:credit.firstCheckInAt, context:{date},
+        });
+      });
+      return earned;
+    },
     async memberStreaks(gymId, memberId) {
       await rt.enter();
       const a = rt.actor(gymId);

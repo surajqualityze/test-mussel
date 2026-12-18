@@ -19,7 +19,7 @@ export interface GymStreakInput {
  * streak; a closed day is skipped (neither breaks nor extends); an open day without a credit
  * breaks it. Today without a credit (yet) doesn't break it: "Check in today to keep it".
  */
-export function gymStreak(input: GymStreakInput): { current: number; longest: number; checkInTodayToKeep: boolean } {
+export function gymStreak(input: GymStreakInput, onDay?: (date:IsoDate,run:number)=>void): { current: number; longest: number; checkInTodayToKeep: boolean } {
   const credits = new Set(input.creditDates);
   const earliest = [...credits].sort()[0];
   const todayPending = !credits.has(input.today) && !input.isClosed(input.today);
@@ -37,7 +37,10 @@ export function gymStreak(input: GymStreakInput): { current: number; longest: nu
   let run = 0;
   for (let day = earliest; day <= input.today; day = addDays(day, 1)) {
     if (input.isClosed(day)) continue;
-    if (credits.has(day)) longest = Math.max(longest, ++run);
+    if (credits.has(day)) {
+      longest = Math.max(longest, ++run);
+      onDay?.(day,run);
+    }
     else if (day !== input.today) run = 0;
   }
   return { current, longest, checkInTodayToKeep: todayPending && current > 0 };
