@@ -8,7 +8,7 @@ import { usePlannedExercise, type PlannedExerciseView } from "@/features/workout
 import { difficultyLabel, equipmentLabel, muscleLabel, restLabel, targetLabel } from "@/features/workout/model";
 import type { GymId, MemberId } from "@/types/primitives";
 import { BlockError, BlockSkeleton } from "../home/BlockState";
-import { BackLink, Chip, MessageCard, Reveal } from "./parts";
+import { BackLink, StartButton, Chip, MessageCard, Reveal } from "./parts";
 
 /**
  * Exercise detail, as planned for one plan day (WORKOUT-LIBRARY §4 "Exercise detail", F4.2.2b):
@@ -202,6 +202,7 @@ function ExerciseContent({ view }: { view: PlannedExerciseView }) {
               {contentLabel}
             </p>
           )}
+          <StartButton dayId={view.day.id} />
         </footer>
       </Reveal>
     </article>

@@ -1,3 +1,10 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { WorkoutPlanDayId } from "@/types/primitives";
+import { useGate } from "@/features/auth/components/SessionGate";
+import { startDay } from "@/features/workout/data";
 import Link from "next/link";
 import { ChevronLeft, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,25 +22,24 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** Why Start (or Resume) can't be pressed yet: logging arrives with F4.2.2c. */
-export const LOGGING_NOT_BUILT = "The workout screen arrives in the next update.";
-
-/**
- * The Start or Resume pill, shown but disabled in F4.2.2b (owner's choice): the reason is visible
- * text tied to the button, so it isn't a dead control nobody explains.
- */
-export function StartButton({ label = "Start workout", noteId, className }: { label?: string; noteId: string; className?: string }) {
-  return (
-    <button
-      type="button"
-      disabled
-      aria-describedby={noteId}
-      className={cn("inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-fg px-6 whitespace-nowrap text-app-body font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-45", className)}
-    >
-      <Play aria-hidden className="size-4 fill-current" />
-      {label}
+export function StartButton({ label = "Start workout", dayId, className }: { label?: string; dayId?: WorkoutPlanDayId; className?: string }) {
+  const gate = useGate();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function launch() {
+    if (!gate?.session.memberId || busy) return;
+    setBusy(true);
+    const result = await startDay(gate.session.gymId, gate.session.memberId, dayId ?? null);
+    if (result.ok) router.push("/app/workout/active");
+    else { setBusy(false); setError(result.message); }
+  }
+  return <>
+    <button type="button" disabled={busy} onClick={launch} className={cn("inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-fg px-6 font-semibold text-bg", className)}>
+      <Play aria-hidden className="size-4 fill-current" />{busy ? "Opening…" : label}
     </button>
-  );
+    {error && <p role="alert">{error}</p>}
+  </>;
 }
 
 /** A small rounded label: muscles, equipment, difficulty, "Today". */

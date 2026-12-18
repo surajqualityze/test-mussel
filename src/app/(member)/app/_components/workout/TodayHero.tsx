@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, ClipboardList, Clock3, Dumbbell, Layers, Moon } from "lucide-react";
 import type { WorkoutOverview } from "@/features/workout/data";
 import { minutesLabel, orderedDays, totalSets } from "@/features/workout/model";
-import { LOGGING_NOT_BUILT, MessageCard, StartButton } from "./parts";
+import { MessageCard, StartButton } from "./parts";
 
 // Shared by the Workout tab and Member Home, so both show the same plan day for today (WT-7).
 
@@ -12,7 +12,6 @@ export const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export function TodayHero({ overview, photo }: { overview: WorkoutOverview; photo: React.ReactNode }) {
   const { plan, templates, today } = overview;
   const days = orderedDays(plan);
-  const noteId = "today-start-note";
 
   if (!today || today.kind === "rest") {
     return (
@@ -71,11 +70,8 @@ export function TodayHero({ overview, photo }: { overview: WorkoutOverview; phot
             See exercises
             <ChevronRight aria-hidden className="size-4" />
           </Link>
-          <StartButton noteId={noteId} className="bg-fg/90" />
+          <StartButton dayId={day.id} className="bg-fg/90" />
         </div>
-        <p id={noteId} className="text-app-caption text-fg-muted">
-          {LOGGING_NOT_BUILT}
-        </p>
       </div>
     </section>
   );

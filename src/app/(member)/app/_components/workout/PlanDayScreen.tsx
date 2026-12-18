@@ -8,11 +8,11 @@ import { usePlanDay, type PlanDayView } from "@/features/workout/data";
 import { equipmentLabel, minutesLabel, muscleLabel, orderedDays, restLabel, targetLabel, totalSets } from "@/features/workout/model";
 import type { GymId, MemberId } from "@/types/primitives";
 import { BlockError, BlockSkeleton } from "../home/BlockState";
-import { BackLink, LOGGING_NOT_BUILT, MessageCard, Reveal, StartButton } from "./parts";
+import { BackLink, MessageCard, Reveal, StartButton } from "./parts";
 
 /**
  * One day of the member's plan (F4.2.2b): its exercises in order with sets, reps and rest, each
- * opening its detail. Start sits in a footer above the tab bar, disabled until F4.2.2c.
+ * opening its detail. Start sits in a footer above the tab bar.
  */
 export function PlanDayScreen() {
   const gate = useGate();
@@ -62,7 +62,6 @@ function DayContent({ view }: { view: PlanDayView }) {
   const { plan, day, template, exercises } = view;
   const days = orderedDays(plan);
   const position = days.findIndex((d) => d.id === day.id) + 1;
-  const noteId = "day-start-note";
   const meta = [minutesLabel(template.estMinutes), `${exercises.length} exercises`, `${totalSets(template.exercises)} sets`].filter(Boolean);
 
   return (
@@ -123,10 +122,7 @@ function DayContent({ view }: { view: PlanDayView }) {
 
       <Reveal step={2} className="mt-6">
         <div className="glass flex flex-col items-stretch gap-2 rounded-[1.25rem] border border-border p-4 sm:flex-row sm:items-center sm:gap-4">
-          <StartButton noteId={noteId} className="w-full sm:w-auto" />
-          <p id={noteId} className="text-center text-app-caption text-fg-muted sm:text-start">
-            {LOGGING_NOT_BUILT}
-          </p>
+          <StartButton dayId={day.id} className="w-full sm:w-auto" />
         </div>
       </Reveal>
     </>

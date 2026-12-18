@@ -128,7 +128,11 @@ export interface SetLog {
   completedAt: IsoInstant | null;
 }
 
+export interface SessionTarget { count: number; reps: number; weight: number; rest: number }
+
 export interface ExerciseLog {
+  target?: SessionTarget;
+  removed?: boolean;
   id: ExerciseLogId;
   clientId: ClientId;
   exerciseId: ExerciseId;

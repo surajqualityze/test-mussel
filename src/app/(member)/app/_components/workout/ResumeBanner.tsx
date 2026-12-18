@@ -2,7 +2,7 @@ import { Activity } from "lucide-react";
 import { formatMinutes } from "@/features/member/home-model";
 import type { WorkoutOverview } from "@/features/workout/data";
 import type { WorkoutSession } from "@/types/domain/workouts";
-import { LOGGING_NOT_BUILT, StartButton } from "./parts";
+import { StartButton } from "./parts";
 
 /** What the workout in progress is: its plan day, its template, or a free workout. */
 function workoutName(workout: WorkoutSession, overview: WorkoutOverview | null): string {
@@ -19,7 +19,6 @@ function workoutName(workout: WorkoutSession, overview: WorkoutOverview | null):
 export function ResumeBanner({ workout, overview, now }: { workout: WorkoutSession; overview: WorkoutOverview | null; now: string }) {
   const minutes = (Date.parse(now) - Date.parse(workout.startedAt)) / 60_000;
   const done = workout.exercises.filter((e) => e.sets.some((s) => s.completedAt !== null)).length;
-  const noteId = "resume-note";
   return (
     <section aria-labelledby="resume-caption" className="glass relative overflow-hidden rounded-[1.25rem] border border-accent/40 p-5">
       <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-44 rounded-full bg-accent/20 blur-3xl" />
@@ -42,10 +41,7 @@ export function ResumeBanner({ workout, overview, now }: { workout: WorkoutSessi
         </div>
       </div>
       <div className="relative mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <StartButton label="Resume" noteId={noteId} className="min-h-11 px-5" />
-        <p id={noteId} className="text-app-caption text-fg-muted">
-          {LOGGING_NOT_BUILT}
-        </p>
+        <StartButton label="Resume"  className="min-h-11 px-5" />
       </div>
     </section>
   );

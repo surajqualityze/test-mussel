@@ -26,7 +26,7 @@ import { findMember } from "./members";
 
 export type DemoWorkoutsService = Pick<
   WorkoutsService,
-  "exercise" | "templates" | "activePlan" | "startWorkout" | "logSets" | "completeWorkout" | "abandonWorkout" | "history" | "workout" | "currentWorkout"
+  "exercises" | "exercise" | "templates" | "activePlan" | "startWorkout" | "logSets" | "completeWorkout" | "abandonWorkout" | "history" | "workout" | "currentWorkout"
 >;
 
 /** The contract's shape: the stored activity time stays inside the demo. */
@@ -94,6 +94,18 @@ export function createMockWorkoutsService(rt: Runtime): DemoWorkoutsService {
   }
 
   return {
+    async exercises(gymId, filter, page) {
+      await trainee(gymId);
+      const entries = rt.data().exercises.filter((e) =>
+        e.isPublished && (!e.gymId || e.gymId === gymId) &&
+        (!filter.query || e.name.toLowerCase().includes(filter.query.trim().toLowerCase())) &&
+        (!filter.difficulty || e.difficulty === filter.difficulty) &&
+        (!filter.equipment || e.equipment.includes(filter.equipment)) &&
+        (!filter.categorySlug || rt.data().workoutCategories.some((c) => c.id === e.categoryId && c.slug === filter.categorySlug)) &&
+        !filter.favoritesOnly);
+      return paginate(copy(entries), rt.parse(pageRequestSchema, page));
+    },
+
     async exercise(gymId, exerciseId) {
       await rt.enter();
       const a = signedIn(gymId);

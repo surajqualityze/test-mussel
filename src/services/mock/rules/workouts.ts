@@ -116,6 +116,8 @@ export function applyLogSets(
     }
     log.position = entry.position;
     log.notes = entry.notes;
+    if (entry.target) log.target = { ...entry.target };
+    if (entry.removed !== undefined) log.removed = entry.removed;
 
     for (const set of entry.sets) {
       const setOwner = owners.sets.get(set.clientId);

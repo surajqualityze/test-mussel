@@ -36,7 +36,7 @@ export function MemberShell({ children, photo, homePhoto }: { homePhoto: string;
  */
 function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; photo: string; gate: Gate; children: React.ReactNode }) {
   const pathname = usePathname();
-  const glass = pathname === "/app" || pathname.startsWith("/app/profile") || pathname === "/app/notifications" || pathname.startsWith("/app/settings") || pathname.startsWith("/app/help");
+  const glass = pathname === "/app/workout/active" || pathname === "/app/history" || pathname === "/app" || pathname.startsWith("/app/profile") || pathname === "/app/notifications" || pathname.startsWith("/app/settings") || pathname.startsWith("/app/help");
   // The menu is open on the page it was opened on, so any navigation (a link, back or forward)
   // closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);

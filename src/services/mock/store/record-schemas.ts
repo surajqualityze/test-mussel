@@ -478,6 +478,8 @@ const setLogRecordSchema = z.strictObject({
 });
 
 const exerciseLogSchema = z.strictObject({
+  target: z.strictObject({count:count(50),reps:count(10800),weight:z.number().min(0).max(500),rest:count(3600)}).optional(),
+  removed: z.boolean().optional(),
   id: id<"ExerciseLogId">(),
   clientId: id<"ClientId">(),
   exerciseId: id<"ExerciseId">(),

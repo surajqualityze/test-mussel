@@ -51,8 +51,7 @@ test("Sara sees today's plan day, the whole plan, a plan day and an exercise", a
   await expect(hero.getByText("5 exercises")).toBeVisible();
   await expect(hero.getByText("15 sets")).toBeVisible();
   const start = hero.getByRole("button", { name: "Start workout" });
-  await expect(start).toBeDisabled();
-  await expect(start).toHaveAccessibleDescription("The workout screen arrives in the next update.");
+  await expect(start).toBeEnabled();
 
   const plan = main.getByRole("region", { name: "Beginner full body" });
   await expect(plan.getByText("Assigned by your gym · since 4 Dec")).toBeVisible();
@@ -73,7 +72,7 @@ test("Sara sees today's plan day, the whole plan, a plan day and an exercise", a
   expect(rows.map((r) => r?.replace(/\s*·.*$/, ""))).toEqual(["1Goblet Squat3 × 10–12", "2Dumbbell Bench Press3 × 8–12", "3Lat Pulldown3 × 8–12", "4Romanian Deadlift3 × 8–10", "5Plank3 × 30 s"]);
   await expect(list.nth(0)).toContainText("Rest 75 s");
   await expect(list.nth(3)).toContainText("Rest 2 min");
-  await expect(main.getByRole("button", { name: "Start workout" })).toBeDisabled();
+  await expect(main.getByRole("button", { name: "Start workout" })).toBeEnabled();
 
   // Exercise detail: chips, the day's target, steps, mistakes, safety, WL-6 and the demo label.
   await list.nth(1).getByRole("link").click();
@@ -122,7 +121,7 @@ test("an exercise link that doesn't match the plan says so", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Exercise not found" })).toBeVisible();
 });
 
-test("a workout in progress shows the resume banner first (WT-1), Resume disabled until logging", async ({ page }) => {
+test("a workout in progress shows the resume banner first (WT-1)", async ({ page }) => {
   const errors = collectErrors(page);
   await signIn(page, SARA);
   await page.goto("/app/workout");
@@ -160,8 +159,7 @@ test("a workout in progress shows the resume banner first (WT-1), Resume disable
   await expect(banner).toBeVisible();
   await expect(banner.getByText("Started 25 min ago")).toBeVisible();
   const resume = banner.getByRole("button", { name: "Resume" });
-  await expect(resume).toBeDisabled();
-  await expect(resume).toHaveAccessibleDescription("The workout screen arrives in the next update.");
+  await expect(resume).toBeEnabled();
   // It comes before today's hero.
   await expect(page.locator("main section").first()).toHaveAccessibleName("Workout in progress");
   await expect(page.locator("main section").nth(1)).toHaveAccessibleName("Full Body A");
@@ -223,4 +221,39 @@ test.describe("accessibility", () => {
       await expect.poll(() => axeViolations(page)).toEqual([]);
     });
   }
+});
+
+test("log, pause, resume after reload, finish and review a workout", async ({ page }) => {
+  test.slow();
+  await signIn(page, SARA);
+  await page.goto("/app/workout");
+  await page.getByRole("button",{name:"Start workout"}).click();
+  const main = page.getByRole("main");
+  const modal = page.getByRole("dialog");
+  for (const [width,height] of [[320,640],[360,800],[375,812],[390,844],[393,852],[414,896],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080]] as const) {
+    await page.setViewportSize({width,height});
+    await expect(main.getByRole("button",{name:"Log set 1", exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.setViewportSize({width:320,height:640});
+  await main.getByRole("button",{name:"Pause workout"}).click();
+  await modal.getByRole("button",{name:"Resume"}).click();
+  await main.getByRole("button",{name:"Log set 1",exact:true}).click();
+  await modal.getByLabel("Weight (kg)",{exact:true}).fill("20");
+  await modal.getByLabel("Reps",{exact:true}).fill("10");
+  await modal.getByRole("button",{name:"Log set"}).click();
+  await main.getByRole("button",{name:"+15",exact:true}).click();
+  await main.getByRole("button",{name:"Skip",exact:true}).click();
+  await page.reload();
+  await expect(main.getByText("1 of 15 sets")).toBeVisible();
+  await main.getByRole("button",{name:"Finish",exact:true}).click();
+  await modal.getByLabel("Note").fill("Session note");
+  await modal.getByRole("button",{name:"Finish & save"}).click();
+  await expect(main.getByRole("heading",{name:"Workout complete"})).toBeVisible();
+  await expect(main.getByText("200 kg",{exact:true})).toBeVisible();
+  await main.getByRole("link",{name:/Saved to history/}).click();
+  await main.getByRole("button",{name:/Full Body A/}).click();
+  await expect(main.getByText("Session note").filter({visible:true})).toBeVisible();
+  await page.goto("/app/workout");
+  await expect(main.getByRole("region",{name:"Full Body B"})).toBeVisible();
 });

@@ -43,6 +43,8 @@ export const logSetsSchema = z.object({
       z.object({
         clientId: clientIdSchema,
         exerciseId: exerciseIdSchema,
+        target: z.object({count:z.number().int().min(1).max(50), reps:z.number().int().min(1).max(10800), weight:z.number().min(0).max(500).refine(stepOf(0.25)), rest:z.number().int().min(0).max(3600)}).optional(),
+        removed: z.boolean().optional(),
         position: z.number().int().min(0),
         notes: optionalTextSchema(500, "Notes"),
         sets: z.array(setLogSchema).max(50),

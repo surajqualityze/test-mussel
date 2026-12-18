@@ -1,10 +1,13 @@
 "use client";
 
 // The member's workout data layer (F4.2.2b, C-65): the only route from the Workout screens to
-// WorkoutsService. Reads only, as the signed-in member; the service keeps its own checks. Built on
+// WorkoutsService. Runs as the signed-in member; the service keeps its own checks. Built on
 // the member app's query hook, so these refresh with demo changes and load the demo runtime on
 // demand (C-63). Phase 1B swaps the implementation behind the services; screens don't change.
 
+import { toActionResult } from "@/lib/result";
+import type { LogSetsInput } from "@/services/contracts/workouts";
+import type { ClientId, WorkoutPlanDayId } from "@/types/primitives";
 import { ServiceError } from "@/lib/errors";
 import { services, useQuery, type Query } from "@/features/member/data";
 import type { Exercise, MemberWorkoutPlan, TemplateExercise, WorkoutPlanDay, WorkoutSession, WorkoutTemplate } from "@/types/domain/workouts";
@@ -113,5 +116,38 @@ export function usePlannedExercise(gymId: GymId, memberId: MemberId, planDayId: 
     // catalogue never lands in the app's first JavaScript.
     const { DEMO_EXERCISE_LABEL } = await import("@/services/fixtures/workouts");
     return { day, target, exercise, contentLabel: DEMO_EXERCISE_LABEL };
+  });
+}
+
+export function startDay(gymId: GymId, memberId: MemberId, planDayId: WorkoutPlanDayId | null) {
+  return toActionResult(async () => {
+    const { workouts } = await services();
+    return await workouts.currentWorkout(gymId, memberId) ?? workouts.startWorkout(gymId, { planDayId, templateId: null, clientId: crypto.randomUUID() as ClientId });
+  }, "mock");
+}
+
+export function saveSets(workout: WorkoutSession, exercises: LogSetsInput["exercises"]) {
+  return toActionResult(async () => (await services()).workouts.logSets(workout.gymId, { workoutSessionId: workout.id, exercises }), "mock");
+}
+
+export function finish(workout: WorkoutSession, notes: string) {
+  return toActionResult(async () => (await services()).workouts.completeWorkout(workout.gymId, { workoutSessionId: workout.id, notes: notes.trim() || null }), "mock");
+}
+
+export function useTraining(gymId: GymId, memberId: MemberId) {
+  return useQuery("training:" + memberId, async () => {
+    const { workouts } = await services();
+    const [active, templates, catalogue] = await Promise.all([
+      workouts.currentWorkout(gymId, memberId), workouts.templates(gymId),
+      workouts.exercises(gymId, { favoritesOnly: false }, { cursor: null, limit: 100 }),
+    ]);
+    const history: WorkoutSession[] = [];
+    let cursor: string | null = null;
+    do {
+      const page = await workouts.history(gymId, memberId, { cursor, limit: 100 });
+      history.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return { active, templates, catalogue: catalogue.items, history };
   });
 }

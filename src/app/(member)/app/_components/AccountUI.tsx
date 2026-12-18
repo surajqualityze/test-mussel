@@ -7,7 +7,7 @@ export function AccountIcon({ name, size = 20 }: { name: string; size?: number }
 export function MemberPhoto({ name }: { name: "profile" | "notifications" | "workout" | "settings" }) {
   if (process.env.NODE_ENV !== "development") return null;
   return <div aria-hidden className="fixed inset-0 -z-10">
-    <Image src={"/local-member-photo/" + name} unoptimized alt="" fill className="object-cover" />
+    <Image src={"/local-member-photo/" + name} unoptimized loading="eager" alt="" fill className="object-cover" />
     <div className="absolute inset-0 bg-linear-to-b from-transparent from-30% to-scrim" />
   </div>;
 }
