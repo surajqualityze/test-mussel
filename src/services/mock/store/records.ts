@@ -19,6 +19,7 @@ export interface UserRecord {
   onboarding?: Session["onboarding"];
   preferences?: { workouts: boolean; membership: boolean; announcements: boolean; achievements: boolean };
   deletionRequestedAt?: IsoInstant;
+  membershipRequests?: import("@/services/contracts/member-account").MembershipRequest[];
   feedback?: { category: string; message: string; rating: number | null; attachment: string | null; at: IsoInstant }[];
   notificationReads?: Record<string, IsoInstant>;
   goals?: { changedOn: IsoDate; goal: number; at: IsoInstant }[];

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { GymId } from "@/types/primitives";
 import { newPasswordSchema } from "./auth";
-import { textSchema } from "./common";
+import { membershipIdSchema, isoDateSchema, textSchema } from "./common";
 
 export const preferencesSchema = z.strictObject({
   workouts: z.boolean(), membership: z.boolean(), announcements: z.boolean(), achievements: z.boolean(),
@@ -18,7 +18,14 @@ export const memberActionSchema = z.discriminatedUnion("type", [
 ]);
 export type MemberAction = z.output<typeof memberActionSchema>;
 
+export const membershipRequestSchema = z.discriminatedUnion("kind", [
+  z.object({ kind:z.literal("pause"), id:membershipIdSchema, start:isoDateSchema, days:z.number().int().min(1).max(365) }),
+  z.object({ kind:z.literal("transfer"), id:membershipIdSchema, recipient:z.string().trim().regex(/^(?:MH-\d{5}|(?:\+91)?[6-9]\d{9})$/i), reason:z.string().trim().max(300) }),
+]);
+export type MembershipRequest = z.output<typeof membershipRequestSchema>;
 export interface MemberAccountService {
+  requests(gymId: GymId): Promise<MembershipRequest[]>;
+  request(gymId: GymId, input: MembershipRequest, cancel: boolean): Promise<void>;
   settings(gymId: GymId): Promise<{ preferences: Preferences; requested: boolean }>;
   update(gymId: GymId, action: MemberAction): Promise<void>;
   download(gymId: GymId): Promise<string>;

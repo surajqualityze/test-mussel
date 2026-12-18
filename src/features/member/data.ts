@@ -200,3 +200,9 @@ export const updateAccount = (gymId: GymId, action: MemberAction) =>
 
 export const downloadAccount = (gymId: GymId) =>
   toActionResult(async () => (await services()).memberAccount.download(gymId), "mock");
+
+export function useRequests(gymId: GymId, memberId: MemberId) {
+  return useQuery("requests:"+memberId, async () => (await services()).memberAccount.requests(gymId));
+}
+export const requestMembership = (gymId: GymId, action: import("@/services/contracts/member-account").MembershipRequest, cancel = false) =>
+  toActionResult(async () => (await services()).memberAccount.request(gymId,action,cancel), "mock");

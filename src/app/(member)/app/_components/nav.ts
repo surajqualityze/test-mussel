@@ -35,7 +35,6 @@ export const memberLinks: { label: string; href: string; icon: string }[] = [
  */
 export const unbuiltSections: Record<string, { title: string; figma: string }> = {
   progress: { title: "Progress", figma: "Progress (Figma section 16:60)" },
-  membership: { title: "Membership", figma: "Membership (Figma 61:3487)" },
   training: { title: "Personal training", figma: "Personal training (Figma section 358:49365)" },
 
   streaks: { title: "Streaks & milestones", figma: "Streaks & milestones (Figma 66:4298)" },

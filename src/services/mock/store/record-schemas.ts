@@ -1,3 +1,4 @@
+import { membershipRequestSchema } from "@/services/contracts/member-account";
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B),
 // where these are column types and check constraints.
 //
@@ -119,6 +120,7 @@ export const userSchema = z.strictObject({
   onboarding: z.enum(["password", "profile", "skipped", "saved", "welcome"]).optional(),
   preferences: z.strictObject({ workouts: z.boolean(), membership: z.boolean(), announcements: z.boolean(), achievements: z.boolean() }).optional(),
   deletionRequestedAt: isoInstant.optional(),
+  membershipRequests: z.array(membershipRequestSchema).optional(),
   feedback: z.array(z.strictObject({ category: text, message: text, rating: z.number().int().min(1).max(5).nullable(), attachment: z.string().max(700000).regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/).nullable(), at: isoInstant })).optional(),
   notificationReads: z.record(z.guid(), isoInstant).optional(),
   goals: z.array(z.strictObject({ changedOn: isoDate, goal: z.number().int().min(1).max(7), at: isoInstant })).optional(),

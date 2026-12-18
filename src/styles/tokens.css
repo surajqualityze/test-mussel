@@ -444,3 +444,19 @@
   background-color: var(--bg);
   color: var(--fg);
 }
+
+/* Membership, Figma 60:3602, 61:3487 */
+[data-surface="glass"] {
+  --membership-metal: linear-gradient(147.72435568542235deg, rgba(255, 255, 255, 0) 9.6774%, rgba(255, 255, 255, 0) 38.71%, rgba(255, 255, 255, 0.42) 47.581%, rgba(255, 255, 255, 0.1) 51.613%, rgba(255, 255, 255, 0) 58.065%, rgba(255, 255, 255, 0) 90.323%), linear-gradient(147.72435568542235deg, rgb(248, 222, 156) 9.6774%, rgb(195, 145, 63) 33.871%, rgb(243, 214, 141) 51.613%, rgb(163, 116, 42) 72.581%, rgb(226, 188, 102) 90.323%);
+  --membership-ink: #38250c;
+  --membership-chip: linear-gradient(143.53076560994813deg, rgb(242, 244, 247) 14.286%, rgb(185, 193, 204) 39.286%, rgb(233, 237, 242) 57.143%, rgb(154, 164, 178) 85.714%);
+}
+.membership-metal {
+  color: var(--membership-ink);
+  background: var(--membership-metal);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 55%);
+}
+.membership-chip {
+  background: var(--membership-chip);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 20%);
+}
