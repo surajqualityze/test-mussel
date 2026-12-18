@@ -1,7 +1,10 @@
+import { addDays } from "@/lib/iso-date";
+import type { BodyMetricType } from "@/types/domain/progress";
+import type { BodyMetricId, BodyMetricTypeId } from "@/types/primitives";
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
 // SA-2 uses the goal effective at the start of each gym week.
-import { setWeeklyGoalSchema, type ProgressService } from "@/services/contracts/progress";
+import { bodyMetricProblem, recordBodyMetricSchema, setWeeklyGoalSchema, type ProgressService } from "@/services/contracts/progress";
 import { memberIdSchema } from "@/services/contracts/common";
 import type { IsoDate, MemberId } from "@/types/primitives";
 import { dayHours } from "../rules/attendance";
@@ -11,10 +14,51 @@ import { goalForWeek, gymStreak, workoutStreak } from "../rules/streaks";
 import { copy, type Runtime } from "../runtime/context";
 import { findMember } from "./members";
 
-export type DemoProgressService = Pick<ProgressService, "memberStreaks" | "goals" | "setWeeklyGoal">;
+export type DemoProgressService = Pick<ProgressService, "metricTypes" | "bodyMetrics" | "recordBodyMetric" | "memberStreaks" | "goals" | "setWeeklyGoal">;
+
+const types: BodyMetricType[] = ["Weight","Body fat","Waist","Chest","Hips","Thigh","Upper arm"].map((label,i) => ({
+  id: ("60000000-0000-4000-8000-00000000000"+i) as BodyMetricTypeId,
+  key:label.toLowerCase().replace(" ","_"), label, gymId:null, isActive:true, sortOrder:i,
+  unit:i === 0 ? "kg" : i === 1 ? "%" : "cm",
+}));
 
 export function createMockProgressService(rt: Runtime): DemoProgressService {
   return {
+    async metricTypes(gymId) {
+      await rt.enter();
+      if (!rt.actor(gymId).session.memberId) fail("FORBIDDEN");
+      return copy(types);
+    },
+    async bodyMetrics(gymId,memberId) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      if (!memberId || a.session.memberId !== memberId || a.member?.status !== "active") fail("FORBIDDEN");
+      return copy(a.user.metrics ?? []).sort((a,b) => a.measuredOn.localeCompare(b.measuredOn));
+    },
+    async recordBodyMetric(gymId,value) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      const input = rt.parse(recordBodyMetricSchema,value);
+      if (a.session.memberId !== input.memberId || a.member?.status !== "active") fail("FORBIDDEN");
+      const metric = types.find(t=>t.id===input.metricTypeId);
+      if (!metric) fail("NOT_FOUND");
+      const problem = bodyMetricProblem(input,metric.unit,{today:a.today,earliest:addDays(a.member.joinedOn,-365)});
+      if (problem) fail("VALIDATION",undefined,{[problem.path]:problem.message});
+      return rt.write(d => {
+        const user = d.users.find(u => u.id === a.user.id && u.memberId === input.memberId);
+        if (!user) fail("FORBIDDEN");
+        const rows = user.metrics ??= [];
+        const row = rows.find(r => r.metricTypeId === input.metricTypeId && r.measuredOn === input.measuredOn);
+        if (row) {
+          (user.metricHistory ??= []).push({...row});
+          Object.assign(row,input,{recordedBy:a.user.id});
+          return copy(row);
+        }
+        const next = {...input,id:rt.newId() as BodyMetricId,recordedBy:a.user.id,createdAt:a.now};
+        rows.push(next);
+        return copy(next);
+      });
+    },
     async goals(gymId, memberId) {
       await rt.enter();
       const a = rt.actor(gymId);

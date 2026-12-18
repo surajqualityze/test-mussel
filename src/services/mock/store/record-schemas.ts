@@ -116,6 +116,11 @@ export const overrideSchema = z.discriminatedUnion("isClosed", [
 
 // People -----------------------------------------------------------------------------------------
 
+const metricRecord = z.strictObject({
+  id:id<"BodyMetricId">(), memberId:id<"MemberId">(), metricTypeId:id<"BodyMetricTypeId">(),
+  value:z.number().positive(),measuredOn:isoDate,recordedBy:id<"UserId">(),note:text.nullable(),createdAt:isoInstant,
+});
+
 export const userSchema = z.strictObject({
   onboarding: z.enum(["password", "profile", "skipped", "saved", "welcome"]).optional(),
   preferences: z.strictObject({ workouts: z.boolean(), membership: z.boolean(), announcements: z.boolean(), achievements: z.boolean() }).optional(),
@@ -123,6 +128,8 @@ export const userSchema = z.strictObject({
   membershipRequests: z.array(membershipRequestSchema).optional(),
   feedback: z.array(z.strictObject({ category: text, message: text, rating: z.number().int().min(1).max(5).nullable(), attachment: z.string().max(700000).regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/).nullable(), at: isoInstant })).optional(),
   notificationReads: z.record(z.guid(), isoInstant).optional(),
+  metrics: z.array(metricRecord).optional(),
+  metricHistory: z.array(metricRecord).optional(),
   goals: z.array(z.strictObject({ changedOn: isoDate, goal: z.number().int().min(1).max(7), at: isoInstant })).optional(),
   privacyConsentAt: isoInstant.optional(),
   id: id<"UserId">(),
