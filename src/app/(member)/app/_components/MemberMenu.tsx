@@ -78,7 +78,7 @@ export function MemberMenu({
                             <span className={cn("grid size-11 place-items-center rounded-full", current ? "bg-accent text-accent-fg" : "border border-border bg-surface")}>
                               <NavigationIcon name={icon} />
                             </span>
-                            <span className={cn("text-glass-caption max-[360px]:tracking-normal", current ? "font-semibold text-fg" : "text-fg-muted")}>{label}</span>
+                            <span className={cn("text-glass-caption max-[360px]:tracking-normal", "text-fg", current && "font-semibold")}>{label}</span>
                           </Link>
                         </li>
                       );

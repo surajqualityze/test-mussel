@@ -13,7 +13,7 @@ function Value({ value, caption }: { value: string; caption: React.ReactNode }) 
   return (
     <span className="block min-w-0">
       <span className="block truncate text-glass-stat">{value}</span>
-      <span className="block text-glass-caption text-fg-subtle">{caption}</span>
+      <span className="block text-glass-caption text-fg-muted">{caption}</span>
     </span>
   );
 }
