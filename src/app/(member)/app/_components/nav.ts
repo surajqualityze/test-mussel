@@ -4,31 +4,29 @@
 // permission: the session gate only checks that the user is a member. Destinations that aren't
 // built yet open the shared "Not built yet" page (`/app/[section]`), so no item is ever dead.
 
-import { CalendarCheck, ChartLine, CreditCard, Dumbbell, House, User, type LucideIcon } from "lucide-react";
-
 export interface MemberDestination {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: string;
 }
 
 /** The menu's six tiles (Figma 20:597), in order. The dock shows the one you are in. */
 export const memberDestinations: MemberDestination[] = [
-  { label: "Home", href: "/app", icon: House },
-  { label: "Workouts", href: "/app/workout", icon: Dumbbell },
-  { label: "Progress", href: "/app/progress", icon: ChartLine },
-  { label: "Attendance", href: "/app/attendance", icon: CalendarCheck },
-  { label: "Membership", href: "/app/membership", icon: CreditCard },
-  { label: "Profile", href: "/app/profile", icon: User },
+  { label: "Home", href: "/app", icon: "home" },
+  { label: "Workouts", href: "/app/workout", icon: "workout" },
+  { label: "Progress", href: "/app/progress", icon: "progress" },
+  { label: "Attendance", href: "/app/attendance", icon: "attendance" },
+  { label: "Membership", href: "/app/membership", icon: "membership" },
+  { label: "Profile", href: "/app/profile", icon: "profile" },
 ];
 
-/** The menu's secondary rows (Figma 20:597). Their icons load with the menu (C-63). */
-export const memberLinks: { label: string; href: string }[] = [
-  { label: "Personal training", href: "/app/training" },
-  { label: "Exercise library", href: "/app/library" },
-  { label: "Workout history", href: "/app/history" },
-  { label: "Streaks & milestones", href: "/app/streaks" },
-  { label: "Settings", href: "/app/settings" },
+/** The menu's secondary rows (Figma 20:597).  */
+export const memberLinks: { label: string; href: string; icon: string }[] = [
+  { label: "Personal training", href: "/app/training", icon: "training" },
+  { label: "Exercise library", href: "/app/library", icon: "library" },
+  { label: "Workout history", href: "/app/history", icon: "history" },
+  { label: "Streaks & milestones", href: "/app/streaks", icon: "streaks" },
+  { label: "Settings", href: "/app/settings", icon: "settings" },
 ];
 
 /**

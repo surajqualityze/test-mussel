@@ -2,20 +2,11 @@
 
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { BookOpen, History, LogOut, SlidersHorizontal, Trophy, UserCheck, X, type LucideIcon } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { plusJakarta } from "@/lib/fonts/plus-jakarta";
 import { cn } from "@/lib/utils";
-import { DockBar, dockPosition, launcherClass } from "./MemberDock";
+import { DockBar, NavigationIcon, dockPosition, launcherClass } from "./MemberDock";
 import { isWithin, memberDestinations, memberLinks } from "./nav";
-
-/** Secondary row icons by route (Figma 20:597). Here, not in nav.ts, so they load with the menu (C-63). */
-const linkIcons: Record<string, LucideIcon> = {
-  "/app/training": UserCheck,
-  "/app/library": BookOpen,
-  "/app/history": History,
-  "/app/streaks": Trophy,
-  "/app/settings": SlidersHorizontal,
-};
 
 const row = "flex h-11 items-center gap-2.5 rounded-[14px] border ps-2.5 pe-3 text-glass-label backdrop-blur-[6px] transition-colors duration-150";
 
@@ -55,9 +46,9 @@ export function MemberMenu({
           <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50 text-fg outline-none">
             {/* The scrim: the whole screen behind the panel closes the menu (Figma: tap scrim to dismiss). */}
             <div aria-hidden className="absolute inset-0" onClick={close} />
-            <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.25rem+4rem+1rem)] flex justify-center px-4">
+            <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),2.75rem)+5rem)] flex justify-center px-4">
               {/* Figma 20:597 tints this panel 35 % white; over the navy overlay that leaves white labels near 3.3:1. 20 % keeps them above 4.5:1 (WCAG AA wins, D-F5-3). */}
-              <section className="pointer-events-auto flex max-h-[calc(100dvh-env(safe-area-inset-bottom)-7.5rem)] w-full max-w-[22.5625rem] flex-col gap-4 overflow-y-auto rounded-[32px] border border-border-strong bg-glass-float px-[1.125rem] pt-5 pb-[1.125rem] shadow-glass-strong backdrop-blur-[12px] duration-350 ease-out-quart animate-in fade-in-0 slide-in-from-bottom-6 zoom-in-95 motion-reduce:animate-none">
+              <section className="pointer-events-auto flex max-h-[calc(100dvh-max(env(safe-area-inset-bottom),2.75rem)-env(safe-area-inset-top)-6rem)] w-full max-w-[22.5625rem] flex-col gap-4 overflow-y-auto rounded-[32px] border border-border-strong bg-glass-float px-2 min-[360px]:px-[1.125rem] pt-5 pb-[1.125rem] shadow-glass-strong backdrop-blur-[12px] duration-350 ease-out-quart animate-in fade-in-0 slide-in-from-bottom-6 zoom-in-95 motion-reduce:animate-none">
                 <header className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Dialog.Title className="truncate text-glass-label">{name}</Dialog.Title>
@@ -71,7 +62,7 @@ export function MemberMenu({
 
                 <nav aria-label="Menu" className="flex flex-col gap-4">
                   <ul className="grid grid-cols-3 gap-2">
-                    {memberDestinations.map(({ label, href, icon: Icon }) => {
+                    {memberDestinations.map(({ label, href, icon }) => {
                       const current = isWithin(pathname, href);
                       return (
                         <li key={href}>
@@ -80,14 +71,14 @@ export function MemberMenu({
                             aria-current={current ? "page" : undefined}
                             onClick={close}
                             className={cn(
-                              "flex h-[5.75rem] flex-col items-center justify-center gap-2 rounded-[22px] border backdrop-blur-[6px] transition-colors duration-150",
+                              "flex min-h-[5.75rem] text-center flex-col items-center justify-center gap-2 rounded-[22px] border backdrop-blur-[6px] transition-colors duration-150",
                               current ? "border-border-selected bg-glass-selected shadow-glass-selected" : "border-border bg-surface hover:bg-surface-raised",
                             )}
                           >
                             <span className={cn("grid size-11 place-items-center rounded-full", current ? "bg-accent text-accent-fg" : "border border-border bg-surface")}>
-                              <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                              <NavigationIcon name={icon} />
                             </span>
-                            <span className={cn("text-glass-caption", current ? "font-semibold text-fg" : "text-fg-muted")}>{label}</span>
+                            <span className={cn("text-glass-caption max-[360px]:tracking-normal", current ? "font-semibold text-fg" : "text-fg-muted")}>{label}</span>
                           </Link>
                         </li>
                       );
@@ -95,8 +86,7 @@ export function MemberMenu({
                   </ul>
                   <div aria-hidden className="h-px bg-linear-to-r from-transparent via-border-strong to-transparent" />
                   <ul className="flex flex-col gap-1">
-                    {memberLinks.map(({ label, href }) => {
-                      const Icon = linkIcons[href] ?? BookOpen;
+                    {memberLinks.map(({ label, href, icon }) => {
                       const current = isWithin(pathname, href);
                       return (
                         <li key={href}>
@@ -106,7 +96,7 @@ export function MemberMenu({
                             onClick={close}
                             className={cn(row, current ? "border-border-selected bg-glass-selected" : "border-border bg-surface hover:bg-surface-raised")}
                           >
-                            <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                            <NavigationIcon name={icon} />
                             {label}
                           </Link>
                         </li>
@@ -130,7 +120,7 @@ export function MemberMenu({
                 onNavigate={close}
                 launcher={
                   <Dialog.Close aria-label="Close menu" className={launcherClass}>
-                    <X aria-hidden className="size-5" strokeWidth={1.75} />
+                    <NavigationIcon name="close" />
                   </Dialog.Close>
                 }
               />

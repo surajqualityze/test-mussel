@@ -89,8 +89,12 @@ test("Home keeps working after a refresh and on direct navigation", async ({ pag
 });
 
 const SIZES = [
+  [320, 640],
   [360, 800],
+  [375, 812],
   [390, 844],
+  [393, 852],
+  [414, 896],
   [430, 932],
   [768, 1024],
   [1024, 768],
@@ -124,6 +128,8 @@ test("Home and the menu fit every size: no sideways scroll, the menu on screen, 
     const box = (await panel.boundingBox())!;
     expect(box.y, `menu top at ${width}×${height}`).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await panel.locator("a").evaluateAll((links) => links.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))).toEqual([]);
     expect(await axeViolations(page), `axe with the menu open at ${width}×${height}`).toEqual([]);
     await page.screenshot({ path: info.outputPath(`menu-${width}x${height}.png`) });
     await page.keyboard.press("Escape");

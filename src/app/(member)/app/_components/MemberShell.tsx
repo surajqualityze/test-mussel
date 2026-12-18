@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, LogOut, UserX } from "lucide-react";
+import { LogOut, UserX } from "lucide-react";
 import { SessionGate, type Gate } from "@/features/auth/components/SessionGate";
 import { DemoBadge } from "@/features/demo/components/DemoBadge";
 import { RebuildNoticeSlot } from "@/features/demo/components/RebuildNoticeSlot";
 import { useMe } from "@/features/member/data";
 import { useOnDemand } from "@/lib/use-on-demand";
 import { cn } from "@/lib/utils";
-import { launcherClass, MemberDock } from "./MemberDock";
+import { launcherClass, MemberDock, NavigationIcon } from "./MemberDock";
 import { memberTitleFor } from "./nav";
 
 // Loaded on the launcher's first press, so Radix Dialog and the menu's icons aren't in the app's
@@ -49,7 +49,7 @@ function MemberFrame({ gate, children }: { gate: Gate; children: React.ReactNode
   const me = useMe(gate.session.gymId, menu.status !== "idle" && !inactive);
   const name = gate.session.fullName ?? gate.session.email;
 
-  const launcherIcon = <LayoutGrid aria-hidden className="size-5" strokeWidth={1.75} />;
+  const launcherIcon = <NavigationIcon name="open" />;
   const launcher = (
     <button type="button" aria-label="Open menu" className={launcherClass}>
       {launcherIcon}
