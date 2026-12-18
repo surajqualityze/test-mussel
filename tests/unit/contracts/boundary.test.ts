@@ -43,7 +43,7 @@ describe("contract boundary (FRONTEND-DATA-STRATEGY §7)", () => {
       [
         "attendance.ts", "audit.ts", "auth.ts", "common.ts", "expenses.ts", "gym.ts", "leads.ts", "member-account.ts", "members.ts", "memberships.ts",
         "notifications.ts", "payments.ts", "permissions.ts", "plans.ts", "progress.ts", "public-site.ts", "reports.ts",
-        "services.ts", "workouts.ts",
+        "services.ts", "training.ts", "workouts.ts",
       ],
     );
   });

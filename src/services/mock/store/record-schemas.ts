@@ -1,3 +1,4 @@
+import { trainingRecord } from "@/services/contracts/training";
 import { membershipRequestSchema } from "@/services/contracts/member-account";
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B),
 // where these are column types and check constraints.
@@ -128,6 +129,7 @@ export const userSchema = z.strictObject({
   membershipRequests: z.array(membershipRequestSchema).optional(),
   feedback: z.array(z.strictObject({ category: text, message: text, rating: z.number().int().min(1).max(5).nullable(), attachment: z.string().max(700000).regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/).nullable(), at: isoInstant })).optional(),
   notificationReads: z.record(z.guid(), isoInstant).optional(),
+  training: trainingRecord.optional(),
   metrics: z.array(metricRecord).optional(),
   metricHistory: z.array(metricRecord).optional(),
   goals: z.array(z.strictObject({ changedOn: isoDate, goal: z.number().int().min(1).max(7), at: isoInstant })).optional(),
