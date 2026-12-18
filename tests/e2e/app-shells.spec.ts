@@ -253,7 +253,7 @@ test.describe("member shell", () => {
   test("every unbuilt destination opens its placeholder; an unknown one is not found", async ({ page }) => {
     await signIn(page, "memberA");
     await expect(page).toHaveURL(/\/app$/);
-    for (const [slug, title] of [["progress", "Progress"], ["membership", "Membership"], ["profile", "Profile"], ["training", "Personal training"], ["library", "Exercise library"], ["history", "Workout history"], ["streaks", "Streaks & milestones"], ["settings", "Settings"], ["notifications", "Notifications"], ["insights", "Insights"], ["schedule", "Workout schedule"], ["qr", "Check-in QR"]]) {
+    for (const [slug, title] of [["progress", "Progress"], ["membership", "Membership"], ["training", "Personal training"], ["library", "Exercise library"], ["history", "Workout history"], ["streaks", "Streaks & milestones"], ["insights", "Insights"], ["schedule", "Workout schedule"], ["qr", "Check-in QR"]]) {
       await page.goto(`/app/${slug}`);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeAttached();
       await expect(page.getByRole("region", { name: `${title}: not built yet` })).toBeVisible();

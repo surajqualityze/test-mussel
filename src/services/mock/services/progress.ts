@@ -1,27 +1,46 @@
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
-// MockProgressService, Phase 1A part (C-62): only `memberStreaks`, the `member_streaks` read the
-// member app's Home needs. It runs the approved F2c rules (SA-1 gym streak, SA-2 workout streak)
-// over the member's attendance credits and the gym's hours; nothing is stored (SA-3). Body
-// metrics, goals and achievements stay contract-only until their milestone.
-//
-// Workout sessions don't exist in the demo yet, so the workout streak is computed from none (0)
-// and the weekly goal is the documented default (A-10: 3): accurate for this data, not invented.
-
-import type { ProgressService } from "@/services/contracts/progress";
+// SA-2 uses the goal effective at the start of each gym week.
+import { setWeeklyGoalSchema, type ProgressService } from "@/services/contracts/progress";
 import { memberIdSchema } from "@/services/contracts/common";
 import type { IsoDate, MemberId } from "@/types/primitives";
 import { dayHours } from "../rules/attendance";
-import { isoWeekStart } from "../rules/calendar";
+import { isoWeekStart, gymDate } from "../rules/calendar";
 import { fail } from "../rules/fail";
 import { goalForWeek, gymStreak, workoutStreak } from "../rules/streaks";
 import { copy, type Runtime } from "../runtime/context";
 import { findMember } from "./members";
 
-export type DemoProgressService = Pick<ProgressService, "memberStreaks">;
+export type DemoProgressService = Pick<ProgressService, "memberStreaks" | "goals" | "setWeeklyGoal">;
 
 export function createMockProgressService(rt: Runtime): DemoProgressService {
   return {
+    async goals(gymId, memberId) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      if (!a.session.memberId || a.session.memberId !== memberId) fail("FORBIDDEN");
+      const last = a.user.goals?.at(-1);
+      return { memberId, weeklyWorkoutGoal: last?.goal ?? 3, updatedAt: last?.at ?? a.member!.createdAt, targetWeightKg: null, goalText: null };
+    },
+
+    async setWeeklyGoal(gymId, input) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      const memberId = a.session.memberId;
+      if (!memberId || a.user.onboarding === "password") fail("FORBIDDEN");
+      const { weeklyWorkoutGoal } = rt.parse(setWeeklyGoalSchema, input);
+      return rt.write((d) => {
+        const owner = d.users.find((u) => u.id === a.user.id && u.memberId === memberId);
+        if (!owner) fail("FORBIDDEN");
+        const goals = owner.goals ??= [];
+        const sameDay = goals.find((change) => change.changedOn === a.today);
+        if (sameDay) Object.assign(sameDay, { goal: weeklyWorkoutGoal, at: a.now });
+        else goals.push({ changedOn: a.today, goal: weeklyWorkoutGoal, at: a.now });
+        goals.sort((l, r) => l.changedOn.localeCompare(r.changedOn));
+        return { memberId, weeklyWorkoutGoal, updatedAt: a.now, targetWeightKg: null, goalText: null };
+      });
+    },
+
     async memberStreaks(gymId, memberId) {
       await rt.enter();
       const a = rt.actor(gymId);
@@ -36,11 +55,14 @@ export function createMockProgressService(rt: Runtime): DemoProgressService {
 
       const isClosed = (date: IsoDate) => dayHours(date, d.hours, d.overrides).isClosed;
       const gym = gymStreak({ creditDates: d.dailyCredits.filter((c) => c.memberId === id).map((c) => c.gymDate), today: a.today, isClosed });
-      const workout = workoutStreak({ completedAt: [], goalChanges: [], today: a.today });
+      const changes = d.users.find((u) => u.memberId === id)?.goals ?? [];
+      const week = isoWeekStart(a.today);
+      const completedAt = d.workoutSessions.flatMap((s) => s.memberId === id && s.status === "completed" && s.completedAt ? [s.completedAt] : []);
+      const workout = workoutStreak({ completedAt, goalChanges: changes, today: a.today });
       return copy({
         gym: { current: gym.current, longest: gym.longest },
         workout,
-        weeklyGoal: { target: goalForWeek(isoWeekStart(a.today), []), completedThisWeek: 0 },
+        weeklyGoal: { target: goalForWeek(week, changes), completedThisWeek: completedAt.filter((at) => isoWeekStart(gymDate(at)) === week).length },
       });
     },
   };

@@ -41,7 +41,7 @@ describe("contract boundary (FRONTEND-DATA-STRATEGY §7)", () => {
   it("has a contract for every v1 service", () => {
     expect(filesIn("services/contracts").map((f) => f.split(/[\\/]/).pop()).sort()).toEqual(
       [
-        "attendance.ts", "audit.ts", "auth.ts", "common.ts", "expenses.ts", "gym.ts", "leads.ts", "members.ts", "memberships.ts",
+        "attendance.ts", "audit.ts", "auth.ts", "common.ts", "expenses.ts", "gym.ts", "leads.ts", "member-account.ts", "members.ts", "memberships.ts",
         "notifications.ts", "payments.ts", "permissions.ts", "plans.ts", "progress.ts", "public-site.ts", "reports.ts",
         "services.ts", "workouts.ts",
       ],

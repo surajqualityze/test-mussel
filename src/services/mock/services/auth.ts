@@ -29,6 +29,11 @@ export const INVITE_DAYS = 7;
  */
 export const RESET_LINK_MS = 60 * 60 * 1000;
 
+/** C-53 D2: check current credentials without changing the public demo password. */
+export function verifyDemoPassword(email: string, password: string) {
+  if (password !== demoPasswordFor(email)) fail("INVALID_CREDENTIALS");
+}
+
 export function createMockAuthService(rt: Runtime): AuthService {
   const changeFor = (session: Session | null): SessionChange => (session ? { type: "signed_in", session } : { type: "signed_out" });
 

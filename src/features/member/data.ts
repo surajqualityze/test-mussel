@@ -1,5 +1,7 @@
 "use client";
 
+import type { MemberAction } from "@/services/contracts/member-account";
+import type { NotificationId } from "@/types/primitives";
 import type { UpdateSelfInput } from "@/services/contracts/members";
 // The member app's data layer (FRONTEND-DATA-STRATEGY §3): the only route from member screens to
 // the services. Every read goes through a contract method as the signed-in member, so permission
@@ -174,3 +176,27 @@ export function useMyWorkouts(gymId: GymId, memberId: MemberId, from: IsoDate | 
 
 export const saveProfile = (gymId: GymId, patch: UpdateSelfInput) =>
   toActionResult(async () => (await services()).members.updateSelf(gymId, patch), "mock");
+
+export function useWeeklyGoal(gymId: GymId, memberId: MemberId) {
+  return useQuery("goal:" + memberId, async () => (await services()).progress.goals(gymId, memberId));
+}
+
+export const saveWeeklyGoal = (gymId: GymId, weeklyWorkoutGoal: number) =>
+  toActionResult(async () => (await services()).progress.setWeeklyGoal(gymId, { weeklyWorkoutGoal }), "mock");
+
+export function useNotifications(gymId: GymId) {
+  return useQuery("notifications:" + gymId, async () => (await (await services()).notifications.myNotifications(gymId,{ limit: 100 })).items);
+}
+
+export const markRead = (gymId: GymId, notificationIds: NotificationId[]) =>
+  toActionResult(async () => (await services()).notifications.markRead(gymId, { notificationIds }), "mock");
+
+export function useSettings(gymId: GymId) {
+  return useQuery("settings:"+gymId, async () => (await services()).memberAccount.settings(gymId));
+}
+
+export const updateAccount = (gymId: GymId, action: MemberAction) =>
+  toActionResult(async () => (await services()).memberAccount.update(gymId,action), "mock");
+
+export const downloadAccount = (gymId: GymId) =>
+  toActionResult(async () => (await services()).memberAccount.download(gymId), "mock");

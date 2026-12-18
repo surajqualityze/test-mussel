@@ -36,7 +36,7 @@ export function MemberShell({ children, photo, homePhoto }: { homePhoto: string;
  */
 function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; photo: string; gate: Gate; children: React.ReactNode }) {
   const pathname = usePathname();
-  const home = pathname === "/app";
+  const glass = pathname === "/app" || pathname.startsWith("/app/profile") || pathname === "/app/notifications" || pathname.startsWith("/app/settings") || pathname.startsWith("/app/help");
   // The menu is open on the page it was opened on, so any navigation (a link, back or forward)
   // closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -89,12 +89,12 @@ function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; 
   );
 
   return (
-    <div data-surface={home ? "glass" : "member"} className={cn("relative min-h-dvh bg-bg text-fg", home ? "isolate overflow-x-clip font-glass" : "member-canvas")}>
+    <div data-surface={glass ? "glass" : "member"} className={cn("relative min-h-dvh bg-bg text-fg", glass ? "isolate overflow-x-clip font-glass" : "member-canvas")}>
       <a href="#main" className="sr-only rounded-full bg-fg px-4 py-2 text-app-body-sm text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-70">
         Skip to content
       </a>
-      <div className={cn("relative mx-auto flex min-h-dvh flex-col", !home && "max-w-120")}>
-        {!home && (
+      <div className={cn("relative mx-auto flex min-h-dvh flex-col", !glass && "max-w-120")}>
+        {!glass && (
           <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center px-4 pt-[env(safe-area-inset-top)]">
             <p className="min-w-0 flex-1 truncate text-app-heading">{memberTitleFor(pathname)}</p>
           </header>
@@ -108,10 +108,10 @@ function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; 
           </div>
         )}
 
-        <main id="main" tabIndex={-1} className={cn("flex-1 outline-none", !home && "px-4 pt-2", "pb-[calc(7.5rem+env(safe-area-inset-bottom))]")}>
-          <RebuildNoticeSlot surface="app" className={cn("mb-4", home && "mx-auto max-w-280 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-6 lg:px-8")} />
+        <main id="main" tabIndex={-1} className={cn("flex-1 outline-none", !glass && "px-4 pt-2", "pb-[calc(7.5rem+env(safe-area-inset-bottom))]")}>
+          <RebuildNoticeSlot surface="app" className={cn("mb-4", glass && "mx-auto max-w-280 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-6 lg:px-8")} />
           {children}
-          <div className={cn("mt-10", home && "mx-auto max-w-280 px-4 md:px-6 lg:px-8")}>
+          <div className={cn("mt-10", glass && "mx-auto max-w-280 px-4 md:px-6 lg:px-8")}>
             <DemoBadge />
           </div>
         </main>

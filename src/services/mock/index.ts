@@ -10,7 +10,7 @@
 // - Demo records aren't real: payments and receipts are not financial records, and the demo
 //   scanner controls no door.
 // - Production builds stay blocked while the data source is mock (next.config.ts).
-// Expenses, notifications, reports and audit stay contract-only until their milestones; progress
+// Expenses, reports and audit stay contract-only until their milestones; progress
 // offers only `memberStreaks` (C-62), and workouts only the member-facing part (C-65).
 
 import type { Services, DemoServiceName } from "@/services/contracts/services";
@@ -29,6 +29,8 @@ import { createMockMembershipsService } from "./services/memberships";
 import { createMockPaymentsService } from "./services/payments";
 import { createMockPermissionsService } from "./services/permissions";
 import { createMockPlansService } from "./services/plans";
+import { createMemberAccount } from "./services/member-account";
+import { createMemberNotifications } from "./services/notifications";
 import { createMockProgressService, type DemoProgressService } from "./services/progress";
 import { createMockWorkoutsService, type DemoWorkoutsService } from "./services/workouts";
 import { MH_MOCK_RUNTIME } from "./marker";
@@ -40,7 +42,7 @@ export { MH_MOCK_RUNTIME };
  * and the member-facing part of WorkoutsService (C-65). Phase 1B provides the full services;
  * screens only call what is listed here.
  */
-export type DemoServices = Pick<Services, DemoServiceName> & { progress: DemoProgressService; workouts: DemoWorkoutsService };
+export type DemoServices = Pick<Services, DemoServiceName> & { notifications: ReturnType<typeof createMemberNotifications>; progress: DemoProgressService; workouts: DemoWorkoutsService };
 
 export interface MockServices {
   /**
@@ -73,6 +75,8 @@ export function createMockServices(options: MockServicesOptions): MockServices {
     payments: createMockPaymentsService(rt),
     attendance: createMockAttendanceService(rt),
     leads: createMockLeadsService(rt),
+    memberAccount: createMemberAccount(rt),
+    notifications: createMemberNotifications(rt),
     progress: createMockProgressService(rt),
     workouts: createMockWorkoutsService(rt),
   };

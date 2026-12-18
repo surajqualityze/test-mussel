@@ -13,10 +13,15 @@ import type { Payment } from "@/types/domain/payments";
 import type { AttendanceAdjustment, AttendanceSession, DailyCredit, ScanEvent, ScannerDevice } from "@/types/domain/attendance";
 import type { Exercise, MemberWorkoutPlan, WorkoutCategory, WorkoutSession, WorkoutTemplate } from "@/types/domain/workouts";
 import type { AppRole } from "@/types/enums";
-import type { IsoInstant, MemberId, QrToken, UserId } from "@/types/primitives";
+import type { IsoDate, IsoInstant, MemberId, QrToken, UserId } from "@/types/primitives";
 
 export interface UserRecord {
   onboarding?: Session["onboarding"];
+  preferences?: { workouts: boolean; membership: boolean; announcements: boolean; achievements: boolean };
+  deletionRequestedAt?: IsoInstant;
+  feedback?: { category: string; message: string; rating: number | null; attachment: string | null; at: IsoInstant }[];
+  notificationReads?: Record<string, IsoInstant>;
+  goals?: { changedOn: IsoDate; goal: number; at: IsoInstant }[];
   privacyConsentAt?: IsoInstant;
   id: UserId;
   email: string;

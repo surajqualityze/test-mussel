@@ -15,6 +15,7 @@ import type { AuthService } from "./auth";
 import type { ExpensesService } from "./expenses";
 import type { GymService } from "./gym";
 import type { LeadsService } from "./leads";
+import type { MemberAccountService } from "./member-account";
 import type { MembersService } from "./members";
 import type { MembershipsService } from "./memberships";
 import type { NotificationsService } from "./notifications";
@@ -30,6 +31,7 @@ export interface Services {
   permissions: PermissionsService;
   gym: GymService;
   members: MembersService;
+  memberAccount: MemberAccountService;
   plans: PlansService;
   memberships: MembershipsService;
   payments: PaymentsService;
@@ -44,6 +46,6 @@ export interface Services {
 }
 
 /** The services with a Phase 1A demo implementation (C-49). */
-export type DemoServiceName = "auth" | "permissions" | "gym" | "members" | "plans" | "memberships" | "payments" | "attendance" | "leads";
+export type DemoServiceName = "auth" | "permissions" | "gym" | "members" | "plans" | "memberships" | "payments" | "attendance" | "leads" | "memberAccount";
 /** Contract only in Phase 1A; their demo implementations come with F8–F10. */
 export type ContractOnlyServiceName = Exclude<keyof Services, DemoServiceName>;

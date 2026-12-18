@@ -262,3 +262,24 @@ describe("members (MEMBER-MANAGEMENT)", () => {
     expect(due.items.length).toBeGreaterThan(0);
   });
 });
+
+describe("member account isolation", () => {
+  it("keeps this week's goal unchanged and limits the download to the signed-in member", async () => {
+    const d = demo();
+    await d.signIn("memberA");
+    const me = await d.services.members.me(gymId);
+    await d.services.progress.setWeeklyGoal(gymId, { weeklyWorkoutGoal: 5 });
+    expect((await d.services.progress.goals(gymId,me.id)).weeklyWorkoutGoal).toBe(5);
+    expect((await d.services.progress.memberStreaks(gymId,me.id)).weeklyGoal.target).toBe(3);
+    await rejects(d.services.progress.setWeeklyGoal(gymId,{weeklyWorkoutGoal:8}),"VALIDATION");
+    const exported = JSON.parse(await d.services.memberAccount.download(gymId));
+    expect(exported.profile.id).toBe(me.id);
+    expect(exported.profile).not.toHaveProperty("staffNotes");
+    expect(exported.visits).toHaveLength(d.store.getSnapshot().data.sessions.filter((s) => s.memberId === me.id && s.status !== "voided").length);
+    const alerts = await d.services.notifications.myNotifications(gymId,{});
+    const id = alerts.items[0].id;
+    await d.signIn("memberB");
+    await rejects(d.services.notifications.markRead(gymId,{ notificationIds:[id] }),"NOT_FOUND");
+    await rejects(d.services.progress.goals(gymId,me.id),"FORBIDDEN");
+  });
+});

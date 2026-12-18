@@ -117,6 +117,11 @@ export const overrideSchema = z.discriminatedUnion("isClosed", [
 
 export const userSchema = z.strictObject({
   onboarding: z.enum(["password", "profile", "skipped", "saved", "welcome"]).optional(),
+  preferences: z.strictObject({ workouts: z.boolean(), membership: z.boolean(), announcements: z.boolean(), achievements: z.boolean() }).optional(),
+  deletionRequestedAt: isoInstant.optional(),
+  feedback: z.array(z.strictObject({ category: text, message: text, rating: z.number().int().min(1).max(5).nullable(), attachment: z.string().max(700000).regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/).nullable(), at: isoInstant })).optional(),
+  notificationReads: z.record(z.guid(), isoInstant).optional(),
+  goals: z.array(z.strictObject({ changedOn: isoDate, goal: z.number().int().min(1).max(7), at: isoInstant })).optional(),
   privacyConsentAt: isoInstant.optional(),
   id: id<"UserId">(),
   email,
@@ -146,7 +151,7 @@ export const memberSchema = z.strictObject({
   gender: z.enum(genders).nullable(),
   emergencyContact: z.strictObject({ relationship: text.nullable().optional(), name: text.nullable(), phone: phone.nullable() }),
   address: text.nullable(),
-  photoPath: text.nullable(),
+  photoPath: z.string().max(200000).nullable(),
   status: z.enum(memberStatuses),
   joinedOn: isoDate,
   leadId: id<"LeadId">().nullable(),
