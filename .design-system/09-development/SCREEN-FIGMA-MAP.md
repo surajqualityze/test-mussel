@@ -45,14 +45,34 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 | Shell: tab bar / rail | 309:38300; rail in 365:139, 365:540 | ✓ | ✓ | ✓ | Tab bar | P0 | Foundations |
 | Sign in and account states (`/trainer/login`; sign-in, error and not-a-trainer **built (C-84)**) | 311:38226, 311:38270, 311:38321 not a trainer, 311:38370, 311:38415, 311:38448, 311:38508/38575/38634 username, 311:38696 pending, 311:38748 suspended, 311:38800 inactive, 311:38846 session expired | ✓ | — | — | Text field, Button | P1 | Auth service roles |
 | Home | 313:38527, 313:38886 checked in, 313:39247 no clients, 313:39357 no sessions, 313:39515 loading, 313:39598 error, 313:39686 full scroll; tablet 365:139 | ✓ | ✓ | — | Client card, Slot, Button | P1 | Shell |
-| QR attendance (staff shift pass) | 314:38984, 314:39056 check-out pass, 314:39120 expired, 314:39182, 314:39230, 314:39278 invalid, 314:39327, 314:39370, 314:39411 scanner unavailable, 314:39454 network, 314:39491 history, 314:39621 correction sheet | ✓ | — | — | QR plate, Button | P1 | QR service (shared with member) |
+| QR attendance (staff shift pass) | 314:38984, 314:39056 check-out pass, 314:39120 expired, 314:39182, 314:39230, 314:39278 invalid, 314:39327, 314:39370, 314:39411 scanner unavailable, 314:39454 network, 314:39491 history, 314:39621 correction sheet; tablet 539:63970 shift pass + today, 539:64319 history + correction panel | ✓ | ✓ | — | QR plate, Button | P1 | QR service (shared with member) |
 | Clients and client profile | 320:39296, 320:39733 search, 320:39931 no results, 320:40011 filter, 320:40140 empty, 320:40208 loading, 320:40267 error, 320:40330 sort; 321:40109…321:41010 six client states; 322:40357 history; sheets 322:40510, 322:40551, 322:40595; tablet 325:41239 | ✓ | ✓ | — | Client card, Duration selector, Bottom sheet | P1 | Home |
-| Schedule and availability | 328:41592 day, 328:41812 week, 328:42014 day off, 328:42139 loading, 328:42203 error, 329:41829 weekly hours, 329:41991, 329:42041 edit hours, 329:42100 open slots, 329:42257 time off, 329:42355 request time off; tablet 332:42878; desktop 365:540 | ✓ | ✓ | ✓ | Slot, Bottom sheet | P1 | Booking service |
-| Bookings | 330:42070 requests, 330:42251, 330:42377, 330:42505, 330:42614 request states, 330:42724 confirmed, 330:42772, 330:42801 sheets, 330:42849 none, 331:42465 upcoming, 331:42682, 331:42785, 331:42891, 331:42995, 331:43025, 331:43051 sheets, 331:43077, 331:43122 past, 331:43279, 331:43382 | ✓ | ✓ (in 332:42878) | ✓ (365:540) | Slot, Button, Bottom sheet | P1 | Schedule |
+| Schedule and availability | 328:41592 day, 328:41812 week, 328:42014 day off, 328:42139 loading, 328:42203 error, 329:41829 weekly hours, 329:41991, 329:42041 edit hours, 329:42100 open slots, 329:42257 time off, 329:42355 request time off; tablet 332:42878 day, 539:65136 week, 539:65698 availability + member preview; desktop 365:540 | ✓ | ✓ | ✓ | Slot, Bottom sheet | P1 | Booking service |
+| Bookings | 330:42070 requests, 330:42251, 330:42377, 330:42505, 330:42614 request states, 330:42724 confirmed, 330:42772, 330:42801 sheets, 330:42849 none, 331:42465 upcoming, 331:42682, 331:42785, 331:42891, 331:42995, 331:43025, 331:43051 sheets, 331:43077, 331:43122 past, 331:43279, 331:43382; tablet 539:64704 list + booking detail | ✓ | ✓ (332:42878, 539:64704) | ✓ (365:540) | Slot, Button, Bottom sheet | P1 | Schedule |
 | Packages (read-only) | 323:40420, 323:40543, 323:40815, 323:41023, 323:41188, 323:41316, 323:41827 empty, 324:41254, 324:41445, 324:41537, 364:51133 filter; tablet 325:41562 | ✓ | ✓ | — | Package card, Duration selector | P2 | Package catalogue (admin) |
-| Workouts, templates, recommendations, live session | 334:42924, 334:43156, 334:43302, 334:43424, 334:43581, 334:43620, 336:43220, 336:43269, 336:43368, 336:43502, 336:43592, 336:43704, 336:43766; tablet 340:44263 | ✓ | ✓ | — | List row, Bottom sheet | P2 | Member workout data |
+| Workouts, templates, recommendations, live session | 334:42924, 334:43156, 334:43302, 334:43424, 334:43581, 334:43620, 336:43220, 336:43269, 336:43368, 336:43502, 336:43592, 336:43704, 336:43766; tablet 340:44263, 539:66082 live session | ✓ | ✓ | — | List row, Bottom sheet | P2 | Member workout data |
 | Profile | 339:43493, 339:43661 edit, 339:43793 certification sheet, 339:43826 member preview, 339:43902 my activity | ✓ | — | — | Text field, List row | P2 | — |
 | Notifications, messages (future), settings, sign out, help | 340:43721, 340:43861 empty, 340:43922 (future, do not build), 340:43989, 340:44129, 340:44142 | ✓ | — | — | List row, Toggle | P3 | — |
+
+### 2.1 Trainer tablet layouts (1194 × 834), finalised by owner 2026-12-18
+
+Figma version `2434216803932546815`, section Trainer · 11 Tablet & desktop (308:38185). Built from the approved tablet shell (82 px rail, two columns) and copies of the approved phone panels; no new components, tokens or rules. Phone frames and the existing tablet frames are unchanged, except that tablet Home 365:139 now links "Show my QR" → 539:63970 and "Open session" → 539:66082.
+
+| Frame | ID | Left column | Right column | Rail tab |
+|---|---|---|---|---|
+| QR attendance + today | 539:63970 | Shift pass, info rows | Summary, shift history, Request a correction → 539:64319 | Home |
+| Attendance history + correction | 539:64319 | Summary, history | Correction form as a side panel (Cancel = back) | Home |
+| Bookings + booking detail | 539:64704 | Calendar/Bookings switch, filters, upcoming list (Kabir selected) | Booking detail with actions | Schedule |
+| Schedule week + requests | 539:65136 | Date strip, Day/Week switch, week list, totals | Requests (same as day view 332:42878) | Schedule |
+| Availability + member preview | 539:65698 | Weekly hours, booking rules, Time off link | Open slots as members see them, legend | Schedule |
+| Live session (Sara) | 539:66082 | Timer, exercise list | Current set, log note, Finish session | none (focus mode, as on phone) |
+
+Prototype entry points: flow "Trainer · Tablet" (365:139) reaches QR attendance, Attendance history and Live session; flows "Trainer · Tablet · Bookings & availability" (539:64704) and "Trainer · Tablet · Week schedule" (539:65136). On every new frame the Home and Schedule rail tabs return to 365:139 and 332:42878.
+
+Known limits:
+- 14 links on these frames still open 13 phone-sized frames, because no tablet version exists: check-in result/expired states (314:39182, 314:39120), past bookings (331:43122, 331:42785, 331:42891), booking sheets (331:42995 mark complete, 331:43051 cancel), request states (330:42251, 330:42614), day off (328:42014), edit hours (329:41991), time off (329:42257), logs not shared (336:43704). On tablet, build these as side panels or dialogs in the same pattern.
+- Present mode was not tested: the prototype needed a Figma sign-in. Links were checked in the file instead.
+- Bookings, Week and Availability left columns scroll vertically, like the existing tablet frames.
 
 ## 3. Admin Dashboard (section 16:63) · tokens `admin/*` (Light/Dark), Admin text and effect styles
 
@@ -88,7 +108,7 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 
 ## 5. Gaps (no Figma design)
 
-Member desktop/tablet layout (FQ-03); Trainer phone-only screens on tablet beyond the five listed; Admin dark for Leads detail, Trainers, Settings sub-pages; admin command palette, keyboard-shortcut help, Announcements (FQ-13); member Goals, Personal records and Body metrics as separate screens; tooltips anywhere.
+Member desktop/tablet layout (FQ-03; owner 2026-12-18: mobile only for now; exploratory frames in Member · 15 535:61354 are not approved); Trainer tablet sign-in, Profile/My Activity, Notifications and Settings (deferred by owner 2026-12-18); Admin dark for Leads detail, Trainers, Settings sub-pages; admin command palette, keyboard-shortcut help, Announcements (FQ-13); member Goals, Personal records and Body metrics as separate screens; tooltips anywhere.
 
 ## 6. Recommended implementation order
 
