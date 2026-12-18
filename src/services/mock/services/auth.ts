@@ -7,8 +7,9 @@
 // clock (D3); owner MFA is not.
 
 import { accountKind, canUsePortal } from "@/lib/auth/portals";
-import { acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, type AuthService } from "@/services/contracts/auth";
-import { demoPasswordFor } from "@/services/fixtures/demo-password";
+import { firstPasswordSchema, acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, type AuthService } from "@/services/contracts/auth";
+import { createMemberIn } from "./members";
+import { demoPasswordFor, firstVisit } from "@/services/fixtures/demo-password";
 import type { Session, SessionChange } from "@/types/domain/identity";
 import type { IsoInstant, MemberId, UserId } from "@/types/primitives";
 import { addDays, daysBetween, gymDate } from "../rules/calendar";
@@ -53,10 +54,25 @@ export function createMockAuthService(rt: Runtime): AuthService {
       const state = rt.sessionState();
       const recent = (state.failures[email] ?? []).filter((t) => Date.parse(now) - Date.parse(t) < SIGN_IN_WINDOW_MS);
       if (recent.length >= SIGN_IN_ATTEMPTS) fail("RATE_LIMITED", { retryAfterSeconds: Math.ceil((SIGN_IN_WINDOW_MS - (Date.parse(now) - Date.parse(recent[0]))) / 1000) });
+      // Load the single gym-issued first-visit fixture on demand so existing demos keep their data.
+      if (portal === "member" && email === firstVisit.email && password === firstVisit.temporary &&
+          !rt.data().users.some((u) => u.email === email) && !rt.data().members.some((m) => m.email === email)) {
+        rt.write((d) => {
+          const owner = d.users.find((u) => u.staffRoles.includes("owner"));
+          if (!owner) fail("INVALID_CREDENTIALS");
+          const member = createMemberIn(rt, d, {
+            fullName: firstVisit.fullName, email, phone: null, dateOfBirth: null,
+            gender: null, emergencyContact: { name: null, phone: null }, address: null, healthConsent: false, staffNotes: null,
+          }, { user: owner, today: rt.clock().today(), now, can: () => false });
+          member.userId = rt.newId() as UserId;
+          member.inviteStatus = "accepted";
+          d.users.push({ id: member.userId, email, fullName: member.fullName, memberId: member.id, staffRoles: [], onboarding: "password" });
+        });
+      }
       const user = rt.data().users.find((u) => u.email === email);
       const usable = user && rt.sessionFor(rt.data(), { userId: user.id, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now });
       // One generic error whether the email or the password was wrong (no account enumeration).
-      if (!usable || password !== demoPasswordFor(email)) {
+      if (!usable || password !== (user?.onboarding === "password" ? firstVisit.temporary : demoPasswordFor(email))) {
         rt.saveSession({ ...state, failures: { ...state.failures, [email]: [...recent, now] } }, false);
         fail("INVALID_CREDENTIALS", { attemptsLeft: SIGN_IN_ATTEMPTS - recent.length - 1 });
       }
@@ -66,6 +82,42 @@ export function createMockAuthService(rt: Runtime): AuthService {
       // Right credentials, wrong screen: say which kind of account it is, and don't sign in (C-84).
       if (portal && !canUsePortal(usable.session, portal)) fail("FORBIDDEN", { account: accountKind(usable.session), portal });
       return start(user.id, now);
+    },
+
+    async setFirstPassword(input) {
+      await rt.enter();
+      const a = rt.actor(rt.data().gym.id);
+      const { password } = rt.parse(firstPasswordSchema, input);
+      if (password === firstVisit.temporary || ["1234567890", "password123", "qwerty12345"].includes(password.toLowerCase())) {
+        fail("VALIDATION", undefined, { password: "Choose a different, less common password." });
+      }
+      // C-53 D2 discards the submitted password. Persist only the two consent timestamps and step.
+      rt.write((d) => {
+        const user = d.users.find((u) => u.id === a.user.id);
+        const member = d.members.find((m) => m.userId === a.user.id);
+        if (user?.onboarding !== "password" || member?.status !== "active") fail("FORBIDDEN");
+        member.healthConsentAt = a.now;
+        user.privacyConsentAt = a.now;
+        user.onboarding = "profile";
+      });
+    },
+
+    async advanceOnboarding(action) {
+      await rt.enter();
+      const a = rt.actor(rt.data().gym.id);
+      rt.write((d) => {
+        const user = d.users.find((u) => u.id === a.user.id);
+        if (!user || a.member?.status !== "active") fail("FORBIDDEN");
+        if (action === "skip" && user.onboarding === "profile") user.onboarding = "skipped";
+        else if (action === "resume" && user.onboarding === "skipped") user.onboarding = "profile";
+        else if (action === "home" && user.onboarding === "saved") user.onboarding = "welcome";
+        else if (action === "dismiss" && user.onboarding === "welcome") {
+          const m = a.member;
+          if (m.gender && m.dateOfBirth && m.phone && m.address && m.photoPath && m.emergencyContact.name && m.emergencyContact.phone && m.emergencyContact.relationship) delete user.onboarding;
+          else user.onboarding = "skipped";
+        }
+        else fail("FORBIDDEN");
+      });
     },
 
     async signOut() {

@@ -13,7 +13,6 @@ import type { IsoDate, MemberId } from "@/types/primitives";
 import { freezeUsage, memberValidity, membershipStatus } from "../rules/membership-status";
 import { membershipBalance } from "../rules/payments";
 import type { DemoData, MemberRecord, QrCredentialRecord } from "../store/records";
-import { fail } from "../rules/fail";
 import { copy } from "./context";
 
 export function toMember(record: MemberRecord): Member {
@@ -28,11 +27,11 @@ export function toMemberSelf(m: MemberRecord): MemberSelf {
     gymId: m.gymId,
     memberCode: m.memberCode,
     fullName: m.fullName,
-    // An anonymised member has no sign-in (MM-7), so a self view always has a phone.
-    phone: m.phone ?? fail("NOT_FOUND"),
+    phone: m.phone,
     email: m.email,
     dateOfBirth: m.dateOfBirth,
     gender: m.gender,
+    address: m.address,
     emergencyContact: m.emergencyContact,
     photoPath: m.photoPath,
     status: m.status,

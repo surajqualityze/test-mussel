@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { demoKey } from "@/services/mock/store/storage";
-import { DEMO_PASSWORD, demoPasswordFor } from "@/services/fixtures/demo-password";
+import { firstVisit, DEMO_PASSWORD, demoPasswordFor } from "@/services/fixtures/demo-password";
 import { canUsePortal } from "@/lib/auth/portals";
 import { landingAfterSignIn } from "@/features/auth/access";
 import { personas } from "@/services/fixtures/people";
@@ -354,5 +354,33 @@ describe("permissions service", () => {
     await d.signIn("receptionist");
     await expect(d.services.permissions.assertPerm(gymId, "payments.create")).resolves.toBeUndefined();
     await rejects(d.services.permissions.assertPerm(gymId, "payments.refund"), "FORBIDDEN");
+  });
+});
+
+describe("staff-issued member onboarding", () => {
+  it("requires both consents before any profile changes and retires the temporary password", async () => {
+    const d = demo();
+    const { auth, members } = d.services;
+    const login = { portal: "member" as const, email: firstVisit.email, password: firstVisit.temporary };
+    await expect(auth.signIn(login)).resolves.toMatchObject({ onboarding: "password" });
+    await rejects(auth.advanceOnboarding("skip"), "FORBIDDEN");
+    await rejects(members.updateSelf(gymId, { address: "Not yet" }), "FORBIDDEN");
+    const password = "Test-only-password";
+    const input = { password, confirmPassword: password, privacy: true, health: true } as const;
+    await rejects(auth.setFirstPassword({ ...input, health: false } as never), "VALIDATION");
+    await rejects(auth.setFirstPassword({ ...input, privacy: false } as never), "VALIDATION");
+    await rejects(auth.setFirstPassword({ ...input, confirmPassword: "wrong" }), "VALIDATION");
+    await auth.setFirstPassword(input);
+    await rejects(auth.setFirstPassword(input), "FORBIDDEN");
+    await rejects(members.updateSelf(gymId, { email: "changed@example.com" } as never), "FORBIDDEN_FIELD");
+    await rejects(members.updateSelf(gymId, { dateOfBirth: "2030-01-01" as IsoDate }), "VALIDATION");
+    await auth.signOut();
+    await rejects(auth.signIn(login), "INVALID_CREDENTIALS");
+    await expect(auth.signIn({ ...login, password: DEMO_PASSWORD })).resolves.toMatchObject({ onboarding: "profile" });
+    expect(d.storage.get(demoKey("data"))).not.toContain(password);
+    await members.updateSelf(gymId, { address: "Demo only" });
+    await auth.advanceOnboarding("home");
+    await auth.advanceOnboarding("dismiss");
+    expect((await auth.getSession())?.onboarding).toBe("skipped");
   });
 });

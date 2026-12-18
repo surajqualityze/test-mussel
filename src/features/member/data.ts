@@ -1,5 +1,6 @@
 "use client";
 
+import type { UpdateSelfInput } from "@/services/contracts/members";
 // The member app's data layer (FRONTEND-DATA-STRATEGY §3): the only route from member screens to
 // the services. Every read goes through a contract method as the signed-in member, so permission
 // and privacy checks stay in the service. Phase 1B swaps the implementation behind these hooks;
@@ -170,3 +171,6 @@ export function useMyWorkouts(gymId: GymId, memberId: MemberId, from: IsoDate | 
     return items;
   });
 }
+
+export const saveProfile = (gymId: GymId, patch: UpdateSelfInput) =>
+  toActionResult(async () => (await services()).members.updateSelf(gymId, patch), "mock");

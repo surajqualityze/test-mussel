@@ -57,11 +57,18 @@ export const updateMemberSchema = z.object({
 export type UpdateMemberInput = z.output<typeof updateMemberSchema>;
 
 /**
- * Member self-edit: phone, emergency contact and photo only (AUTHORIZATION §3). Strict, so any
+ * Member self-edit (C-88). Strict, so any
  * other field is rejected here and, from Phase 1B, by the database (FORBIDDEN_FIELD).
  */
 export const updateSelfSchema = z
-  .object({ phone: phoneSchema, emergencyContact: emergencyContactSchema })
+  .object({
+    phone: optionalPhoneSchema,
+    gender: memberProfileSchema.shape.gender,
+    dateOfBirth: dateOfBirthSchema,
+    address: memberProfileSchema.shape.address,
+    emergencyContact: emergencyContactSchema.extend({ relationship: optionalTextSchema(50, "Relationship").optional() }),
+    photoPath: z.string().max(200000).regex(/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/).nullable(),
+  })
   .partial()
   .strict();
 export type UpdateSelfInput = z.output<typeof updateSelfSchema>;

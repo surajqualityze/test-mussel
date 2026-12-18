@@ -5,7 +5,7 @@
 // the contract's domain types, applying the privacy rules there.
 
 import type { Gym, GymSettings, HoursOverride, OpeningHours } from "@/types/domain/gym";
-import type { StaffRole } from "@/types/domain/identity";
+import type { Session, StaffRole } from "@/types/domain/identity";
 import type { Lead, LeadActivity } from "@/types/domain/leads";
 import type { Member, QrCredentialSummary } from "@/types/domain/members";
 import type { Membership, MembershipAdjustment, MembershipPlan, PlanDiscount } from "@/types/domain/memberships";
@@ -16,6 +16,8 @@ import type { AppRole } from "@/types/enums";
 import type { IsoInstant, MemberId, QrToken, UserId } from "@/types/primitives";
 
 export interface UserRecord {
+  onboarding?: Session["onboarding"];
+  privacyConsentAt?: IsoInstant;
   id: UserId;
   email: string;
   fullName: string;

@@ -113,8 +113,8 @@ export function checkIntegrity(data: DemoData): DemoProblem[] {
     const code = memberCode.exec(m.memberCode);
     if (!code) say(`members[${i}].memberCode`, `doesn't use the gym's member code prefix "${data.settings.memberCodePrefix}"`, "C-13");
     else if (Number(code[1]) > (data.counters.member ?? 0)) say(`members[${i}].memberCode`, "is beyond the member counter", "C-13");
-    // MM-7, C-54: a phone may be missing only once the member is anonymised.
-    if (m.phone === null && m.anonymizedAt === null) say(`members[${i}].phone`, "is missing, but the member isn't anonymised", "MM-7");
+    // C-87 allows a gym-issued account to skip the optional phone.
+    if (m.phone === null && m.anonymizedAt === null && !user?.onboarding && !user?.privacyConsentAt) say(`members[${i}].phone`, "is missing, but the member isn't anonymised", "MM-7");
   });
   const activeQr = new Map<string, number>();
   data.qrCredentials.forEach((q, i) => {

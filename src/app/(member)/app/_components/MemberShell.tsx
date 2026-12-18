@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { MemberAuthBackdrop } from "@/features/auth/components/MemberAuthBackdrop";
 import { SessionGate, type Gate } from "@/features/auth/components/SessionGate";
@@ -15,12 +16,13 @@ import { memberTitleFor } from "./nav";
 
 // Loaded on the launcher's first press, so Radix Dialog and the menu's icons aren't in the app's
 // first JavaScript (C-63).
+const FirstVisit = dynamic(() => import("./FirstVisit"), { loading: () => <p role="status">Loading your account…</p> });
 const loadMenu = () => import("./MemberMenu").then((m) => m.MemberMenu);
 
 /** The member shell: the session gate, then the frame around the page. */
-export function MemberShell({ children, photo }: { photo: string; children: React.ReactNode }) {
+export function MemberShell({ children, photo, homePhoto }: { homePhoto: string; photo: string; children: React.ReactNode }) {
   return (
-    <SessionGate surface="app" rules={[]} frame={(gate, page) => <MemberFrame gate={gate} photo={photo}>{page}</MemberFrame>}>
+    <SessionGate surface="app" rules={[]} frame={(gate, page) => <MemberFrame homePhoto={homePhoto} gate={gate} photo={photo}>{page}</MemberFrame>}>
       {children}
     </SessionGate>
   );
@@ -32,7 +34,7 @@ export function MemberShell({ children, photo }: { photo: string; children: Reac
  * screens keep their column and a title until their own Figma frames are built. An inactive
  * member sees only the notice and can sign out (AU-3, C-53 D7).
  */
-function MemberFrame({ gate, children, photo }: { photo: string; gate: Gate; children: React.ReactNode }) {
+function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; photo: string; gate: Gate; children: React.ReactNode }) {
   const pathname = usePathname();
   const home = pathname === "/app";
   // The menu is open on the page it was opened on, so any navigation (a link, back or forward)
@@ -67,6 +69,10 @@ function MemberFrame({ gate, children, photo }: { photo: string; gate: Gate; chi
         <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4"><DemoBadge /></div>
       </main>
     );
+  }
+
+  if (gate.session.onboarding && gate.session.onboarding !== "welcome" && gate.session.onboarding !== "skipped") {
+    return <FirstVisit gate={gate} photo={photo} homePhoto={homePhoto} />;
   }
 
   const launcherIcon = <NavigationIcon name="open" />;

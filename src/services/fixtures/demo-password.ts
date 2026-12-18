@@ -17,3 +17,6 @@ const ACCOUNT_PASSWORDS: Readonly<Record<string, string>> = {
 
 /** The demo password an account signs in with. */
 export const demoPasswordFor = (email: string): string => ACCOUNT_PASSWORDS[email] ?? DEMO_PASSWORD;
+
+/** Fixed staff-issued demo credentials for the first visit only. */
+export const firstVisit = { email: "member@musclehub.demo", fullName: "Sara Shah", temporary: "MuscleHub@123" };

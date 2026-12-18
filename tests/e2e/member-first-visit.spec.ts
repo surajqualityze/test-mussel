@@ -1,0 +1,92 @@
+import { expect, test } from "@playwright/test";
+import { DATA_KEY, pinDemoClock, collectErrors } from "./demo";
+
+test("first login gates deep links, records consent and persists a skippable profile", async ({ page, context }, info) => {
+  test.slow();
+  await pinDemoClock(context);
+  const errors = collectErrors(page);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const email = "member@musclehub.demo";
+  const temporary = "MuscleHub@123";
+  const chosen = "Made-up-test-1234";
+  async function login(password: string) {
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await button("Sign in").click();
+  }
+  async function checkLayout(screen: string) {
+    for (const [width, height] of [[320,640],[360,800],[375,812],[390,844],[414,896],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[393,852]] as const) {
+      await page.setViewportSize({width, height});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), screen + " at " + width).toBe(width);
+      if (width === 393 || width === 320) await page.screenshot({ path: info.outputPath(screen+"-"+width+".png"), fullPage: true });
+    }
+  }
+  await page.goto("/login");
+  await login(temporary);
+  await expect(button("Continue")).toBeVisible();
+  await page.goto("/app/workout");
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(button("Continue")).toBeVisible();
+  await checkLayout("welcome");
+  await button("Continue").click();
+  const password = page.getByLabel("New password", {exact: true});
+  const confirm = page.getByLabel("Confirm new password", {exact: true});
+  await password.fill("short");
+  await button("Show new password").click();
+  await expect(password).toHaveAttribute("type","text");
+  await confirm.fill("wrong");
+  await expect(page.getByText(/Use at least 10/)).toBeVisible();
+  await expect(button("Save password")).toBeDisabled();
+  await password.fill(temporary);
+  await confirm.fill(temporary);
+  await page.getByRole("checkbox").first().check();
+  await expect(button("Save password")).toBeDisabled();
+  await page.getByRole("checkbox").last().check();
+  await button("Save password").click();
+  await expect(page.getByText(/Choose a different/)).toBeVisible();
+  await password.fill(chosen);
+  await confirm.fill(chosen);
+  await button("Hide new password").click();
+  await checkLayout("password");
+  await button("Save password").click();
+  await expect(button("I’ll do this later")).toBeVisible();
+  await checkLayout("profile");
+  await button("I’ll do this later").click();
+  await expect(page.getByRole("button", { name: /Complete your profile ·/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: /Complete your profile ·/ }).click();
+  await button("Gender").click();
+  await button("Female").click();
+  await button("Date of birth").click();
+  await page.getByLabel("Year").selectOption("1996");
+  await page.getByLabel("Month", {exact:true}).selectOption("2");
+  await button("1996-03-14").click();
+  await button("Done").click();
+  await page.getByLabel("Phone (optional)").fill("123");
+  await button("Save & continue").click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("valid mobile");
+  await page.getByLabel("Phone (optional)").fill("9000012345");
+  await page.getByLabel("Address").fill("Demo address");
+  await page.getByLabel("Contact name").fill("Demo contact");
+  await page.getByLabel("Emergency phone").fill("9000012346");
+  await button("Relationship").click();
+  await button("Parent").click();
+  await button("Save & continue").click();
+  await expect(button("Go to Home")).toBeVisible();
+  await checkLayout("saved");
+  await button("Go to Home").click();
+  await page.getByText("Your QR pass is in the dock.").click();
+  const raw = await page.evaluate((key) => localStorage.getItem(key)!, DATA_KEY);
+  expect(raw).not.toContain(chosen);
+  expect(raw).not.toContain(temporary);
+  const data = JSON.parse(raw).data;
+  expect(data.users.at(-1).privacyConsentAt).toBeTruthy();
+  expect(data.members.at(-1)).toMatchObject({ email, fullName: "Sara Shah", gender: "female", dateOfBirth: "1996-03-14", phone: "+919000012345", address: "Demo address", emergencyContact: { relationship: "Parent" }, healthConsentAt: expect.any(String) });
+  await button("Open menu").click();
+  await button("Sign out").click();
+  await login(temporary);
+  await expect(page.getByText(/That email and password/)).toBeVisible();
+  await login("demo-password");
+  await expect(button("Open menu")).toBeVisible();
+  expect(errors).toEqual([]);
+});

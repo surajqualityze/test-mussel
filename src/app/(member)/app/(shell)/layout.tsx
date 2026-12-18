@@ -9,7 +9,7 @@ import { MemberShell } from "../_components/MemberShell";
 export default function MemberShellLayout({ children }: LayoutProps<"/app">) {
   return (
     <Suspense fallback={<GateMessage />}>
-      <MemberShell photo={siteImages.signInMember.src}>{children}</MemberShell>
+      <MemberShell homePhoto={siteImages.memberHome.src} photo={siteImages.signInMember.src}>{children}</MemberShell>
     </Suspense>
   );
 }

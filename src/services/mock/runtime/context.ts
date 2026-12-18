@@ -132,6 +132,7 @@ export function createRuntime(options: MockRuntimeOptions) {
         gymId: stored.gymId,
         staffRoles: roles,
         memberId: member && member.status === "active" ? (member.id as MemberId) : null,
+        ...(user.onboarding && { onboarding: user.onboarding }),
         memberStatus: member?.status ?? null,
         expiresAt,
       },

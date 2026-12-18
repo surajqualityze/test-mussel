@@ -29,6 +29,7 @@ export interface NotificationPrefs {
 }
 
 export interface EmergencyContact {
+  relationship?: string | null | undefined;
   name: string | null;
   phone: PhoneE164 | null;
 }
@@ -41,7 +42,7 @@ export interface Member {
   userId: UserId | null;
   inviteStatus: InviteStatus;
   fullName: string;
-  /** Null only once the member is anonymised (MM-7, C-54); otherwise always set. */
+  /** Optional during onboarding (C-87) and cleared by anonymisation. */
   phone: PhoneE164 | null;
   email: string | null;
   dateOfBirth: IsoDate | null;
@@ -73,9 +74,9 @@ export interface StaffMemberDetail extends Member {
 
 /**
  * A member viewing their own profile (member app). Limited fields, never staff-only data.
- * The phone is always set: an anonymised member has no sign-in (MM-7), so never sees this.
+ * Phone can be absent on a gym-issued account (C-87).
  */
-export type MemberSelf = { phone: PhoneE164 } & Pick<
+export type MemberSelf = { phone: PhoneE164 | null } & Pick<
   Member,
   | "id"
   | "gymId"
@@ -85,6 +86,7 @@ export type MemberSelf = { phone: PhoneE164 } & Pick<
   | "dateOfBirth"
   | "gender"
   | "emergencyContact"
+  | "address"
   | "photoPath"
   | "status"
   | "joinedOn"
@@ -96,8 +98,7 @@ export interface MemberSearchHit {
   id: MemberId;
   memberCode: MemberCode;
   fullName: string;
-  /** Always set: search and lists never return anonymised members (MM-7). */
-  phone: PhoneE164;
+  phone: PhoneE164 | null;
   photoPath: string | null;
   status: MemberStatus;
   validity: MemberValidity;

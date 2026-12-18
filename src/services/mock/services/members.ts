@@ -65,7 +65,7 @@ function issueQr(rt: Runtime, memberId: MemberId, actor: UserId, now: IsoInstant
 }
 
 /** `create_member`: counter, row, QR, in the caller's write (also used by lead conversion, LD-4). */
-export function createMemberIn(rt: Runtime, d: DemoData, input: CreateMemberInput, a: Actor, leadId: LeadId | null = null): MemberRecord {
+export function createMemberIn(rt: Runtime, d: DemoData, input: Omit<CreateMemberInput, "idempotencyKey" | "phone"> & { phone: PhoneE164 | null }, a: Pick<Actor, "user" | "now" | "today" | "can">, leadId: LeadId | null = null): MemberRecord {
   if (input.staffNotes && !a.can("members.view_staff_notes")) fail("FORBIDDEN_FIELD", { field: "staffNotes" }, { staffNotes: "You can't add staff notes." });
   checkEmailFree(d, input.email, null);
   const seq = (d.counters.member ?? 0) + 1;
@@ -102,14 +102,8 @@ export function createMemberIn(rt: Runtime, d: DemoData, input: CreateMemberInpu
   return member;
 }
 
-/** Views that never include anonymised members (search, lists, self) still get a phone. */
-export function phoneOf(m: MemberRecord): PhoneE164 {
-  if (m.phone === null) fail("NOT_FOUND");
-  return m.phone;
-}
-
 function searchHit(d: DemoData, m: MemberRecord, today: IsoDate): MemberSearchHit {
-  return { id: m.id, memberCode: m.memberCode, fullName: m.fullName, phone: phoneOf(m), photoPath: m.photoPath, status: m.status, validity: validityOf(d, m.id, today) };
+  return { id: m.id, memberCode: m.memberCode, fullName: m.fullName, phone: m.phone, photoPath: m.photoPath, status: m.status, validity: validityOf(d, m.id, today) };
 }
 
 /** AC-MEM-03: partial name, email, the last 4+ phone digits, or the member code. */
@@ -269,13 +263,18 @@ export function createMockMembersService(rt: Runtime): MembersService {
       if (member.status !== "active") fail("MEMBER_INACTIVE");
       const result = updateSelfSchema.safeParse(input);
       if (!result.success) {
-        // MM-5: any field other than phone and emergency contact is refused outright.
+        // C-88 keeps gym-managed identity fields locked.
         const extra = result.error.issues.find((i) => i.code === "unrecognized_keys");
         fail(extra ? "FORBIDDEN_FIELD" : "VALIDATION", extra ? { fields: (extra as z.core.$ZodIssueUnrecognizedKeys).keys } : undefined, fieldErrorsFrom(result.error));
       }
       return rt.write((d) => {
         rt.sameGym(d, gymId);
         const m = findMember(d, member.id);
+        if (result.data.dateOfBirth && result.data.dateOfBirth >= a.today) fail("VALIDATION", undefined, { dateOfBirth: "Enter a date in the past." });
+        const user = d.users.find((u) => u.id === a.user.id);
+        if (user?.onboarding === "password") fail("FORBIDDEN");
+        if (result.data.phone === null && !user?.privacyConsentAt) fail("VALIDATION", undefined, { phone: "Enter a valid mobile number." });
+        if (user?.onboarding === "profile") user.onboarding = "saved";
         Object.assign(m, Object.fromEntries(Object.entries(result.data).filter(([, v]) => v !== undefined)), { updatedAt: a.now });
         return toMemberSelf(m);
       });

@@ -12,7 +12,7 @@
 import { useEffect, useState } from "react";
 import { toActionResult, type ActionResult } from "@/lib/result";
 import type { PermissionKey } from "@/lib/permissions/keys";
-import type { AcceptInviteInput, RequestResetInput, ResetPasswordInput, SignInInput } from "@/services/contracts/auth";
+import type { FirstPasswordInput, OnboardingAction, AcceptInviteInput, RequestResetInput, ResetPasswordInput, SignInInput } from "@/services/contracts/auth";
 import { loadMockRuntime, subscribeToMockRuntime, whenMockRuntimeLoads } from "@/services/mock/load";
 import type { Session } from "@/types/domain/identity";
 
@@ -106,3 +106,6 @@ export const resetPassword = (input: ResetPasswordInput): Promise<ActionResult<v
 
 /** INVITE_EXPIRED (details say if already accepted or replaced), or VALIDATION for an unknown link. */
 export const acceptInvite = (input: AcceptInviteInput): Promise<ActionResult<Session>> => toActionResult(async () => (await auth()).acceptInvite(input), "mock");
+
+export const setFirstPassword = (input: FirstPasswordInput) => toActionResult(async () => (await auth()).setFirstPassword(input), "mock");
+export const advanceOnboarding = (action: OnboardingAction) => toActionResult(async () => (await auth()).advanceOnboarding(action), "mock");

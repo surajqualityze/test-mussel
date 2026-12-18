@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import Image from "next/image";
+import { advanceOnboarding } from "@/features/auth/data";
+import { useEffect, useMemo, useState } from "react";
 import { useGate } from "@/features/auth/components/SessionGate";
-import { useClosedDays, useGym, useGymClock, useMyMembership, useMyStreaks, useMyVisits, useMyWorkouts, type GymClock, type Query } from "@/features/member/data";
+import { useMe, useClosedDays, useGym, useGymClock, useMyMembership, useMyStreaks, useMyVisits, useMyWorkouts, type GymClock, type Query } from "@/features/member/data";
 import { calendarDays, formatDay, greeting, monthDates, todayVisit, weekDates, type CalendarDay, type TodayVisit } from "@/features/member/home-model";
 import { HOME_WEEKS, weekSummary } from "@/features/member/home-stats";
 import { useWorkoutOverview } from "@/features/workout/data";
@@ -58,6 +60,12 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
   const timeZone = gym.status === "ready" ? gym.data.timezone : null;
   const visit: Query<TodayVisit> = map(visits, (sessions) => todayVisit(sessions, today, clock.now));
   const monthDays: Query<CalendarDay[]> = map(both(visits, closed), ([sessions, closedDays]) => calendarDays(month, today, sessions, closedDays));
+  const onboarding = useGate()?.session.onboarding;
+  const profile = useMe(gymId, onboarding === "skipped" || onboarding === "welcome");
+  const details = profile.status === "ready" ? profile.data : null;
+  const completed = details ? [details.photoPath, details.gender, details.dateOfBirth, details.phone, details.address,
+    details.emergencyContact.name && details.emergencyContact.phone && details.emergencyContact.relationship].filter(Boolean).length : 0;
+  const [problem, setProblem] = useState("");
   const target = map(streaks, (s) => s.weeklyGoal.target);
   const week = map(both(workouts, target), ([w, t]) => weekSummary(w, today, t));
   const monthName = formatDay(today, { month: "long" });
@@ -66,12 +74,26 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
 
   return (
     <div className="mx-auto max-w-280 px-4 md:px-6 lg:px-8">
-      <div className="flex min-h-[calc(100svh-7.75rem)] flex-col pt-[calc(env(safe-area-inset-top)+0.75rem)] md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-x-12">
+      <div className="flex min-h-[calc(100svh-7.75rem)] flex-col pt-[max(58px,env(safe-area-inset-top))] md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-x-12">
         <div className="md:col-span-2">
           <HomeTopRow name={name} streaks={streaks} />
         </div>
         <div className="mt-7 md:mt-0 md:self-end md:pb-2">
           <HomeGreeting name={name} today={today} hello={timeZone ? greeting(clock.now, timeZone) : null} visit={visit.status === "ready" ? visit.data : null} timeZone={timeZone} />
+          {(onboarding === "skipped" || onboarding === "welcome") && (
+            <button className="mt-12 flex min-h-[66px] w-full items-center gap-3 rounded-[20px] border border-border bg-surface px-3 py-2.5 text-start backdrop-blur-[12px]" onClick={async () => {
+              const result = await advanceOnboarding(onboarding === "skipped" ? "resume" : "dismiss");
+              if (!result.ok) setProblem(result.message);
+            }}>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface"><Image alt="" width={20} height={20} src={onboarding === "skipped" ? "/images/member/auth/incomplete.svg" : "/images/member/auth/welcome.svg"} /></span>
+              <span className="flex-1 text-glass-label">
+                {onboarding === "skipped" ? "Complete your profile" + (details ? " · " + Math.round(completed / 6 * 100) + "%" : "") : "Welcome, " + name.split(" ")[0]}
+                <span className="mt-1 block text-glass-caption text-fg-muted">{onboarding === "skipped" ? "Add your emergency contact" : "Your QR pass is in the dock."}</span>
+              </span>
+              <Image alt="" width={18} height={18} src={onboarding === "skipped" ? "/images/member/auth/resume.svg" : "/images/member/auth/dismiss.svg"} />
+            </button>
+          )}
+          {problem && <p role="alert">{problem}</p>}
         </div>
         <div className="mt-auto space-y-3 pt-12 md:mt-0 md:self-end">
           <TodayCard overview={overview} />
@@ -79,6 +101,24 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
         </div>
       </div>
 
+      {onboarding && (
+        <section className="mt-10 space-y-4">
+          <h2 className="text-glass-section">Getting started</h2>
+          <ul className="space-y-4 rounded-[24px] border border-border-strong bg-glass-float p-5 backdrop-blur-[24px]">
+            {[
+              { label: "Set your own password", done: true },
+              { label: "Complete your profile", done: completed === 6 },
+              { label: "Log your first workout", done: workouts.status === "ready" && workouts.data.length > 0 },
+              { label: "Check in at the gym", done: visits.status === "ready" && visits.data.length > 0 },
+            ].map(({ label, done }) => <li key={label} className="flex items-center gap-3">
+              <span className={done ? "grid size-6 place-items-center rounded-full bg-accent" : "size-6 rounded-full border border-border-strong"}>
+                {done && <Image alt="Completed" width={14} height={14} src="/images/member/auth/done.svg" />}
+              </span>
+              <span className={done ? "text-fg-subtle line-through" : "text-fg"}>{label}</span>
+            </li>)}
+          </ul>
+        </section>
+      )}
       {below.status === "ready" ? (
         <below.value today={today} monthName={monthName} week={week} workouts={workouts} target={target} visit={visit} month={monthDays} streaks={streaks} overview={overview} />
       ) : below.status === "error" ? (
@@ -94,7 +134,7 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
 
 function HomeSkeleton() {
   return (
-    <div role="status" aria-label="Loading your home screen" className="mx-auto flex min-h-[calc(100svh-7.75rem)] max-w-280 flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-6 lg:px-8">
+    <div role="status" aria-label="Loading your home screen" className="mx-auto flex min-h-[calc(100svh-7.75rem)] max-w-280 flex-col px-4 pt-[max(58px,env(safe-area-inset-top))] md:px-6 lg:px-8">
       <div className="flex justify-between">
         <div className="size-[46px] rounded-full bg-surface" />
         <div className="h-11 w-44 rounded-full bg-surface" />

@@ -30,6 +30,7 @@ owner answers Q-01 and Q-02.
 | Receptionist | Arjun Menon | desk.demo@example.com | `demo-password` | `/admin/login` | Desk work (receptionist role) → `/admin/scanner` |
 | Trainer (C-84) | Bharat | bharat@musclehub.com | `bharat@123` | `/trainer/login` | Trainer Portal (trainer role) → `/trainer` |
 | Member A (C-84) | Sara Shah | sara@musclehub.com | `sara@123` | `/login` | Member app; first member (MH-00001) → `/app` |
+| First visit (C-86) | Sara Shah | member@musclehub.demo | `MuscleHub@123` once, then `demo-password` | `/login` | Separate gym-issued fixture loaded on demand. The temporary password expires when both consents and the password form are saved. Use invented data only. |
 | Member B | Rahul Desai | member.b@example.com | `demo-password` | `/login` | Member app; second member (MH-00002) → `/app` |
 
 The three role accounts use the passwords the owner chose (C-84, `demoPasswordFor()` in

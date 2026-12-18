@@ -39,7 +39,17 @@ export type ResetPasswordInput = z.output<typeof resetPasswordSchema>;
 export const acceptInviteSchema = z.object({ token: textSchema(1, 2048, "Invite link"), ...confirmed }).refine(passwordsMatch, mismatch);
 export type AcceptInviteInput = z.output<typeof acceptInviteSchema>;
 
+export const firstPasswordSchema = z.object({
+  ...confirmed,
+  privacy: z.literal(true),
+  health: z.literal(true),
+}).refine(passwordsMatch, mismatch);
+export type FirstPasswordInput = z.output<typeof firstPasswordSchema>;
+export type OnboardingAction = "skip" | "resume" | "home" | "dismiss";
+
 export interface AuthService {
+  setFirstPassword(input: FirstPasswordInput): Promise<void>;
+  advanceOnboarding(action: OnboardingAction): Promise<void>;
   /** Null when signed out. */
   getSession(): Promise<Session | null>;
   /**

@@ -116,6 +116,8 @@ export const overrideSchema = z.discriminatedUnion("isClosed", [
 // People -----------------------------------------------------------------------------------------
 
 export const userSchema = z.strictObject({
+  onboarding: z.enum(["password", "profile", "skipped", "saved", "welcome"]).optional(),
+  privacyConsentAt: isoInstant.optional(),
   id: id<"UserId">(),
   email,
   fullName: nonEmpty,
@@ -142,7 +144,7 @@ export const memberSchema = z.strictObject({
   email: email.nullable(),
   dateOfBirth: isoDate.nullable(),
   gender: z.enum(genders).nullable(),
-  emergencyContact: z.strictObject({ name: text.nullable(), phone: phone.nullable() }),
+  emergencyContact: z.strictObject({ relationship: text.nullable().optional(), name: text.nullable(), phone: phone.nullable() }),
   address: text.nullable(),
   photoPath: text.nullable(),
   status: z.enum(memberStatuses),

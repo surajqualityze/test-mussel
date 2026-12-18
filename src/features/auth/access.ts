@@ -116,6 +116,7 @@ export function accessFor(input: {
   }
 
   if (!hasMemberSide(session)) return { kind: "redirect", to: homeFor(session) };
+  if (session.onboarding && !["welcome", "skipped"].includes(session.onboarding) && path !== "/app") return { kind: "redirect", to: "/app" };
   if (isInactiveMember(session)) return path === "/app" ? { kind: "inactive" } : { kind: "redirect", to: "/app" };
   return { kind: "allow" };
 }

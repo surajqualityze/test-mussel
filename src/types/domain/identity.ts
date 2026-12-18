@@ -24,6 +24,7 @@ export interface StaffRole {
  * PermissionsService, so this type never claims to grant anything.
  */
 export interface Session {
+  onboarding?: "password" | "profile" | "skipped" | "saved" | "welcome";
   userId: UserId;
   email: string;
   fullName: string | null;
