@@ -37,3 +37,9 @@ Baseline on 18 December 2026 against the [screen map](SCREEN-FIGMA-MAP.md#1-memb
 Baseline browser sample used Edge at 393 × 852 for sign-in, Home, drawer and workout overview. Other rows reflect code inspection. Demo sign-in uses sara@musclehub.com with sara@123 or member.b@example.com with demo-password. Use only dummy information in this localStorage demo.
 
 FQ-02 remains open for licensed production photos. Separate Goals, Personal Records and Body Metrics designs are pending. Exclude superseded QR, membership and upgrade frames.
+
+## Verification log, 18 December 2026
+
+- The dock and drawer use the Figma 20:597 exports. Home summary captions and unselected drawer labels use stronger text tokens for contrast at 320 and 430 px.
+- The member login handles failed attempts and inactivity. The C-86 demo credentials in [fixtures](../../src/services/fixtures/README.md) open the welcome, password, consent and skippable profile flow. A partial profile can be resumed from Home.
+- FQ-02 owner direction on 18 December allows additional Figma photography only in local development. The ignored folder `.local-testing/member-photos/` contains the background exports from Profile 27:1865, Notifications 27:2240, Settings 27:2062 and Workouts 24:903 as profile.png, notifications.png, settings.png and workout.png. Use `pnpm dev` for visual QA. The local photo handler returns 404 in a production build. These files do not travel with Git. Production photography remains unresolved.
