@@ -66,6 +66,7 @@ function WorkoutBlocks({ gymId, memberId, today, now, photo }: { gymId: GymId; m
           </Reveal>
         </>
       )}
+      <Link className="flex min-h-12 items-center justify-center rounded-full bg-fg text-bg" href="/app/library">Exercise library</Link>
     </div>
   );
 }

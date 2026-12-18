@@ -38,7 +38,6 @@ export const unbuiltSections: Record<string, { title: string; figma: string }> =
   attendance: { title: "Attendance", figma: "Attendance calendar (Figma 26:1702)" },
   membership: { title: "Membership", figma: "Membership (Figma 61:3487)" },
   training: { title: "Personal training", figma: "Personal training (Figma section 358:49365)" },
-  library: { title: "Exercise library", figma: "Exercise library (Figma 137:4831)" },
 
   streaks: { title: "Streaks & milestones", figma: "Streaks & milestones (Figma 66:4298)" },
   insights: { title: "Insights", figma: "Insights (Figma 67:4425)" },
@@ -50,7 +49,7 @@ export const unbuiltSections: Record<string, { title: string; figma: string }> =
 export const isWithin = (path: string, href: string): boolean => path === href || (href !== "/app" && path.startsWith(`${href}/`));
 
 /** The destination the dock shows for `path`, or null on a secondary screen (library, settings…). */
-export const destinationFor = (path: string): MemberDestination | null => path === "/app/history" ? memberDestinations[1] : path === "/app/notifications" ? memberDestinations[0] : isWithin(path,"/app/settings") || isWithin(path,"/app/help") ? memberDestinations[5] : memberDestinations.find((d) => isWithin(path, d.href)) ?? null;
+export const destinationFor = (path: string): MemberDestination | null => path === "/app/library" || path === "/app/history" ? memberDestinations[1] : path === "/app/notifications" ? memberDestinations[0] : isWithin(path,"/app/settings") || isWithin(path,"/app/help") ? memberDestinations[5] : memberDestinations.find((d) => isWithin(path, d.href)) ?? null;
 
 /** The page title for `path`: its destination, its secondary link, else the app name. */
 export function memberTitleFor(path: string): string {

@@ -257,3 +257,35 @@ test("log, pause, resume after reload, finish and review a workout", async ({ pa
   await page.goto("/app/workout");
   await expect(main.getByRole("region",{name:"Full Body B"})).toBeVisible();
 });
+
+test("choose, reorder and log a custom workout without an assigned plan", async ({page}) => {
+  test.slow();
+  await signIn(page,RAHUL);
+  await page.goto("/app/library");
+  const main = page.getByRole("main");
+  const search = main.getByRole("searchbox");
+  await search.fill("zercher");
+  await main.getByRole("button",{name:"Clear search"}).click();
+  await main.getByRole("button",{name:"Select Goblet Squat"}).click();
+  await main.getByRole("button",{name:"Select Plank",exact:true}).click();
+  await main.getByRole("button",{name:"Review"}).click();
+  await main.getByRole("button",{name:"Move Plank up or down"}).press("ArrowUp");
+  await main.getByRole("button",{name:"Start workout"}).click();
+  await expect(main.getByRole("button",{name:/Plank/,expanded:true})).toBeVisible();
+  await main.getByRole("button",{name:"Log set 1",exact:true}).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Seconds",{exact:true}).fill("35");
+  await dialog.getByRole("button",{name:"Log set"}).click();
+  await expect(main.getByRole("button",{name:"Edit set 1"})).toContainText("35");
+  await main.getByRole("button",{name:"Skip",exact:true}).click();
+  await main.getByRole("button",{name:"Exercise options"}).click();
+  await dialog.getByRole("button",{name:/Remove from workout/}).click();
+  await expect(dialog).toBeHidden();
+  await expect(main.getByRole("button",{name:/Goblet Squat/,expanded:true})).toBeVisible();
+  await page.reload();
+  await expect(main.getByRole("button",{name:/Goblet Squat/,expanded:true})).toBeVisible();
+  await expect(main.getByRole("button",{name:/Plank/})).toHaveCount(0);
+  await main.getByRole("button",{name:"Finish",exact:true}).click();
+  await dialog.getByRole("button",{name:"Finish & save"}).click();
+  await expect(main.getByText("35 s",{exact:true})).toBeVisible();
+});

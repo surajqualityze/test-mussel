@@ -151,3 +151,16 @@ export function useTraining(gymId: GymId, memberId: MemberId) {
     return { active, templates, catalogue: catalogue.items, history };
   });
 }
+
+export function addSelection(gymId: GymId, memberId: MemberId, active: WorkoutSession | null, choices: Pick<LogSetsInput["exercises"][number],"exerciseId" | "target">[]) {
+  return toActionResult(async () => {
+    const { workouts } = await services();
+    const current = await workouts.currentWorkout(gymId,memberId);
+    if (current?.id !== active?.id) throw new ServiceError("WORKOUT_NOT_IN_PROGRESS", "mock");
+    const session = current ?? await workouts.startWorkout(gymId,{ clientId:crypto.randomUUID() as ClientId, planDayId:null, templateId:null });
+    const last = Math.max(0,...session.exercises.map(e => e.position));
+    return workouts.logSets(gymId, { workoutSessionId:session.id, exercises:choices.map((choice,i) => ({
+      ...choice, position:last+i+1, sets:[], notes:null, clientId:crypto.randomUUID() as ClientId,
+    })) });
+  }, "mock");
+}
