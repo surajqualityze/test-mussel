@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useAwards } from "@/features/progress/data";
 import Image from "next/image";
 import { advanceOnboarding } from "@/features/auth/data";
 import { useEffect, useMemo, useState } from "react";
@@ -43,6 +45,8 @@ export function MemberHome({ backdrop }: { backdrop: React.ReactNode }) {
   );
 }
 
+const AwardNotice = dynamic(() => import("./Streaks").then(m => m.AwardNotice));
+
 function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: MemberId; name: string; clock: GymClock }) {
   const today = clock.today;
   const month = useMemo(() => monthDates(today), [today]);
@@ -52,6 +56,8 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
   const gym = useGym(gymId);
   const membership = useMyMembership(gymId, memberId, today);
   const visits = useMyVisits(gymId, memberId, from, today);
+  const awards = useAwards(gymId, memberId);
+  const pending = awards.status === "ready" && awards.data.find(a => !a.acknowledged);
   const streaks = useMyStreaks(gymId, memberId);
   const closed = useClosedDays(gymId, calendar);
   const workouts = useMyWorkouts(gymId, memberId, addDays(isoWeekStart(today), -7 * (HOME_WEEKS - 1)));
@@ -76,6 +82,7 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
     <div className="mx-auto max-w-280 px-4 md:px-6 lg:px-8">
       <div className="flex min-h-[calc(100svh-7.75rem)] flex-col pt-[max(58px,env(safe-area-inset-top))] md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-x-12">
         <div className="md:col-span-2">
+          {pending && <AwardNotice key={pending.id} gym={gymId} member={memberId} award={pending} />}
           <HomeTopRow name={name} streaks={streaks} />
         </div>
         <div className="mt-7 md:mt-0 md:self-end md:pb-2">

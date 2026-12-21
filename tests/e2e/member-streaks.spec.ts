@@ -30,7 +30,15 @@ test("unlock milestones only from credited open days and export a private card",
     }
     localStorage.setItem(key,JSON.stringify(record));
   },DATA_KEY);
-  await page.reload();
+  await page.goto("/app");
+  const notice = page.getByRole("dialog",{name:"Milestone unlocked"});
+  await expect(notice).toContainText("White Belt");
+  await notice.getByRole("button",{name:"Share milestone"}).click();
+  await expect(main.getByRole("heading",{name:"Share preview"})).toBeVisible();
+  await page.goto("/app");
+  await expect(main.getByText("Today’s Suggested Workout")).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await page.goto("/app/streaks");
   const belt=main.getByRole("button",{name:/White Belt/});
   await expect(belt).toBeEnabled();
     for (const [width,height] of [[320,640],[360,800],[375,812],[390,844],[393,852],[414,896],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080]] as const) {

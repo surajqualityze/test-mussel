@@ -17,7 +17,7 @@ import { goalForWeek, gymStreak, workoutStreak } from "../rules/streaks";
 import { copy, type Runtime } from "../runtime/context";
 import { findMember } from "./members";
 
-export type DemoProgressService = Pick<ProgressService, "metricTypes" | "bodyMetrics" | "recordBodyMetric" | "memberAchievements" | "memberStreaks" | "goals" | "setWeeklyGoal">;
+export type DemoProgressService = Pick<ProgressService, "metricTypes" | "bodyMetrics" | "recordBodyMetric" | "acknowledgeAchievement" | "memberAchievements" | "memberStreaks" | "goals" | "setWeeklyGoal">;
 
 const types: BodyMetricType[] = ["Weight","Body fat","Waist","Chest","Hips","Thigh","Upper arm"].map((label,i) => ({
   id: ("60000000-0000-4000-8000-00000000000"+i) as BodyMetricTypeId,
@@ -88,6 +88,19 @@ export function createMockProgressService(rt: Runtime): DemoProgressService {
       });
     },
 
+    async acknowledgeAchievement(gymId, memberId, id) {
+      const earned = await this.memberAchievements(gymId, memberId);
+      if (!earned.some(award => award.id === id)) fail("NOT_FOUND");
+      const a = rt.actor(gymId);
+      if (a.session.memberId !== memberId) fail("FORBIDDEN");
+      return rt.write(d => {
+        rt.sameGym(d,gymId);
+        const user = d.users.find(u => u.id === a.user.id && u.memberId === memberId);
+        if (!user) fail("FORBIDDEN");
+        user.seenAwards = earned.filter(award => award.id === id || user.seenAwards?.includes(award.id)).map(award => award.id);
+      });
+    },
+
     async memberAchievements(gymId, memberId) {
       await rt.enter();
       const a = rt.actor(gymId);
@@ -100,6 +113,7 @@ export function createMockProgressService(rt: Runtime): DemoProgressService {
         const credit = credits.get(date);
         if (credit && belt && belt.days === run) earned.push({
           id:String(credit.firstSessionId) as MemberAchievementId, memberId, achievementKey:belt.name,
+          acknowledged:a.user.seenAwards?.includes(credit.firstSessionId) ?? false,
           earnedAt:credit.firstCheckInAt, context:{date},
         });
       });

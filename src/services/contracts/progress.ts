@@ -44,5 +44,6 @@ export interface ProgressService {
   /** `member_streaks`, computed (SA-3). */
   memberStreaks(gymId: GymId, memberId: MemberId): Promise<Streaks>;
   achievements(): Promise<Achievement[]>;
+  acknowledgeAchievement(gymId: GymId, memberId: MemberId, id: MemberAchievement["id"]): Promise<void>;
   memberAchievements(gymId: GymId, memberId: MemberId): Promise<MemberAchievement[]>;
 }

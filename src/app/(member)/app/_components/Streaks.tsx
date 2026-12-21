@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSearchParam } from "@/features/auth/use-search-param";
+import type { MemberAchievement } from "@/types/domain/progress";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useGate } from "@/features/auth/components/SessionGate";
 import { useMyStreaks } from "@/features/member/data";
-import { useAwards } from "@/features/progress/data";
+import { acknowledgeAward, useAwards } from "@/features/progress/data";
 import { firstName, formatDay } from "@/features/member/home-model";
 import { belts } from "@/types/domain/belts";
 import type { GymId, IsoDate, MemberId } from "@/types/primitives";
@@ -35,10 +38,14 @@ function Milestones({gym,member,name}:{gym:GymId;member:MemberId;name:string}) {
   const streak = useMyStreaks(gym,member);
   const awards = useAwards(gym,member);
   const [info, explain] = useState(false);
-  const [index,select] = useState<number | null>(null);
-  const [preview, show] = useState(false);
+  const shared = useSearchParam("share");
+  const [choice,select] = useState<number | null | undefined>(undefined);
+  const [previewChoice, show] = useState<boolean | undefined>(undefined);
   if (streak.status === "error" || awards.status === "error") return <button className={pill} onClick={()=>{if(streak.status==="error")streak.retry(); if(awards.status==="error")awards.retry();}}>Retry loading milestones</button>;
   if (streak.status !== "ready" || awards.status !== "ready") return <BlockSkeleton lines={4} />;
+  const requested = awards.data.findIndex(award => award.id === shared);
+  const index = choice === undefined ? requested >= 0 ? requested : null : choice;
+  const preview = previewChoice ?? (requested >= 0 && choice === undefined);
   const {current,longest} = streak.data.gym;
   const next = belts[awards.data.length];
   const rule = "Counts consecutive open gym days you checked in. Closed days don’t break it.";
@@ -132,4 +139,49 @@ function ShareCard({index,name,day,preview,show}:{index:number;name:string;day:I
       <button className={primary} onClick={()=>show(true)}>Share milestone <Arrow /></button>
     </>}
   </>;
+}
+
+export function AwardNotice({ gym, member, award }: { gym: GymId; member: MemberId; award: MemberAchievement }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const index = belts.findIndex(b => b.name === award.achievementKey);
+  const belt = belts[index];
+  const next = belts[index+1];
+  useEffect(() => {
+    const el = dialog.current;
+    el?.showModal();
+    return () => el?.close();
+  }, []);
+  async function dismiss(href?: string) {
+    if (busy) return;
+    setBusy(true);
+    const result = await acknowledgeAward(gym,member,award.id);
+    if (!result.ok) { setBusy(false); setError(result.message); return; }
+    dialog.current?.close();
+    if (href) router.push(href);
+  }
+  if (!belt) return null;
+  return <dialog ref={dialog} aria-label="Milestone unlocked" onCancel={e => {e.preventDefault();void dismiss();}}
+    className="m-auto h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-bg px-4 py-8 text-fg">
+    <div className="relative isolate grid min-h-full place-items-center">
+      <MemberPhoto name="progress" />
+      <div aria-hidden className="fixed inset-0 -z-10 bg-bg/55" />
+      <div className={panel+" flex w-full max-w-[361px] flex-col gap-3.5 rounded-[32px] bg-glass-prominent px-7 py-7 text-center motion-safe:animate-in motion-safe:fade-in"}>
+        <div aria-hidden className="relative mx-auto grid size-[150px] place-items-center">
+          <Image alt="" src="/images/member/progress/halo.svg" fill />
+          <div className="flex scale-[2.5]"><Badge index={index} /></div>
+        </div>
+        <p className="text-glass-overline uppercase">Milestone unlocked</p>
+        <h2 className="text-glass-title">{belt.name.split(" ")[0]} <strong className="font-semibold">Belt</strong></h2>
+        <p className="text-glass-body text-fg-muted">{belt.days}-day gym streak · reached {formatDay(award.context?.date as IsoDate,{day:"numeric",month:"short",year:"numeric"})}.
+          {next && <span className="block">Next up · {next.name} at {next.days} days.</span>}</p>
+        {error && <p role="alert">{error}</p>}
+        <button className={primary} disabled={busy} onClick={() => dismiss()}>Continue<Arrow /></button>
+        <button className={pill+" min-h-14"} disabled={busy} onClick={() => dismiss("/app/streaks?share="+award.id)}>Share milestone</button>
+        <button className="min-h-14 text-glass-label" disabled={busy} onClick={() => dismiss("/app/streaks")}>See all milestones</button>
+      </div>
+    </div>
+  </dialog>;
 }

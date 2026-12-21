@@ -50,6 +50,7 @@ export interface MemberAchievement {
   id: MemberAchievementId;
   memberId: MemberId;
   achievementKey: string;
+  acknowledged?: boolean;
   earnedAt: IsoInstant;
   context: Record<string, unknown> | null;
 }

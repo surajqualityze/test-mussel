@@ -2,7 +2,7 @@
 
 import { services, useQuery } from "@/features/member/data";
 import { toActionResult } from "@/lib/result";
-import type { GymId, MemberId } from "@/types/primitives";
+import type { GymId, MemberId, MemberAchievementId } from "@/types/primitives";
 import type { RecordBodyMetricInput } from "@/services/contracts/progress";
 
 export function useMeasurements(gym:GymId,member:MemberId) {
@@ -19,3 +19,6 @@ export const record = (gym:GymId,value:RecordBodyMetricInput) => toActionResult(
 export function useAwards(gym:GymId,member:MemberId) {
   return useQuery("awards:"+member,async () => (await services()).progress.memberAchievements(gym,member));
 }
+
+export const acknowledgeAward = (gym: GymId, member: MemberId, id: MemberAchievementId) =>
+  toActionResult(async () => (await services()).progress.acknowledgeAchievement(gym,member,id), "mock");
