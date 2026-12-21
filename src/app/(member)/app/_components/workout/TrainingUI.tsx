@@ -38,14 +38,14 @@ function Load({ gymId, memberId, children }: { gymId: GymId; memberId: MemberId;
   return children(query.data, gymId, memberId);
 }
 
-export function Overlay({ title, close, children, center }: { title: string; close: () => void; children: ReactNode; center?: boolean }) {
+export function Overlay({ title, close, children, center, glass }: { glass?: boolean; title: string; close: () => void; children: ReactNode; center?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = ref.current!;
     node.showModal();
     return () => node.close();
   }, []);
-  return <dialog ref={ref} aria-label={title} onCancel={close} className={"mx-auto max-h-[90dvh] overflow-y-auto rounded-[32px] border border-border-strong bg-bg/80 p-5 text-fg backdrop-blur-[28px] backdrop:bg-overlay backdrop:backdrop-blur-[12px] " + (center ? "my-auto w-[88%] max-w-[345px] text-center" : "mt-auto mb-0 w-full max-w-[433px] pb-[max(24px,env(safe-area-inset-bottom))]")}>
+  return <dialog ref={ref} aria-label={title} onCancel={close} className={"mx-auto max-h-[90dvh] overflow-y-auto rounded-[32px] border border-border-strong p-5 text-fg backdrop-blur-[28px] backdrop:bg-overlay backdrop:backdrop-blur-[12px] " + (glass ? "bg-glass-prominent " : "bg-bg/80 ") + (center ? "my-auto w-[88%] max-w-[345px] text-center" : "mt-auto mb-0 w-full max-w-[433px] pb-[max(24px,env(safe-area-inset-bottom))]")}>
     <div className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">{title}</h2>{children}
       <button type="button" className="min-h-11" onClick={close}>{center ? "Keep logging" : "Cancel"}</button>

@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { Icon, Overlay } from "../workout/TrainingUI";
+import { StartButton } from "../workout/parts";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Dumbbell } from "lucide-react";
 import type { Query } from "@/features/member/data";
@@ -9,9 +12,10 @@ const overline = "text-glass-overline text-fg-overline uppercase";
 /**
  * "What's my workout today?" (Figma 142:5660, Today · choose your workout; 23:1109 No plan yet).
  * The suggestion is the same plan day the Workouts screen shows (WT-7). Any workout counts, so
- * it's offered, never required. Start opens the plan day; the logging screen isn't built yet.
+ * it's offered, never required. Start opens the plan day for review.
  */
 export function TodayCard({ overview }: { overview: Query<WorkoutOverview | null> }) {
+  const [choosing, setChoosing] = useState(false);
   return (
     <GlassCard tone="prominent" aria-label="Today's workout" className="flex flex-col gap-3 p-4">
       <Loaded query={overview} what="today's workout" lines={3}>
@@ -47,12 +51,29 @@ export function TodayCard({ overview }: { overview: Query<WorkoutOverview | null
                   <ArrowRight className="size-5" strokeWidth={1.75} />
                 </span>
               </Link>
-              {data && (
-                <div className="flex flex-wrap items-center justify-between gap-x-2">
-                  <Link href="/app/workout" className="flex min-h-11 items-center gap-1.5 text-glass-label hover:text-fg-muted">
-                    Choose another workout <ArrowRight aria-hidden className="size-4" strokeWidth={1.75} />
+              {choosing && data && <Overlay glass title="Choose Another Workout" close={() => setChoosing(false)}>
+                <p className="text-glass-body-sm text-fg-muted">Train anything, any day. Your weekly schedule stays the same.</p>
+                {day && <>
+                  <p className={overline}>Today’s suggested workout · optional</p>
+                  <Link className="flex min-h-16 items-center gap-3 rounded-[20px] border border-border bg-surface-glass px-3" href={start}>
+                    <Icon name="dumbbell" />{day.label}<ChevronRight aria-hidden className="ml-auto" />
                   </Link>
-                  <Link href="/app/schedule" className="flex min-h-11 items-center gap-1.5 text-glass-label hover:text-fg-muted">
+                </>}
+                <p className={overline}>Gym workouts · any day</p>
+                {data.plan.days.map(d => <Link key={d.id} href={"/app/workout/day/" + d.id} className="flex min-h-16 items-center gap-3 rounded-[20px] border border-border bg-surface px-3">
+                  <span className="grid size-11 place-items-center rounded-full border border-border bg-surface"><Icon name="dumbbell" /></span>
+                  <span>{d.label}<span className="block text-glass-body-sm text-fg-muted">{data.templates.get(d.templateId)?.exercises.length} exercises</span></span>
+                  <ChevronRight aria-hidden className="ml-auto" />
+                </Link>)}
+                <Link className="grid min-h-12 place-items-center rounded-full border border-border" href="/app/library">Browse exercise library</Link>
+                <StartButton label="Log a free workout" />
+              </Overlay>}
+              {data && (
+                <div className="flex flex-wrap items-center justify-between gap-x-1">
+                  <button type="button" aria-haspopup="dialog" onClick={() => setChoosing(true)} className="flex min-h-11 items-center gap-1 text-glass-label tracking-tight hover:text-fg-muted">
+                    Choose another workout <ArrowRight aria-hidden className="size-4" strokeWidth={1.75} />
+                  </button>
+                  <Link href="/app/schedule" className="flex min-h-11 items-center gap-1 text-glass-label tracking-tight hover:text-fg-muted">
                     Edit my schedule <ArrowRight aria-hidden className="size-4" strokeWidth={1.75} />
                   </Link>
                 </div>

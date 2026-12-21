@@ -28,7 +28,11 @@ test("Home shows Sara's day, plan, week and month, and every card agrees", async
   await expect(main.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
   await expect(main.getByText("Friday, 4 December")).toBeVisible();
   await expect(main.getByRole("link", { name: "Profile: Sara Shah" })).toHaveAttribute("href", "/app/profile");
-  await expect(main.getByRole("link", { name: "Gym streak: fresh start. Streaks and milestones" })).toHaveAttribute("href", "/app/streaks");
+  const streak = main.getByRole("button", { name: "Gym streak: fresh start. Streaks and milestones" });
+  await streak.click();
+  await expect(main.getByRole("link",{name:/White Belt in 24 days/})).toHaveAttribute("href","/app/streaks");
+  await streak.press("Escape");
+  await expect(streak).toHaveAttribute("aria-expanded","false");
   await expect(main.getByRole("link", { name: "Notifications" })).toHaveAttribute("href", "/app/notifications");
 
   // Today card (142:5660): the same plan day the Workouts screen shows (WT-7).
@@ -37,7 +41,11 @@ test("Home shows Sara's day, plan, week and month, and every card agrees", async
   await expect(today.getByRole("heading", { name: "Today’s Suggested Workout" })).toBeVisible();
   await expect(today.getByRole("link", { name: /Full Body A/ })).toHaveAttribute("href", /^\/app\/workout\/day\/[0-9a-f-]+$/);
   await expect(today.getByRole("link", { name: "Start Workout" })).toHaveAttribute("href", /^\/app\/workout\/day\/[0-9a-f-]+$/);
-  await expect(today.getByRole("link", { name: "Choose another workout" })).toHaveAttribute("href", "/app/workout");
+  await today.getByRole("button",{name:"Choose another workout"}).click();
+  const choices = page.getByRole("dialog",{name:"Choose Another Workout"});
+  await expect(choices.getByRole("link",{name:/Full Body B/})).toHaveAttribute("href",/workout\/day/);
+  await page.keyboard.press("Escape");
+  await expect(choices).toBeHidden();
   await expect(today.getByRole("link", { name: "Edit my schedule" })).toHaveAttribute("href", "/app/schedule");
 
   // At a glance (142:5675), then the same figures in the sections below.
@@ -74,7 +82,7 @@ test("Home without a plan offers any workout (Figma 23:1109)", async ({ page }) 
   await expect(today.getByRole("heading", { name: "Train anything you like" })).toBeVisible();
   await expect(today.getByText("No plan yet. Pick any workout, or log a free one.")).toBeVisible();
   await expect(today.getByRole("link", { name: "Start workout" })).toHaveAttribute("href", "/app/workout");
-  await expect(today.getByRole("link", { name: "Choose another workout" })).toHaveCount(0);
+  await expect(today.getByRole("button", { name: "Choose another workout" })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

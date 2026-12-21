@@ -52,7 +52,7 @@ export const dockPosition = "fixed inset-x-0 bottom-[max(env(safe-area-inset-bot
 
 export function MemberDock({ pathname, launcher, className }: { pathname: string; launcher: React.ReactNode; className?: string }) {
   return (
-    <nav aria-label="App" data-surface="glass" className={cn(dockPosition, "pointer-events-none bg-transparent font-glass", className)}>
+    <nav aria-label="App" data-surface="glass" className={cn(dockPosition, "pointer-events-none bg-transparent! font-glass", className)}>
       <DockBar pathname={pathname} launcher={launcher} />
     </nav>
   );

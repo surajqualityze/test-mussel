@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { belts } from "@/types/domain/belts";
+import { AccountIcon } from "../AccountUI";
 import Link from "next/link";
 import { Bell, Flame } from "lucide-react";
 import type { Query } from "@/features/member/data";
@@ -15,7 +18,12 @@ const initials = (name: string) =>
 
 /** Home's top row (Figma 142:5645): avatar → profile, streak capsule → streaks, bell → notifications. */
 export function HomeTopRow({ name, streaks }: { name: string; streaks: Query<Streaks> }) {
+  const [expanded, setExpanded] = useState(false);
+  const days = streaks.status === "ready" ? streaks.data.gym.current : 0;
+  const next = belts.find(b => b.days > days);
+  const current = belts.filter(b => b.days <= days).at(-1);
   return (
+    <div>
     <div className="flex items-center justify-between gap-3">
       <Link
         href="/app/profile"
@@ -25,7 +33,7 @@ export function HomeTopRow({ name, streaks }: { name: string; streaks: Query<Str
         <span aria-hidden>{initials(name)}</span>
       </Link>
       <div className="flex min-w-0 items-center gap-2">
-        <StreakCapsule streaks={streaks} />
+        <StreakCapsule streaks={streaks} expanded={expanded} toggle={() => setExpanded(!expanded)} />
         <Link
           href="/app/notifications"
           aria-label="Notifications"
@@ -35,6 +43,16 @@ export function HomeTopRow({ name, streaks }: { name: string; streaks: Query<Str
         </Link>
       </div>
     </div>
+    {expanded && <Link href="/app/streaks" className="mt-2 flex items-center gap-3 rounded-[20px] border border-border-strong bg-surface-glass p-3.5 backdrop-blur-[20px]">
+      <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-streak-tint text-streak"><Flame aria-hidden /></span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1 text-glass-body">
+        <span>{days}-day gym streak</span>
+        <span className="text-glass-body-sm text-fg-muted">{current && current.name + " · "}{next ? next.name + " in " + (next.days - days) + " days" : "All milestones reached"}</span>
+        <span className="h-1.5 overflow-hidden rounded-full bg-surface"><span className="block h-full rounded-full bg-fg" style={{width:(next ? 100 * days / next.days : 100) + "%"}} /></span>
+      </span>
+      <AccountIcon name="chevron" />
+    </Link>}
+    </div>
   );
 }
 
@@ -43,12 +61,11 @@ export function HomeTopRow({ name, streaks }: { name: string; streaks: Query<Str
  * "Fresh start" (the Zero variant). While loading it is an empty pill; on failure it shows no
  * number rather than a wrong zero (STREAKS §9).
  */
-function StreakCapsule({ streaks }: { streaks: Query<Streaks> }) {
+function StreakCapsule({ streaks, expanded, toggle }: { streaks: Query<Streaks>; expanded: boolean; toggle: () => void }) {
   const days = streaks.status === "ready" ? streaks.data.gym.current : null;
   const label = days === null ? "Streaks and milestones" : days === 0 ? "Gym streak: fresh start. Streaks and milestones" : `${days} day gym streak. Streaks and milestones`;
   return (
-    <Link
-      href="/app/streaks"
+    <button type="button" aria-expanded={expanded} onClick={toggle} onKeyDown={e => { if (expanded && e.key === "Escape") toggle(); }} disabled={days === null}
       aria-label={label}
       aria-busy={streaks.status === "loading" || undefined}
       className="flex h-11 min-w-0 items-center gap-2.5 rounded-full border border-border-strong bg-surface-glass py-2 ps-2.5 pe-4 shadow-glass-strong backdrop-blur-[12px] transition-colors hover:bg-glass-prominent"
@@ -70,7 +87,7 @@ function StreakCapsule({ streaks }: { streaks: Query<Streaks> }) {
           <span className="text-glass-body text-fg-muted">day streak</span>
         </span>
       )}
-    </Link>
+    </button>
   );
 }
 
