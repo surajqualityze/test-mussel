@@ -28,9 +28,23 @@ export function Membership({section}: {section:Section}) {
   </div>;
 }
 
+function StatusBanner({ icon, title, detail }: {
+  icon: "info" | "snowflake" | "clock" | "alert";
+  title: string;
+  detail: string;
+}) {
+  return <div className="flex items-center gap-3 rounded-[20px] bg-surface-raised p-3.5">
+    <Image className="shrink-0" src={"/images/member/membership/" + icon + ".svg"} alt="" width={22} height={22} />
+    <div>
+      <h2 className="text-glass-body font-medium">{title}</h2>
+      <p className="mt-0.5 text-glass-caption text-fg-muted">{detail}</p>
+    </div>
+  </div>;
+}
+
 function Card({name,code,plan,status}: {name:string; code:string; plan:MembershipView; status:string}) {
   const [back, flip] = useState(false);
-  return <button className="membership-metal relative isolate min-h-[228px] overflow-hidden rounded-[18px] p-[21px] text-left" aria-label="Flip membership card" aria-pressed={back} onClick={() => flip(!back)}>
+  return <button className="membership-metal data-[expired=true]:opacity-60 relative isolate min-h-[228px] overflow-hidden rounded-[18px] p-[21px] text-left" data-expired={plan.status === "expired"} aria-label="Flip membership card" aria-pressed={back} onClick={() => flip(!back)}>
     <span aria-hidden className="absolute inset-[7px] rounded-[12px] border border-current opacity-10" />
     <Image alt="" src="/images/member/membership/sheen.svg" width={460} height={240} className="absolute -top-[151px] -left-[121px] -z-10 max-w-none" />
     {["ring","ring1","ring2"].map((file,i) => <Image alt="" key={file} src={"/images/member/membership/"+file+".svg"} width={300+i*120} height={300+i*120} className="absolute -z-10 max-w-none" style={{top:49-i*60,left:149-i*60}} />)}
@@ -71,7 +85,16 @@ function Overview({section,gym,member,today}: {section:Section;gym:GymId;member:
     <div className="min-w-0"><p className="truncate text-glass-overline uppercase">{me.data.fullName} · {me.data.memberCode}</p><h1 className="text-glass-title font-semibold">Membership</h1></div>
     <Link className={roundButton} href="/app/notifications" aria-label="Notifications"><AccountIcon name="bell" /></Link>
   </div> : <div className="flex items-center gap-3"><Link href="/app/membership" className={roundButton} aria-label="Back to membership"><AccountIcon name="back" /></Link><h1 className="text-lg font-semibold">{titles[section]}</h1></div>;
-  if (!plan) return <>{header}<div className={panel}>No membership yet</div>{contact}</>;
+  if (!plan) return <>
+    {header}
+    <div className="flex min-h-[228px] flex-col items-center justify-center gap-2.5 rounded-[20px] border-[1.5px] border-dashed border-border-selected bg-fg/5 px-4 text-center">
+      <Image src="/images/member/membership/membership.svg" alt="" width={28} height={28} />
+      <h2 className="text-glass-heading font-medium">No membership yet</h2>
+      <p className="text-glass-body-sm text-fg/70">Your gym assigns your plan at reception.</p>
+    </div>
+    <StatusBanner icon="info" title="Membership not active yet" detail="Your membership has not been activated yet. Please contact gym administration." />
+    {contact}
+  </>;
   const left = Math.max(0,plan.planSnapshot.maxFreezeDays-plan.freezeDaysUsed);
   const pending = requests.data.filter(r => r.id === plan.id);
   if (section === "pause" || section === "transfer") return <>{header}
@@ -84,17 +107,33 @@ function Overview({section,gym,member,today}: {section:Section;gym:GymId;member:
       <p>Membership started · {date(plan.startDate)}</p></div>
     <p className="text-sm">Your allowance comes from your plan when you joined. Reception records any changes.</p>
   </>;
+  const upcoming = validity.status === "upcoming";
+  const expired = validity.status === "expired";
+  const days = upcoming ? daysBetween(today, plan.startDate) : expired ?
+    daysBetween(plan.effectiveEndDate, today) : validity.daysLeft;
+  const interval = days == null ? status : days + (days === 1 ? " day" : " days");
+  const timeline = upcoming ? "Starts in " + interval : expired ? "Ended " + interval + " ago" : interval + " left";
+  const banner = validity.status === "expired" ?
+    <StatusBanner icon="alert" title={"Your membership expired on " + date(plan.effectiveEndDate)} detail={(summary.action ?? "Renew at reception") + ". Your workouts and progress stay saved."} /> :
+    validity.status === "upcoming" ?
+    <StatusBanner icon="info" title={"Starts on " + date(plan.startDate)} detail={"Your gym has set up your " + plan.planSnapshot.name + " plan. You can check in from that day."} /> :
+    validity.status === "frozen" ?
+    <StatusBanner icon="snowflake" title={validity.frozenUntil ? "Paused until " + date(validity.frozenUntil) : "Paused"} detail={"You can’t check in while paused. New end date " + date(plan.effectiveEndDate) + "."} /> :
+    validity.status === "active" && summary.tone === "warning" ?
+    <StatusBanner icon="clock" title={"Ends on " + date(plan.effectiveEndDate)} detail="Renew at reception to keep checking in. Pause and transfer requests still work." /> : null;
   return <>{header}
     <Card name={me.data.fullName} code={me.data.memberCode} plan={plan} status={status} />
-    <div className="flex flex-wrap justify-between gap-2 text-xs"><span>{date(plan.startDate)}</span><strong>{validity.daysLeft && validity.daysLeft > 0 ? validity.daysLeft+" days left" : status}</strong><span>{date(plan.effectiveEndDate)}</span></div>
-    <div className="h-1.5 overflow-hidden rounded-full bg-surface-glass"><div className="h-full rounded-full bg-fg" style={{width:Math.max(0,Math.min(100,daysBetween(plan.startDate,today)*100/(daysBetween(plan.startDate,plan.effectiveEndDate)+1)))+"%"}} /></div>
-    {summary.action && <p>{summary.action}</p>}
+    {(validity.status === "active" || upcoming || expired) && <div className="space-y-2">
+    <div className="flex flex-wrap justify-between gap-2 text-xs"><span>{date(plan.startDate)}</span><strong>{timeline}</strong><span>{date(plan.effectiveEndDate)}</span></div>
+    <div className="h-1.5 overflow-hidden rounded-full bg-surface-glass"><div className="h-full rounded-full bg-fg" style={{width:(expired ? 100 : Math.max(0,Math.min(100,daysBetween(plan.startDate,today)*100/(daysBetween(plan.startDate,plan.effectiveEndDate)+1))))+"%"}} /></div>
+    </div>}
+    {banner ?? (summary.action && <p>{summary.action}</p>)}
     {plan.status === "active" ? <div className="grid grid-cols-2 gap-3">{(["pause","transfer"] as const).map(kind =>
       <Link key={kind} className={panel + " flex flex-col gap-2 p-3.5"} href={"/app/membership/"+kind}>
         <span className={roundButton}><Image src={"/images/member/membership/"+kind+".svg"} width={20} height={20} alt="" /></span>
         <span className="capitalize">{kind}</span>
         <span className="text-sm text-fg-muted">{pending.some(r=>r.kind===kind) ? "Requested" : kind === "pause" ? "Up to "+left+" days" : "Request"}</span>
-      </Link>)}</div> : <div className={panel + " space-y-4"}><p>{summary.detail}</p>{validity.status === "frozen" && <p>You can’t check in while paused. To end a pause early, contact reception.</p>}{contact}</div>}
+      </Link>)}</div> : <>{!banner && <p className={panel}>{summary.detail}</p>}{contact}</>}
     {plan.planSnapshot.maxFreezeDays ? <Link className={panel+" space-y-3 rounded-[32px]"} href="/app/membership/benefits">
       <h2 className="text-lg font-semibold">Your benefits</h2>
       <p className="flex justify-between text-sm"><span>Pause days</span><span>{left} of {plan.planSnapshot.maxFreezeDays} left</span></p>
