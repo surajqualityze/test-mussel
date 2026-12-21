@@ -58,6 +58,7 @@ export const logSetsSchema = z.object({
 export type LogSetsInput = z.output<typeof logSetsSchema>;
 
 export const startWorkoutSchema = z.object({
+  selection: z.array(logSetsSchema.shape.exercises.element.pick({exerciseId:true, target:true})).min(1).max(40).optional(),
   clientId: clientIdSchema,
   templateId: workoutTemplateIdSchema.nullish().transform((v) => v ?? null),
   planDayId: workoutPlanDayIdSchema.nullish().transform((v) => v ?? null),

@@ -161,12 +161,13 @@ export function useTraining(gymId: GymId, memberId: MemberId) {
   });
 }
 
-export function addSelection(gymId: GymId, memberId: MemberId, active: WorkoutSession | null, choices: Pick<LogSetsInput["exercises"][number],"exerciseId" | "target">[]) {
+export function addSelection(gymId: GymId, memberId: MemberId, active: WorkoutSession | null, choices: Pick<LogSetsInput["exercises"][number],"exerciseId" | "target">[], planDayId: WorkoutPlanDayId | null = null) {
   return toActionResult(async () => {
     const { workouts } = await services();
     const current = await workouts.currentWorkout(gymId,memberId);
     if (current?.id !== active?.id) throw new ServiceError("WORKOUT_NOT_IN_PROGRESS", "mock");
-    const session = current ?? await workouts.startWorkout(gymId,{ clientId:crypto.randomUUID() as ClientId, planDayId:null, templateId:null });
+    if (!current) return workouts.startWorkout(gymId,{clientId:crypto.randomUUID() as ClientId, planDayId, templateId:null, selection:choices});
+    const session = current;
     const last = Math.max(0,...session.exercises.map(e => e.position));
     return workouts.logSets(gymId, { workoutSessionId:session.id, exercises:choices.map((choice,i) => ({
       ...choice, position:last+i+1, sets:[], notes:null, clientId:crypto.randomUUID() as ClientId,

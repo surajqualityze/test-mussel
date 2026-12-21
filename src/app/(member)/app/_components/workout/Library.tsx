@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { Exercise, SessionTarget } from "@/types/domain/workouts";
 import type { GymId, MemberId } from "@/types/primitives";
 import { equipmentLabel, muscleLabel } from "@/features/workout/model";
-import { addSelection } from "@/features/workout/data";
+import { addSelection, type PlanDayView } from "@/features/workout/data";
 import { AccountIcon, roundButton } from "../AccountUI";
 import { Targets } from "./LogSet";
 import { Training, type TrainingData, panel, primary, pill, Icon, Arrow, Overlay } from "./TrainingUI";
@@ -16,12 +16,27 @@ export function Library() {
 }
 
 type Choice = { exercise: Exercise; target: SessionTarget };
-function Picker({data,gym,member}: {data:TrainingData; gym:GymId; member:MemberId}) {
+type Customization = { view: PlanDayView; cancel: () => void };
+
+export function CustomizePlan({ view, cancel }: Customization) {
+  return <Training>{(data,gym,member) => data.active ?
+    <Link href="/app/workout/active" className={primary}>Resume your workout<Arrow /></Link> :
+    <Picker data={data} gym={gym} member={member} custom={{view,cancel}} />}</Training>;
+}
+
+function Picker({data,gym,member,custom}: {data:TrainingData; gym:GymId; member:MemberId; custom?: Customization}) {
   const router = useRouter();
   const [query, search] = useState("");
   const [group, filter] = useState("All");
-  const [chosen, set] = useState<Choice[]>([]);
-  const [review, show] = useState(false);
+  const [chosen, set] = useState<Choice[]>(() => custom?.view.exercises.flatMap(({exercise,target}) => exercise ? [{
+    exercise, target: {
+      count:target.targetSets ?? exercise.defaultSets ?? 3,
+      reps:target.targetSeconds ?? target.targetRepsMin ?? exercise.defaultRepsMin ?? 1,
+      weight:target.targetWeightKg ?? 0,
+      rest:target.restSeconds ?? exercise.defaultRestSeconds ?? 60,
+    },
+  }] : []) ?? []);
+  const [review, show] = useState(!!custom);
   const [detail, view] = useState<Exercise | null>(null);
   const [editing, edit] = useState<Choice | null>(null);
   const [error, fail] = useState("");
@@ -44,20 +59,20 @@ function Picker({data,gym,member}: {data:TrainingData; gym:GymId; member:MemberI
   }
   async function start() {
     lock(true);
-    const result = await addSelection(gym,member,data.active,chosen.map(c => ({exerciseId:c.exercise.id,target:c.target})));
+    const result = await addSelection(gym,member,data.active,chosen.map(c => ({exerciseId:c.exercise.id,target:c.target})),custom?.view.day.id);
     if (result.ok) router.push("/app/workout/active");
     else { fail(result.message); lock(false); }
   }
   return <>
     <div className="mb-3 flex items-center gap-3">
-      {review ? <button className={roundButton} aria-label="Back to library" onClick={() => show(false)}><AccountIcon name="back" /></button> :
-        <Link className={roundButton} href={data.active ? "/app/workout/active" : "/app/workout"} aria-label="Back to workouts"><AccountIcon name="back" /></Link>}
+      {custom && review ? <button aria-label="Discard changes" className={roundButton} onClick={custom.cancel}><AccountIcon name="back" /></button> : review ? <button className={roundButton} aria-label="Back to library" onClick={() => show(false)}><AccountIcon name="back" /></button> :
+        <Link className={roundButton} href={custom ? "/app/workout/day/" + custom.view.day.id : data.active ? "/app/workout/active" : "/app/workout"} aria-label="Back to workouts"><AccountIcon name="back" /></Link>}
       <h1 className="text-lg font-semibold">{review ? "Review workout" : data.active ? "Add to this workout" : "Exercise library"}</h1>
     </div>
     {review ? <>
       <div className={panel + " space-y-2 p-5"}>
-        <span className="rounded-full bg-fg px-3 py-1 text-xs text-bg">Your choice · not from a plan</span>
-        <h2 className="text-glass-title">Free workout</h2>
+        <span className="rounded-full bg-fg px-3 py-1 text-xs text-bg">{custom ? "Changes apply to this session only" : "Your choice · not from a plan"}</span>
+        <h2 className="text-glass-title">{custom?.view.day.label ?? "Free workout"}</h2>
         <p>{chosen.length} exercises · {chosen.reduce((n,c) => n+c.target.count,0)} sets</p>
       </div>
       <h2 className="mt-3 text-xl font-semibold">Exercises</h2>

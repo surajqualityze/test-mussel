@@ -319,3 +319,22 @@ test("a weekly choice is saved only on confirmation and can be reset", async ({ 
   await page.getByRole("button",{name:"Restore gym schedule"}).click();
   await expect(page.getByRole("region",{name:"Full Body A"})).toBeVisible();
 });
+
+test("customizing a day keeps the plan intact and starts only the selected exercises", async ({page}) => {
+  await signIn(page,SARA);
+  await page.goto("/app/workout");
+  await page.getByRole("link",{name:"See exercises"}).click();
+  await page.waitForURL("**/workout/day/*");
+  const day = page.url();
+  const button = (name:string) => page.getByRole("button",{name,exact:true});
+  await button("Customize").click();
+  await button("Remove Goblet Squat").click();
+  await button("Move Lat Pulldown up or down").press("ArrowUp");
+  await button("Start workout").click();
+  await expect(page.getByRole("button",{expanded:true,name:/Lat Pulldown/})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading",{name:"Full Body A"})).toBeVisible();
+  await expect(page.getByText("Goblet Squat")).toHaveCount(0);
+  await page.goto(day);
+  await expect(page.getByRole("link",{name:/Goblet Squat/})).toBeVisible();
+});

@@ -188,7 +188,10 @@ export function createMockWorkoutsService(rt: Runtime): DemoWorkoutsService {
 
         // The planned exercises in order, with nothing logged yet; their client ids are the ones
         // `logSets` upserts by.
-        const exercises: ExerciseLog[] = (template?.exercises ?? [])
+        const exercises: ExerciseLog[] = s.selection ? s.selection.map(({exerciseId, target}, index) => {
+          if (!d.exercises.some(e => e.id === exerciseId && e.isPublished && (e.gymId === null || e.gymId === gymId))) fail("NOT_FOUND");
+          return { id: rt.newId() as ExerciseLogId, clientId: rt.newId() as ClientId, exerciseId, position:index + 1, target, notes:null, sets:[] };
+        }) : (template?.exercises ?? [])
           .slice()
           .sort((x, y) => x.position - y.position)
           .map((x) => ({ id: rt.newId() as ExerciseLogId, clientId: rt.newId() as ClientId, exerciseId: x.exerciseId, position: x.position, notes: null, sets: [] }));

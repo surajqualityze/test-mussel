@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import { MemberPhoto } from "../AccountUI";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -10,6 +12,8 @@ import { equipmentLabel, minutesLabel, muscleLabel, orderedDays, restLabel, targ
 import type { GymId, MemberId } from "@/types/primitives";
 import { BlockError, BlockSkeleton } from "../home/BlockState";
 import { BackLink, MessageCard, Reveal, StartButton } from "./parts";
+
+const CustomizePlan = dynamic(() => import("./Library").then(m => m.CustomizePlan), {loading: () => <p role="status">Loading workout…</p>});
 
 /**
  * One day of the member's plan (F4.2.2b): its exercises in order with sets, reps and rest, each
@@ -24,6 +28,8 @@ export function PlanDayScreen() {
 
 function PlanDay({ gymId, memberId, planDayId }: { gymId: GymId; memberId: MemberId; planDayId: string }) {
   const view = usePlanDay(gymId, memberId, planDayId);
+  const [customizing, customize] = useState(false);
+  if (customizing && view.status === "ready" && view.data) return <CustomizePlan view={view.data} cancel={() => customize(false)} />;
   return (
     <div className="mx-auto max-w-[433px] px-5 pt-[max(62px,env(safe-area-inset-top))] pb-4">
       <MemberPhoto name="detail" />
@@ -54,13 +60,13 @@ function PlanDay({ gymId, memberId, planDayId }: { gymId: GymId; memberId: Membe
           </MessageCard>
         </div>
       ) : (
-        <DayContent view={view.data} />
+        <DayContent view={view.data} customize={() => customize(true)} />
       )}
     </div>
   );
 }
 
-function DayContent({ view }: { view: PlanDayView }) {
+function DayContent({ view, customize }: { view: PlanDayView; customize: () => void }) {
   const { plan, day, template, exercises } = view;
   const days = orderedDays(plan);
   const position = days.findIndex((d) => d.id === day.id) + 1;
@@ -79,9 +85,11 @@ function DayContent({ view }: { view: PlanDayView }) {
 
       <Reveal step={1} className="mt-6">
         <section aria-label="Exercises, in order" className="space-y-3">
-          <h2 id="exercises-title" className="text-xl font-semibold">
-            Exercises
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold">Exercises</h2>
+            <button className="min-h-11 text-glass-label underline" onClick={customize}>Customize</button>
+          </div>
+          <p className="text-glass-body-sm text-fg-muted">Tap an exercise for instructions. Customize to reorder, swap or change sets before you start.</p>
           <ol className="space-y-2.5">
             {exercises.map(({ target, exercise }) => {
               const rest = restLabel(target.restSeconds);
