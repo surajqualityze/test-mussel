@@ -22,6 +22,7 @@ export interface UserRecord {
   membershipRequests?: import("@/services/contracts/member-account").MembershipRequest[];
   feedback?: { category: string; message: string; rating: number | null; attachment: string | null; at: IsoInstant }[];
   notificationReads?: Record<string, IsoInstant>;
+  demoPhone?: { pending: boolean; revision: number };
   seenAwards?: string[];
   monday?: import("@/types/primitives").WorkoutPlanDayId;
   schedule?: import("@/services/contracts/workouts").TrainingWeek;

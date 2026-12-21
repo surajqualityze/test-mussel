@@ -178,12 +178,32 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService & De
   }
 
   // A demo pass is an opaque, single-use reference in this tab. No credential reaches the UI.
-  const passes = new Map<string, { owner: MemberId; session: AttendanceSessionId | null; expires: number; credential: string }>();
+  const passes = new Map<string, { owner: MemberId; session: AttendanceSessionId | null; expires: number; revision:number; credential: string }>();
   return {
+    async demoPhone(gymId) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      if (!a.session.memberId || a.member?.status !== "active") fail("FORBIDDEN");
+      return copy(a.user.demoPhone ?? {pending:false, revision:0});
+    },
+
+    async simulatePhoneChange(gymId,action) {
+      await rt.enter();
+      const a = rt.actor(gymId);
+      if (!a.session.memberId || a.member?.status !== "active" || a.user.onboarding === "password") fail("FORBIDDEN");
+      rt.write(d => {
+        rt.sameGym(d,gymId);
+        const owner = d.users.find(u => u.id === a.user.id && u.memberId === a.session.memberId);
+        if (!owner || !["new","verify"].includes(action) || !!owner.demoPhone?.pending !== (action === "verify")) fail("VALIDATION");
+        owner.demoPhone = { pending:action === "new", revision:(owner.demoPhone?.revision ?? 0)+1 };
+      });
+      passes.clear();
+    },
+
     async issueDemoPass(gymId, session) {
       await rt.enter();
       const a = rt.actor(gymId);
-      if (!a.member || a.member.id !== a.session.memberId || a.user.onboarding === "password") fail("FORBIDDEN");
+      if (a.user.demoPhone?.pending || !a.member || a.member.id !== a.session.memberId || a.user.onboarding === "password") fail("FORBIDDEN");
       catchUp(a.now);
       const d = rt.data();
       const credential = d.qrCredentials.find(q => q.memberId === a.session.memberId && q.isActive);
@@ -193,7 +213,7 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService & De
       const id = rt.newId();
       const issued = Date.now();
       passes.clear();
-      passes.set(id, {owner:a.member.id,session,expires:issued+30000,credential:credential.id});
+      passes.set(id, {owner:a.member.id,session,revision:a.user.demoPhone?.revision ?? 0,expires:issued+30000,credential:credential.id});
       return { id, issued };
     },
 
@@ -202,7 +222,7 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService & De
       const a = rt.actor(gymId);
       const pass = passes.get(id);
       passes.delete(id);
-      if (!pass || pass.expires <= Date.now() || pass.owner !== a.session.memberId || a.user.onboarding === "password") fail("FORBIDDEN");
+      if (!pass || a.user.demoPhone?.pending || pass.revision !== (a.user.demoPhone?.revision ?? 0) || pass.expires <= Date.now() || pass.owner !== a.session.memberId || a.user.onboarding === "password") fail("FORBIDDEN");
       const credential = rt.data().qrCredentials.find(q => q.memberId === pass.owner && q.id === pass.credential && q.isActive);
       if (!credential) fail("FORBIDDEN");
       if (!pass.session) {

@@ -26,3 +26,15 @@ it("rejects a pass at the 30-second expiry boundary", async () => {
     await expect(service.simulateReception(gymId,pass.id)).rejects.toMatchObject({code:"FORBIDDEN"});
   } finally { now.mockRestore(); }
 });
+
+it("blocks pending devices and invalidates passes issued before a phone change", async () => {
+  const d = demo();
+  await d.signIn("memberA");
+  const service = d.services.attendance;
+  const old = await service.issueDemoPass(gymId,null);
+  await service.simulatePhoneChange(gymId,"new");
+  await expect(service.issueDemoPass(gymId,null)).rejects.toMatchObject({code:"FORBIDDEN"});
+  await service.simulatePhoneChange(gymId,"verify");
+  await expect(service.simulateReception(gymId,old.id)).rejects.toMatchObject({code:"FORBIDDEN"});
+  await expect(service.issueDemoPass(gymId,null)).resolves.toHaveProperty("id");
+});

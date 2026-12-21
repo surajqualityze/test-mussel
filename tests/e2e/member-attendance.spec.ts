@@ -21,6 +21,14 @@ test("simulate a single member visit, confirm checkout and find the saved sessio
   };
   await expect(main.getByRole("heading",{name:"Check-in pass"})).toBeVisible();
   await checkWidths();
+  await click("Simulate new phone");
+  const verification = main.getByRole("heading",{name:"Verify this phone at reception"});
+  await expect(verification).toBeVisible();
+  await page.reload();
+  await expect(verification).toBeVisible();
+  await expect(main.getByRole("button",{name:"Simulate check-in"})).toHaveCount(0);
+  await checkWidths();
+  await click("I’m at reception");
   await click("Simulate check-in");
   await expect(main.getByRole("heading",{name:/You’re in/})).toBeVisible();
   await click("Done");

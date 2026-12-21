@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useGate } from "@/features/auth/components/SessionGate";
 import { useClosedDays, useGym, useGymClock, useMe, useMyMembership, useMyStreaks, useMyVisits, type GymClock } from "@/features/member/data";
 import { calendarDays, firstName, formatDay, formatMinutes, formatTime, monthDates } from "@/features/member/home-model";
-import { issuePass, simulateReception } from "@/features/attendance/data";
+import { issuePass, simulateReception, simulatePhoneChange, useDemoPhone } from "@/features/attendance/data";
 import type { AttendanceSession } from "@/types/domain/attendance";
 import type { GymId, IsoDate, MemberId } from "@/types/primitives";
 import { MemberPhoto, AccountIcon, accountColumn, roundButton } from "./AccountUI";
@@ -97,7 +97,7 @@ function Visits({gym, member, clock, pass}: {gym:GymId; member:MemberId; clock:G
       </div> : !open && validity.status !== "active" && validity.status !== "grace" ? <>
         <div className={panel + " space-y-3 text-center"}><h2>Your membership isn’t active</h2><p>{validity.status} · Please see reception to restore access.</p></div>
         <Link className={primary} href="/app/membership">View membership <Arrow /></Link>
-      </> : <Pass key={open?.id ?? "entry"} gym={gym} session={open} name={me.data.fullName} code={me.data.memberCode} plan={validity.planName ?? ""} active={validity.status === "active"} onResult={v => {checkout(false);setResult(v);}} />}
+      </> : <PhoneGate member={member} key={open?.id ?? "entry"} gym={gym} session={open} name={me.data.fullName} code={me.data.memberCode} plan={validity.planName ?? ""} active={validity.status === "active"} onResult={v => {checkout(false);setResult(v);}} />}
     </>;
   }
 
@@ -130,6 +130,41 @@ function Visits({gym, member, clock, pass}: {gym:GymId; member:MemberId; clock:G
   </>;
 }
 const currentDay = (date: IsoDate) => new Date(date).getUTCDay() || 7;
+
+function PhoneGate({member,...props}: React.ComponentProps<typeof Pass> & {member:MemberId}) {
+  const phone = useDemoPhone(props.gym,member);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState("");
+  async function simulate(action:"new"|"verify") {
+    if (busy) return;
+    setBusy(true);
+    const result = await simulatePhoneChange(props.gym,action);
+    setError(result.ok ? "" : result.message);
+    setBusy(false);
+  }
+  if (phone.status === "loading") return <BlockSkeleton lines={5} />;
+  if (phone.status === "error") return <button className={pill} onClick={phone.retry}>Retry phone check</button>;
+  return <>
+    {error && <p role="alert">{error}</p>}
+    {phone.data.pending ? <>
+      <div className={panel+" flex flex-col items-center gap-3 rounded-[32px] p-6 text-center"}>
+        <span className="grid size-16 place-items-center rounded-full border border-border bg-surface"><SymbolImage name="verify" size={24} /></span>
+        <h2 className="text-lg font-semibold">Verify this phone at reception</h2>
+        <p className="text-glass-body text-fg-muted">You signed in on a new phone. Before it can show your pass, reception will confirm it’s you.</p>
+      </div>
+      <ol className={panel+" space-y-4 text-glass-body-sm"}>
+        {["Tell reception you’re verifying a new phone","Staff match you with your registered photo","Your pass unlocks here. Your old phone stops showing it"].map((step,i) =>
+          <li className="flex items-center gap-3" key={step}><span className="grid size-7 shrink-0 place-items-center rounded-full border border-border bg-surface">{i+1}</span>{step}</li>)}
+      </ol>
+      <button disabled={busy} className={primary} onClick={() => simulate("verify")}>I’m at reception<Arrow /></button>
+      <p className="text-center text-glass-body-sm">Demo only. This simulates reception approval.</p>
+      <Link className="grid min-h-12 place-items-center" href="/app/settings/password">Not you? Secure your account</Link>
+    </> : <>
+      <Pass key={phone.data.revision} {...props} />
+      <button disabled={busy} className={pill} onClick={() => simulate("new")}>Simulate new phone</button>
+    </>}
+  </>;
+}
 
 function Pass({gym,session,name,code,plan,active,onResult}: {gym:GymId;session?:AttendanceSession;name:string;code:string;plan:string;active:boolean;onResult:(value:Outcome)=>void}) {
   const [pass, set] = useState<{id:string; issued:number} | null>(null);
