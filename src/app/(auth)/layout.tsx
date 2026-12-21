@@ -1,4 +1,4 @@
-import { plusJakarta } from "@/lib/fonts/plus-jakarta";
+import { plusJakarta } from "@/lib/fonts/member-jakarta";
 
 export const metadata = { robots: { index: false, follow: false } };
 

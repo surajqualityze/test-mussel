@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { LogOut } from "lucide-react";
-import { plusJakarta } from "@/lib/fonts/plus-jakarta";
+import { plusJakarta } from "@/lib/fonts/member-jakarta";
 import { cn } from "@/lib/utils";
 import { DockBar, NavigationIcon, dockPosition, launcherClass } from "./MemberDock";
 import { isWithin, memberDestinations, memberLinks } from "./nav";
 
+// Float keeps the selected tile above 4.5:1. The brighter Figma panel measured 3.44:1.
 const row = "flex h-11 items-center gap-2.5 rounded-[14px] border ps-2.5 pe-3 text-glass-label backdrop-blur-[6px] transition-colors duration-150";
 
 /**
@@ -42,13 +43,13 @@ export function MemberMenu({
       <Dialog.Portal>
         {/* The portal leaves the member scope, so the menu re-enters it for the glass tokens and font. */}
         <div data-surface="glass" className={cn(plusJakarta.variable, "contents font-glass")}>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2.5px] duration-350 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[5px] duration-350 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
           <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50 text-fg outline-none">
             {/* The scrim: the whole screen behind the panel closes the menu (Figma: tap scrim to dismiss). */}
             <div aria-hidden className="absolute inset-0" onClick={close} />
             <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),2.75rem)+5rem)] flex justify-center px-4">
               {/* Figma 20:597 tints this panel 35 % white; over the navy overlay that leaves white labels near 3.3:1. 20 % keeps them above 4.5:1 (WCAG AA wins, D-F5-3). */}
-              <section className="pointer-events-auto flex max-h-[calc(100dvh-max(env(safe-area-inset-bottom),2.75rem)-env(safe-area-inset-top)-6rem)] w-full max-w-[22.5625rem] flex-col gap-4 overflow-y-auto rounded-[32px] border border-border-strong bg-glass-float px-2 min-[360px]:px-[1.125rem] pt-5 pb-[1.125rem] shadow-glass-strong backdrop-blur-[12px] duration-350 ease-out-quart animate-in fade-in-0 slide-in-from-bottom-6 zoom-in-95 motion-reduce:animate-none">
+              <section className="pointer-events-auto flex max-h-[calc(100dvh-max(env(safe-area-inset-bottom),2.75rem)-env(safe-area-inset-top)-6rem)] w-full max-w-[22.5625rem] flex-col gap-3 overflow-y-auto overscroll-contain rounded-[32px] border border-border-strong bg-glass-float px-2 min-[360px]:px-[1.125rem] pt-5 pb-[1.125rem] shadow-glass-strong backdrop-blur-[24px] duration-350 ease-out-quart animate-in fade-in-0 slide-in-from-bottom-6 zoom-in-95 motion-reduce:animate-none">
                 <header className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Dialog.Title className="truncate text-glass-label">{name}</Dialog.Title>
@@ -60,7 +61,7 @@ export function MemberMenu({
                   </p>
                 </header>
 
-                <nav aria-label="Menu" className="flex flex-col gap-4">
+                <nav aria-label="Menu" className="flex flex-col gap-3">
                   <ul className="grid grid-cols-3 gap-2">
                     {memberDestinations.map(({ label, href, icon }) => {
                       const current = isWithin(pathname, href);

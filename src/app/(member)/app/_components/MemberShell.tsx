@@ -91,7 +91,7 @@ function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; 
   );
 
   return (
-    <div data-surface={glass ? "glass" : "member"} className={cn("relative min-h-dvh bg-bg text-fg", glass ? "isolate overflow-x-clip font-glass" : "member-canvas")}>
+    <div data-surface={glass ? "glass" : "member"} className={cn("relative min-h-dvh bg-bg text-fg [@media(max-height:500px)]:has-[main_input:focus,main_textarea:focus]:[&>nav]:hidden", glass ? "isolate overflow-x-clip font-glass" : "member-canvas")}>
       <a href="#main" className="sr-only rounded-full bg-fg px-4 py-2 text-app-body-sm text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-70">
         Skip to content
       </a>
@@ -110,7 +110,7 @@ function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; 
           </div>
         )}
 
-        <main id="main" tabIndex={-1} className={cn("flex-1 outline-none", !glass && "px-4 pt-2", "pb-[calc(7.5rem+env(safe-area-inset-bottom))]")}>
+        <main id="main" tabIndex={-1} className={cn("flex-1 outline-none [&_:focus]:scroll-mb-[calc(7.5rem+env(safe-area-inset-bottom))]", !glass && "px-4 pt-2", "pb-[calc(7.5rem+env(safe-area-inset-bottom))]")}>
           <RebuildNoticeSlot surface="app" className={cn("mb-4", glass && "mx-auto max-w-280 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-6 lg:px-8")} />
           {children}
           <div className={cn("mt-10", glass && "mx-auto max-w-280 px-4 md:px-6 lg:px-8")}>

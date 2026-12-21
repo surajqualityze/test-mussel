@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { GlassField, GlassNote, GlassSubmit } from "@/features/auth/components/glass";
 import { usePortalSignIn } from "@/features/auth/use-portal-sign-in";
 import { DemoBadge } from "@/features/demo/components/DemoBadge";
-import { plusJakarta } from "@/lib/fonts/plus-jakarta";
+import { plusJakarta } from "@/lib/fonts/member-jakarta";
 import { cn } from "@/lib/utils";
 
 /**

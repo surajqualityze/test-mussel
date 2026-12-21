@@ -145,7 +145,7 @@ const eslintConfig = defineConfig([
   {
     // The Member and Trainer screens use Plus Jakarta Sans from Figma (TYPOGRAPHY, C-81), loaded
     // only here; everything else keeps Geist.
-    files: ["src/lib/fonts/plus-jakarta.ts"],
+    files: ["src/lib/fonts/plus-jakarta.ts", "src/lib/fonts/member-jakarta.ts"],
     rules: { "no-restricted-imports": ["error", { patterns: [supabaseBan] }] },
   },
   {
