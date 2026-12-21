@@ -97,7 +97,7 @@ function Visits({gym, member, clock, pass}: {gym:GymId; member:MemberId; clock:G
       </div> : !open && validity.status !== "active" && validity.status !== "grace" ? <>
         <div className={panel + " space-y-3 text-center"}><h2>Your membership isn’t active</h2><p>{validity.status} · Please see reception to restore access.</p></div>
         <Link className={primary} href="/app/membership">View membership <Arrow /></Link>
-      </> : <PhoneGate member={member} key={open?.id ?? "entry"} gym={gym} session={open} name={me.data.fullName} code={me.data.memberCode} plan={validity.planName ?? ""} active={validity.status === "active"} onResult={v => {checkout(false);setResult(v);}} />}
+      </> : <PhoneGate member={member} key={open?.id ?? "entry"} gym={gym} session={open} name={me.data.fullName} code={me.data.memberCode} plan={validity.planName ?? ""} active={validity.status === "active"} onResult={v => {if (v !== "denied") checkout(false);setResult(v);}} />}
     </>;
   }
 
@@ -171,6 +171,7 @@ function Pass({gym,session,name,code,plan,active,onResult}: {gym:GymId;session?:
   const [state, status] = useState<"refresh"|"live"|"failed"|"expired"|"busy">("refresh");
   const [seconds, count] = useState(20);
   const [attempt, retry] = useState(0);
+  const [duplicate, setDuplicate] = useState(false);
   const sessionId = session?.id ?? null;
   useEffect(() => {
     let live = true;
@@ -198,7 +199,9 @@ function Pass({gym,session,name,code,plan,active,onResult}: {gym:GymId;session?:
     }
     const handle = window.setInterval(update,500);
     document.addEventListener("visibilitychange",update);
-    void refresh();
+    // Issuing a new demo pass revokes the previous one. Let a discarded mount
+    // clean up before it can issue a competing pass (React Strict Mode).
+    queueMicrotask(() => { if (live) void refresh(); });
     return () => { live = false; window.clearInterval(handle); document.removeEventListener("visibilitychange",update); };
   },[gym,sessionId,attempt]);
   function renew() {retry(n=>n+1);}
@@ -206,9 +209,16 @@ function Pass({gym,session,name,code,plan,active,onResult}: {gym:GymId;session?:
     if (!pass || state !== "live") return;
     if (!navigator.onLine) return status("failed");
     if (Date.now()-pass.issued >= 30000) return status("expired");
+    setDuplicate(false);
     status("busy");
     const value = await simulateReception(gym,pass.id);
-    onResult(value.ok ? value.data : "denied");
+    if (!value.ok) return onResult("denied");
+    if (value.data === "duplicate_ignored") {
+      setDuplicate(true);
+      renew();
+      return;
+    }
+    onResult(value.data);
   }
   if (state === "failed") return <div className={panel + " space-y-4 rounded-[32px] text-center"}>
     <h2>Couldn’t get a new code</h2><p>Check your connection and try again. Reception can still check you in by name and photo.</p>
@@ -231,6 +241,7 @@ function Pass({gym,session,name,code,plan,active,onResult}: {gym:GymId;session?:
     </div>
     <div className="flex gap-3 text-sm"><SymbolImage name="eye" /><span>{session ? "This code can only end your current visit." : "Reception will match you with your registered photo."}</span></div>
     <div className="flex gap-3 text-sm"><SymbolImage name="lock" /><span>Demo only. This pass expires in 30 seconds. Use the simulated scan below.</span></div>
+    {duplicate && <p role="status" className="text-glass-body">Recent scan ignored. Wait a moment before checking in again.</p>}
     <button className={primary} disabled={state !== "live"} onClick={scan}>Simulate {session ? "check-out" : "check-in"} <Arrow /></button>
   </>;
 }

@@ -117,5 +117,5 @@ export interface DemoReception {
   demoPhone(gym: GymId): Promise<{pending:boolean; revision:number}>;
   simulatePhoneChange(gym: GymId, action:"new" | "verify"): Promise<void>;
   issueDemoPass(gym: GymId, session: AttendanceSessionId | null): Promise<{id:string;issued:number}>;
-  simulateReception(gym: GymId, id:string): Promise<"entered" | "inside" | "denied" | "left">;
+  simulateReception(gym: GymId, id:string): Promise<"entered" | "inside" | "denied" | "left" | "duplicate_ignored">;
 }

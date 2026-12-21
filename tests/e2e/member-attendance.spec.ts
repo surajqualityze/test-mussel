@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { pinDemoClock, DATA_KEY } from "./demo";
+import { pinDemoClock, DATA_KEY, CLOCK_KEY } from "./demo";
 
 test("simulate a single member visit, confirm checkout and find the saved session", async ({page,context}) => {
   test.slow();
@@ -50,4 +50,16 @@ test("simulate a single member visit, confirm checkout and find the saved sessio
   const today = (item:{gymDate:string;memberId:string}) => item.gymDate==="2026-12-04" && item.memberId===member.id;
   expect(data.sessions.filter(today)).toMatchObject([{status:"completed"}]);
   expect(data.dailyCredits.filter(today)).toHaveLength(1);
+
+  await page.goto("/app/qr");
+  await click("Simulate check-in");
+  await expect(main.getByText(/Recent scan ignored/)).toBeVisible();
+  // C-05 prevents duplicate scans. Return later on the same gym day.
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ fixedNow: "2026-12-04T07:00:00.000Z" })), CLOCK_KEY);
+  await page.reload();
+  await click("Simulate check-in");
+  await expect(main.getByRole("heading", { name: /Welcome back/ })).toBeVisible();
+  const again = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).data, DATA_KEY);
+  expect(again.sessions.filter(today)).toHaveLength(2);
+  expect(again.dailyCredits.filter(today)).toHaveLength(1);
 });

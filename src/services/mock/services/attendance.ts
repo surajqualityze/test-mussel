@@ -227,6 +227,7 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService & De
       if (!credential) fail("FORBIDDEN");
       if (!pass.session) {
         const outcome = admit(gymId,a,{method:"qr",requestId:id,deviceId:null,token:credential.token,memberId:null,overrideReason:null});
+        if (outcome.result === "duplicate_ignored") return outcome.result;
         return outcome.result === "checked_in" ? "entered" : outcome.result === "already_inside" ? "inside" : "denied";
       }
       const sessionId = pass.session;
