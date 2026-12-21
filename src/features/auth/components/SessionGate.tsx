@@ -41,11 +41,13 @@ export function useGate(): Gate | null {
 export function SessionGate({
   surface,
   rules,
+  recovery,
   frame,
   children,
 }: {
   surface: Surface;
   rules: readonly RouteRule[];
+  recovery?: (reason: "unavailable" | "login" | "expired", retry?: () => void, href?: string) => React.ReactNode;
   frame: (gate: Gate, page: React.ReactNode) => React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -56,6 +58,8 @@ export function SessionGate({
   const permissionsState = usePermissions(session);
   const [signingOut, setSigningOut] = useState(false);
 
+  const [wasSignedIn, setWasSignedIn] = useState(false);
+  if (recovery && session && !wasSignedIn) setWasSignedIn(true);
   const ready = sessionState.status === "ready" && permissionsState.status === "ready";
   const permissions = permissionsState.status === "ready" ? permissionsState.permissions : null;
   // Only reached after mount (the session is "loading" on the server), so `window` is safe here.
@@ -81,6 +85,7 @@ export function SessionGate({
   );
 
   if (sessionState.status === "error") {
+    if (recovery) return <>{recovery("unavailable", sessionState.retry)}<div hidden>{children}</div></>;
     // The demo runtime didn't download (C-63). Nothing retries on its own; "Try again" reuses the
     // shared loader, and the normal sign-in check carries on once it arrives.
     return (
@@ -97,6 +102,9 @@ export function SessionGate({
     );
   }
 
+  if (recovery && redirectTo && !session && !signingOut) {
+    return <>{recovery(wasSignedIn ? "expired" : "login", undefined, redirectTo)}<div hidden>{children}</div></>;
+  }
   if (!gate) {
     return (
       <>

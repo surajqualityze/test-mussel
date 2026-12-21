@@ -257,7 +257,9 @@ test.describe("member shell", () => {
     await expect(page.getByRole("heading", {name:"Edit My Schedule"})).toBeVisible();
     // With Cache Components the page streams, so notFound() shows the not-found page (the status may already be 200).
     await page.goto("/app/not-a-screen");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page doesn’t exist" })).toBeVisible();
+    await page.getByRole("link", { name: "Go home" }).click();
+    await expect(page).toHaveURL(/\/app$/);
   });
 });
 

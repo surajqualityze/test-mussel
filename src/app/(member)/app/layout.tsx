@@ -1,3 +1,5 @@
+import { siteImages } from "@/content/site/images";
+import { StatusPhoto } from "./_components/MemberStatus";
 import type { Viewport } from "next";
 import { plusJakarta } from "@/lib/fonts/plus-jakarta";
 import { cn } from "@/lib/utils";
@@ -10,7 +12,7 @@ export default function MemberLayout({ children }: LayoutProps<"/app">) {
   return (
     // Plus Jakarta Sans is loaded for the member app's White Glass screens (F5: Home, dock, menu).
     <div data-surface="member" className={cn(plusJakarta.variable, "min-h-dvh")}>
-      {children}
+      <StatusPhoto value={siteImages.signInMember.src}>{children}</StatusPhoto>
     </div>
   );
 }

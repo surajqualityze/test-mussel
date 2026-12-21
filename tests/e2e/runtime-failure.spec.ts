@@ -47,7 +47,7 @@ test("the member app shows a failed runtime download, and Try again resumes the 
   const blocked = await blockChunks(page, "MH_MOCK_RUNTIME");
   await page.reload();
 
-  const alert = page.getByRole("alert").filter({ hasText: "The app couldn't finish loading." });
+  const alert = page.getByRole("alert").filter({ hasText: "Back shortly" });
   await expect(alert).toBeVisible();
   expect(blocked.hits).toBeGreaterThan(0);
   // Turbopack retries a failed chunk once by itself; after that, nothing more is requested.
@@ -58,7 +58,7 @@ test("the member app shows a failed runtime download, and Try again resumes the 
   await expect(alert).toBeVisible();
 
   blocked.on = false;
-  await alert.getByRole("button", { name: "Try again" }).click();
+  await alert.getByRole("button", { name: "Retry" }).click();
   await expect(home(page)).toBeVisible(); // same session, normal flow
   await expect(page.getByRole("link", { name: "76 days left on Quarterly" })).toBeVisible(); // F5 Home: the membership card
 });

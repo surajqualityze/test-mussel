@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberStatus } from "./MemberStatus";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -22,7 +23,7 @@ const loadMenu = () => import("./MemberMenu").then((m) => m.MemberMenu);
 /** The member shell: the session gate, then the frame around the page. */
 export function MemberShell({ children, photo, homePhoto }: { homePhoto: string; photo: string; children: React.ReactNode }) {
   return (
-    <SessionGate surface="app" rules={[]} frame={(gate, page) => <MemberFrame homePhoto={homePhoto} gate={gate} photo={photo}>{page}</MemberFrame>}>
+    <SessionGate surface="app" rules={[]} recovery={(kind, retry, href) => <MemberStatus kind={kind} retry={retry} href={href} />} frame={(gate, page) => <MemberFrame homePhoto={homePhoto} gate={gate} photo={photo}>{page}</MemberFrame>}>
       {children}
     </SessionGate>
   );
@@ -52,6 +53,7 @@ function MemberFrame({ gate, children, photo, homePhoto }: { homePhoto: string; 
   const me = useMe(gate.session.gymId, menu.status !== "idle" && !inactive);
   const name = gate.session.fullName ?? gate.session.email;
 
+  if (gate.access === "forbidden") return <MemberStatus kind="forbidden" />;
   if (inactive) {
     return (
       <main data-surface="glass" className="relative isolate min-h-dvh font-glass text-fg">
