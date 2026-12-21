@@ -13,7 +13,7 @@
 // - Workouts and gym attendance are separate: nothing here reads or changes visits (AC-WT-07).
 
 import { memberIdSchema, pageRequestSchema, workoutSessionIdSchema, exerciseIdSchema } from "@/services/contracts/common";
-import { finishWorkoutSchema, logSetsSchema, startWorkoutSchema, type WorkoutsService } from "@/services/contracts/workouts";
+import { weekSchema, finishWorkoutSchema, logSetsSchema, startWorkoutSchema, type WorkoutsService } from "@/services/contracts/workouts";
 import type { ExerciseLog, WorkoutSession, WorkoutTemplate } from "@/types/domain/workouts";
 import type { ClientId, ExerciseLogId, GymId, IsoInstant, MemberId, WorkoutSessionId } from "@/types/primitives";
 import { gymDate } from "../rules/calendar";
@@ -26,7 +26,7 @@ import { findMember } from "./members";
 
 export type DemoWorkoutsService = Pick<
   WorkoutsService,
-  "exercises" | "exercise" | "templates" | "activePlan" | "startWorkout" | "logSets" | "completeWorkout" | "abandonWorkout" | "history" | "workout" | "currentWorkout"
+  "exercises" | "exercise" | "templates" | "schedule" | "saveSchedule" | "activePlan" | "startWorkout" | "logSets" | "completeWorkout" | "abandonWorkout" | "history" | "workout" | "currentWorkout"
 >;
 
 /** The contract's shape: the stored activity time stays inside the demo. */
@@ -125,6 +125,31 @@ export function createMockWorkoutsService(rt: Runtime): DemoWorkoutsService {
       else if (a.session.memberId !== null) list = all.filter((t) => usableBy(t, a.session.memberId!, gymId));
       else fail("FORBIDDEN", { permission: "templates.manage" });
       return copy([...list].sort((x, y) => x.name.localeCompare(y.name)));
+    },
+
+    async schedule(gymId) {
+      const { a, memberId } = await trainee(gymId);
+      const data = rt.data();
+      const week = data.users.find(u => u.id === a.user.id && u.memberId === memberId)?.schedule;
+      const plan = data.workoutPlans.find(p => p.memberId === memberId && p.isActive);
+      if (!plan || !week || week.some(id => id && !plan.days.some(day => day.id === id))) return null;
+      return copy(week);
+    },
+
+    async saveSchedule(gymId, input) {
+      const { a, memberId } = await trainee(gymId);
+      const week = rt.parse(weekSchema.nullable(), input);
+      return rt.write(d => {
+        rt.sameGym(d, gymId);
+        const user = d.users.find(u => u.id === a.user.id && u.memberId === memberId);
+        const plan = d.workoutPlans.find(p => p.memberId === memberId && p.isActive);
+        if (!user || !plan) fail("FORBIDDEN");
+        if (!week) delete user.schedule;
+        else {
+          if (week.some(id => id && !plan.days.some(day => day.id === id))) fail("VALIDATION");
+          user.schedule = week;
+        }
+      });
     },
 
     async activePlan(gymId, memberId) {

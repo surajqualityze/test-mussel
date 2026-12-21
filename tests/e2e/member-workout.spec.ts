@@ -62,7 +62,7 @@ test("Sara sees today's plan day, the whole plan, a plan day and an exercise", a
   // The plan day: five exercises in order with sets × reps and rest.
   await hero.getByRole("link", { name: "See exercises" }).click();
   await expect(page).toHaveURL(/\/app\/workout\/day\/[0-9a-f-]+$/);
-  await expect(page.getByRole("banner").getByText("Workouts", { exact: true })).toBeVisible(); // top-bar title
+  await expect(main.getByRole("link",{name:"Workout", exact:true})).toBeVisible(); // top-bar title
   await expect(dock.getByText("Workouts", { exact: true })).toBeVisible(); // still in Workouts
   await expect(main.getByRole("heading", { level: 1, name: "Full Body A" })).toBeVisible();
   await expect(main.getByText("Day 1 of 2 · Beginner full body")).toBeVisible();
@@ -288,4 +288,34 @@ test("choose, reorder and log a custom workout without an assigned plan", async 
   await main.getByRole("button",{name:"Finish",exact:true}).click();
   await dialog.getByRole("button",{name:"Finish & save"}).click();
   await expect(main.getByText("35 s",{exact:true})).toBeVisible();
+});
+
+test("a weekly choice is saved only on confirmation and can be reset", async ({ page }) => {
+  await signIn(page, SARA);
+  await page.goto("/app/schedule");
+  const friday = page.getByRole("button", { name: /^Fri/ });
+  await expect(friday).toContainText("Full Body A");
+  for (const width of [320,360,375,390,393,414,430,768,1024,1280,1440,1920]) {
+    await page.setViewportSize({ width, height: width === 1024 ? 768 : 844 });
+    await friday.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.keyboard.press("Escape");
+  }
+  const rest = async () => {
+    await friday.click();
+    await page.getByRole("dialog").getByRole("button",{name:/Rest day/}).click();
+    await expect(friday).toContainText("Rest day");
+  };
+  await rest();
+  await page.reload();
+  await expect(friday).toContainText("Full Body A");
+  await rest();
+  await page.getByRole("button",{name:"Save Schedule"}).click();
+  await expect(page.getByRole("heading",{name:"Rest day"})).toBeVisible();
+  await page.goto("/app");
+  await expect(page.getByRole("heading",{name:"Rest day"})).toBeVisible();
+  await page.goto("/app/schedule");
+  await page.getByRole("button",{name:"Restore gym schedule"}).click();
+  await expect(page.getByRole("region",{name:"Full Body A"})).toBeVisible();
 });

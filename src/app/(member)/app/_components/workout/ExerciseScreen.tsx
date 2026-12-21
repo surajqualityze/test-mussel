@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberPhoto } from "../AccountUI";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { CircleHelp, CircleX, Dumbbell, Info, TriangleAlert, Wind } from "lucide-react";
@@ -27,7 +28,8 @@ function PlannedExercise({ gymId, memberId, planDayId, exerciseId }: { gymId: Gy
   const view = usePlannedExercise(gymId, memberId, planDayId, exerciseId);
   const back = view.status === "ready" && view.data ? view.data.day.label : "Workout";
   return (
-    <div className="pt-1 pb-4">
+    <div className="mx-auto max-w-[433px] px-5 pt-[max(62px,env(safe-area-inset-top))] pb-4">
+      <MemberPhoto name="detail" />
       <BackLink href={view.status === "ready" && view.data === null ? "/app/workout" : `/app/workout/day/${planDayId}`} label={back} />
       {view.status === "loading" ? (
         <div className="mt-3 space-y-6" role="status" aria-label="Loading the exercise">
@@ -69,7 +71,7 @@ function ExerciseContent({ view }: { view: PlannedExerciseView }) {
   return (
     <article aria-labelledby="exercise-title" className="mt-2">
       {/* 1. Media: no photo or video in the demo, so a calm placeholder that says so. */}
-      <div className="relative isolate grid aspect-[16/10] place-items-center overflow-hidden rounded-[1.25rem] bg-surface motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
+      <div className="relative isolate grid aspect-[361/210] place-items-center overflow-hidden rounded-[24px] border border-border-strong bg-surface-glass backdrop-blur-[20px] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,var(--color-accent-subtle),transparent_65%)]" />
         <div className="flex flex-col items-center gap-2 text-fg-muted">
           <Dumbbell aria-hidden className="size-10" strokeWidth={1.25} />
@@ -79,7 +81,7 @@ function ExerciseContent({ view }: { view: PlannedExerciseView }) {
 
       {/* 2. Name and chips. */}
       <header className="mt-5 space-y-3 px-1">
-        <h1 id="exercise-title" className="text-app-title text-balance">
+        <h1 id="exercise-title" className="text-glass-title text-balance">
           {e.name}
         </h1>
         <ul className="flex flex-wrap gap-2" aria-label="About this exercise">
@@ -100,7 +102,7 @@ function ExerciseContent({ view }: { view: PlannedExerciseView }) {
       {/* 3. Target. */}
       {(goal || rest) && (
         <Reveal step={1} className="mt-5">
-          <section aria-labelledby="target-title" className="flex items-center justify-between gap-4 rounded-[1.25rem] bg-surface p-5">
+          <section aria-labelledby="target-title" className="flex flex-wrap items-center justify-between gap-4 rounded-[32px] border border-border-strong bg-surface-glass p-5 backdrop-blur-[20px]">
             <div>
               <h2 id="target-title" className="text-app-caption tracking-wide text-fg-muted uppercase">
                 {target ? `Target · ${view.day.label}` : "Suggested"}
@@ -113,7 +115,7 @@ function ExerciseContent({ view }: { view: PlannedExerciseView }) {
         </Reveal>
       )}
 
-      <Reveal step={2} className="mt-8 space-y-8 px-1">
+      <Reveal step={2} className="mt-4 space-y-4 [&>section]:rounded-[32px] [&>section]:border [&>section]:border-border-strong [&>section]:bg-surface-glass [&>section]:p-4 [&>section]:backdrop-blur-[20px]">
         {/* 4. Muscles. */}
         <section aria-labelledby="muscles-title">
           <h2 id="muscles-title" className="text-app-heading">

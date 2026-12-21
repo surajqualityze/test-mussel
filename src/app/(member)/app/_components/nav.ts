@@ -1,8 +1,7 @@
 // Member app navigation (F5, Figma component set 20:1161 "App Drawer"): one system, a floating
 // glass dock (launcher · current section · QR) that expands into a frosted menu of six
 // destinations and five secondary links. Members aren't a staff role, so nothing here needs a
-// permission: the session gate only checks that the user is a member. Destinations that aren't
-// built yet open the shared "Not built yet" page (`/app/[section]`), so no item is ever dead.
+// permission: the session gate only checks that the user is a member.
 
 export interface MemberDestination {
   label: string;
@@ -29,24 +28,16 @@ export const memberLinks: { label: string; href: string; icon: string }[] = [
   { label: "Settings", href: "/app/settings", icon: "settings" },
 ];
 
-/**
- * Screens a member can reach that are not built yet (F5). Each opens `/app/[section]`, which says
- * so, instead of a dead link or a 404. `figma` is the frame it will be built from (docs only).
- */
-export const unbuiltSections: Record<string, { title: string; figma: string }> = {
-
-  schedule: { title: "Workout schedule", figma: "Edit my schedule (Figma 171:7158)" },
-};
 
 /** Whether `path` is `href` or a screen inside it (`/app/workout/day/…` is in Workouts). Home matches only itself. */
 export const isWithin = (path: string, href: string): boolean => path === href || (href !== "/app" && path.startsWith(`${href}/`));
 
 /** The destination the dock shows for `path`, or null on a secondary screen (library, settings…). */
-export const destinationFor = (path: string): MemberDestination | null => path === "/app/training" ? memberDestinations[4] : path === "/app/streaks" || path === "/app/insights" ? memberDestinations[2] : path === "/app/qr" ? memberDestinations[3] : path === "/app/library" || path === "/app/history" ? memberDestinations[1] : path === "/app/notifications" ? memberDestinations[0] : isWithin(path,"/app/settings") || isWithin(path,"/app/help") ? memberDestinations[5] : memberDestinations.find((d) => isWithin(path, d.href)) ?? null;
+export const destinationFor = (path: string): MemberDestination | null => path === "/app/training" ? memberDestinations[4] : path === "/app/streaks" || path === "/app/insights" ? memberDestinations[2] : path === "/app/qr" ? memberDestinations[3] : path === "/app/schedule" || path === "/app/library" || path === "/app/history" ? memberDestinations[1] : path === "/app/notifications" ? memberDestinations[0] : isWithin(path,"/app/settings") || isWithin(path,"/app/help") ? memberDestinations[5] : memberDestinations.find((d) => isWithin(path, d.href)) ?? null;
 
 /** The page title for `path`: its destination, its secondary link, else the app name. */
 export function memberTitleFor(path: string): string {
-  const all = [...memberDestinations, ...memberLinks, ...Object.entries(unbuiltSections).map(([key, s]) => ({ label: s.title, href: `/app/${key}` }))];
+  const all = [...memberDestinations, ...memberLinks, { label: "Edit My Schedule", href: "/app/schedule" }];
   const matches = all.filter((i) => isWithin(path, i.href)).sort((a, b) => b.href.length - a.href.length);
   return matches[0]?.label ?? "MuscleHub";
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberPhoto } from "../AccountUI";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight, CircleHelp } from "lucide-react";
@@ -24,7 +25,8 @@ export function PlanDayScreen() {
 function PlanDay({ gymId, memberId, planDayId }: { gymId: GymId; memberId: MemberId; planDayId: string }) {
   const view = usePlanDay(gymId, memberId, planDayId);
   return (
-    <div className="pt-1 pb-4">
+    <div className="mx-auto max-w-[433px] px-5 pt-[max(62px,env(safe-area-inset-top))] pb-4">
+      <MemberPhoto name="detail" />
       <BackLink href="/app/workout" label="Workout" />
       {view.status === "loading" ? (
         <div className="mt-3 space-y-6" role="status" aria-label="Loading the workout">
@@ -66,27 +68,27 @@ function DayContent({ view }: { view: PlanDayView }) {
 
   return (
     <>
-      <header className="mt-2 space-y-2 px-1 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
+      <header className="mt-7 space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
         <p className="text-app-caption tracking-wide text-accent-text uppercase">
           Day {position} of {days.length} · {plan.name}
         </p>
-        <h1 className="text-app-title text-balance">{day.label}</h1>
-        <p className="text-app-body-sm text-fg-muted tabular-nums">{meta.join(" · ")}</p>
+        <h1 className="text-glass-title text-balance">{day.label}</h1>
+        <div className="grid grid-cols-3 gap-3 pt-4">{[...meta.slice(1),meta[0]].map(m => m && <p key={m} className="rounded-[20px] border border-border-strong bg-surface-glass p-3 text-[13px] backdrop-blur-[20px]"><strong className="block text-2xl font-semibold">{m.split(" ")[0]}</strong>{m.split(" ").slice(1).join(" ")}</p>)}</div>
         {template.description && <p className="max-w-[60ch] pt-1 text-app-body-sm text-fg-muted">{template.description}</p>}
       </header>
 
       <Reveal step={1} className="mt-6">
-        <section aria-labelledby="exercises-title" className="rounded-[1.25rem] bg-surface p-2">
-          <h2 id="exercises-title" className="sr-only">
-            Exercises, in order
+        <section aria-label="Exercises, in order" className="space-y-3">
+          <h2 id="exercises-title" className="text-xl font-semibold">
+            Exercises
           </h2>
-          <ol>
+          <ol className="space-y-2.5">
             {exercises.map(({ target, exercise }) => {
               const rest = restLabel(target.restSeconds);
               const details = exercise ? [muscleLabel(exercise.primaryMuscle), ...exercise.equipment.slice(0, 2).map(equipmentLabel)].join(" · ") : null;
               const body = (
                 <>
-                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-raised text-app-body-sm font-semibold text-fg-muted tabular-nums">
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-surface text-app-body-sm font-semibold text-fg-muted tabular-nums">
                     {target.position}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -105,7 +107,7 @@ function DayContent({ view }: { view: PlanDayView }) {
                   {exercise ? (
                     <Link
                       href={`/app/workout/day/${day.id}/exercise/${exercise.id}`}
-                      className="group flex items-start gap-3 rounded-[1rem] px-3 py-3.5 transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-ring"
+                      className="group flex items-center gap-3 rounded-[20px] border border-border-strong bg-surface-glass backdrop-blur-[20px] px-3 py-3.5 transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {body}
                       <ChevronRight aria-hidden className="mt-2 size-5 shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5" />

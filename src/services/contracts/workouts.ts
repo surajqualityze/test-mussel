@@ -21,6 +21,9 @@ import {
   type PageRequest,
 } from "./common";
 
+export const weekSchema = z.array(workoutPlanDayIdSchema.nullable()).length(7);
+export type TrainingWeek = z.infer<typeof weekSchema>;
+
 const stepOf = (step: number) => (v: number) => Math.abs(v / step - Math.round(v / step)) < 1e-9;
 
 /** WORKOUT-TRACKING §8. Each set is upserted by its client id, so offline retries are safe. */
@@ -99,6 +102,8 @@ export interface WorkoutsService {
   toggleFavorite(gymId: GymId, exerciseId: ExerciseId): Promise<{ isFavorite: boolean }>;
   templates(gymId: GymId): Promise<WorkoutTemplate[]>;
   assignPlan(gymId: GymId, input: AssignWorkoutPlanInput): Promise<MemberWorkoutPlan>;
+  schedule(gymId: GymId): Promise<TrainingWeek | null>;
+  saveSchedule(gymId: GymId, week: TrainingWeek | null): Promise<void>;
   activePlan(gymId: GymId, memberId: MemberId): Promise<MemberWorkoutPlan | null>;
   startWorkout(gymId: GymId, input: StartWorkoutInput): Promise<WorkoutSession>;
   logSets(gymId: GymId, input: LogSetsInput): Promise<WorkoutSession>;

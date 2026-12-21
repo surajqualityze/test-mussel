@@ -1,160 +1,143 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useGate } from "@/features/auth/components/SessionGate";
 import { useGymClock } from "@/features/member/data";
 import { formatDay } from "@/features/member/home-model";
-import { useCurrentWorkout, useWorkoutOverview, type WorkoutOverview } from "@/features/workout/data";
+import { saveSchedule, useCurrentWorkout, useWorkoutOverview, type WorkoutOverview } from "@/features/workout/data";
 import { isWeekdaySchedule, minutesLabel, orderedDays } from "@/features/workout/model";
-import { cn } from "@/lib/utils";
+import { addDays, isoWeekday, isoWeekStart } from "@/lib/iso-date";
 import type { GymId, IsoDate, IsoInstant, MemberId } from "@/types/primitives";
+import type { TrainingWeek } from "@/services/contracts/workouts";
 import { BlockError, BlockSkeleton } from "../home/BlockState";
+import { AccountIcon, MemberPhoto, roundButton } from "../AccountUI";
 import { ResumeBanner } from "./ResumeBanner";
-import { Chip, Reveal } from "./parts";
-import { NoPlan, TodayHero, WEEKDAYS } from "./TodayHero";
+import { Arrow, Icon, Overlay, panel, pill, primary } from "./TrainingUI";
+import { NoPlan, TodayHero } from "./TodayHero";
 
-/**
- * The Workout tab (MEMBER-APPLICATION §2, WORKOUT-TRACKING §3 "Pick", F4.2.2b): a workout in
- * progress first (resume), then today's plan day (WT-7) as the hero, then the whole plan. Reading
- * only: Start and Resume are shown disabled until logging arrives (F4.2.2c). `photo` is the hero's
- * backdrop, rendered on the server (C-63).
- */
-export function WorkoutScreen({ photo }: { photo: React.ReactNode }) {
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const title = "text-xl font-semibold";
+const action = pill + " grid min-h-[52px] flex-1 place-items-center px-2 text-center";
+
+export function WorkoutScreen({ editing = false }: { editing?: boolean }) {
   const gate = useGate();
   const clock = useGymClock();
-  if (!gate || !gate.session.memberId) return null;
+  if (!gate?.session.memberId) return null;
   const { gymId, memberId } = gate.session;
-  return clock ? <WorkoutBlocks gymId={gymId} memberId={memberId} today={clock.today} now={clock.now} photo={photo} /> : <WorkoutSkeleton />;
+  return <div className="mx-auto flex max-w-[433px] flex-col gap-4 px-5 pt-[max(62px,env(safe-area-inset-top))] pb-24">
+    <MemberPhoto name="workout" />
+    {editing ? <header className="mb-4 flex items-center gap-3">
+      <Link href="/app/workout" className={roundButton} aria-label="Back to Workouts"><AccountIcon name="back" /></Link>
+      <h1 className="text-lg font-semibold">Edit My Schedule</h1>
+    </header> : <header className="mb-4 flex items-center justify-between">
+      <div><p className="text-glass-overline text-fg-muted uppercase">Your training planner</p><h1 className="text-glass-title font-semibold">Workouts</h1></div>
+      <Link className={roundButton} href="/app/notifications" aria-label="Notifications"><AccountIcon name="bell" /></Link>
+    </header>}
+    {clock ? <WorkoutBlocks gymId={gymId} memberId={memberId} today={clock.today} now={clock.now} editing={editing} /> : <BlockSkeleton lines={5} />}
+  </div>;
 }
 
-function WorkoutBlocks({ gymId, memberId, today, now, photo }: { gymId: GymId; memberId: MemberId; today: IsoDate; now: IsoInstant; photo: React.ReactNode }) {
+function WorkoutBlocks({ gymId, memberId, today, now, editing }: { gymId: GymId; memberId: MemberId; today: IsoDate; now: IsoInstant; editing: boolean }) {
   const overview = useWorkoutOverview(gymId, memberId, today);
   const current = useCurrentWorkout(gymId, memberId);
-
-  return (
-    <div className="space-y-6 pt-2 pb-4">
-      {/* The top bar already says "Workout"; the date sets the scene for "today". */}
-      <header className="px-1 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
-        <h1 className="sr-only">Workout</h1>
-        <p className="text-app-body-sm text-fg-muted">{formatDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
-      </header>
-
-      {current.status === "ready" && current.data && (
-        <Reveal>
-          <ResumeBanner workout={current.data} overview={overview.status === "ready" ? overview.data : null} now={now} />
-        </Reveal>
-      )}
-
-      {overview.status === "loading" ? (
-        <OverviewSkeleton />
-      ) : overview.status === "error" ? (
-        <section className="rounded-[1.25rem] bg-surface p-5">
-          <BlockError what="your workout plan" onRetry={overview.retry} />
-        </section>
-      ) : overview.data === null ? (
-        <Reveal step={1}>
-          <NoPlan />
-        </Reveal>
-      ) : (
-        <>
-          <Reveal step={1}>
-            <TodayHero overview={overview.data} photo={photo} />
-          </Reveal>
-          <Reveal step={2}>
-            <PlanCard overview={overview.data} />
-          </Reveal>
-        </>
-      )}
-      <Link className="flex min-h-12 items-center justify-center rounded-full bg-fg text-bg" href="/app/library">Exercise library</Link>
-    </div>
-  );
+  if (overview.status === "loading") return <BlockSkeleton lines={5} />;
+  if (overview.status === "error") return <BlockError what="your workout plan" onRetry={overview.retry} />;
+  return <>
+    {!editing && current.status === "ready" && current.data && <ResumeBanner workout={current.data} overview={overview.data} now={now} />}
+    {overview.data ? <Planner key={overview.data.plan.id} overview={overview.data} today={today} gymId={gymId} editing={editing} /> : <NoPlan />}
+    {!editing && <Link className={panel} href="/app/history">Workout history</Link>}
+  </>;
 }
 
-/** The whole plan, so a member can look ahead (or back) at any day. */
-function PlanCard({ overview }: { overview: WorkoutOverview }) {
-  const { plan, templates, today } = overview;
-  const days = orderedDays(plan);
-  const weekly = isWeekdaySchedule(plan);
-  const todayId = today?.kind === "day" ? today.day.id : null;
-
-  return (
-    <section aria-labelledby="plan-title" className="rounded-[1.25rem] bg-surface">
-      <div className="space-y-1 p-5 pb-3">
-        <p className="text-app-caption tracking-wide text-fg-muted uppercase">Your plan</p>
-        <h2 id="plan-title" className="text-app-heading">
-          {plan.name}
-        </h2>
-        <p className="text-app-body-sm text-fg-muted">
-          Assigned by your gym · since {formatDay(plan.startsOn, { day: "numeric", month: "short" })}
-          {plan.endsOn && ` · until ${formatDay(plan.endsOn, { day: "numeric", month: "short" })}`}
-        </p>
-      </div>
-      <ol className="px-2 pb-2">
-        {days.map((day, i) => {
-          const template = templates.get(day.templateId);
-          const isToday = day.id === todayId;
-          return (
-            <li key={day.id}>
-              <Link
-                href={`/app/workout/day/${day.id}`}
-                aria-current={isToday ? "step" : undefined}
-                className={cn(
-                  "group flex min-h-16 items-center gap-3 rounded-[1rem] px-3 py-3 transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-ring",
-                  isToday && "bg-accent-subtle/60",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-10 shrink-0 place-items-center rounded-full text-app-body-sm font-semibold tabular-nums",
-                    isToday ? "bg-accent text-accent-fg" : "bg-surface-raised text-fg-muted",
-                  )}
-                >
-                  {weekly ? WEEKDAYS[day.weekday ?? 0] : i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="truncate text-app-body font-medium">{day.label}</span>
-                    {isToday && <Chip tone="accent">Today</Chip>}
-                  </span>
-                  {template && (
-                    <span className="mt-0.5 block text-app-body-sm text-fg-muted tabular-nums">
-                      {[`${template.exercises.length} exercises`, minutesLabel(template.estMinutes)].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
-                </span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="border-t border-border px-5 py-4 text-app-caption text-fg-muted">
-        {weekly ? "Each day has its own weekday. Days without one are rest days." : "Days rotate in order: when you finish one, the next comes up."}
-      </p>
-    </section>
-  );
+// Until the member saves specific weekdays, project the rotation assuming one completed session per day.
+function projectWeek(overview: WorkoutOverview, index: number) {
+  if (overview.week) return overview.week;
+  const plan = orderedDays(overview.plan);
+  const current = overview.today;
+  const offset = current?.kind === "day" ? plan.findIndex(d => d.id === current.day.id) : 0;
+  return days.map((_, i) => isWeekdaySchedule(overview.plan)
+    ? plan.find(d => d.weekday === i + 1)?.id ?? null
+    : plan[(offset + i - index + 7 * plan.length) % plan.length]?.id ?? null);
 }
 
-function OverviewSkeleton() {
-  return (
-    <div className="space-y-6" role="status" aria-label="Loading your workout plan">
-      <div className="flex min-h-72 flex-col justify-end rounded-[1.25rem] bg-surface p-5">
-        <BlockSkeleton lines={3} />
+function Planner({ overview, today, gymId, editing }: { overview: WorkoutOverview; today: IsoDate; gymId: GymId; editing: boolean }) {
+  const router = useRouter();
+  const index = isoWeekday(today) - 1;
+  const start = isoWeekStart(today);
+  const { plan, templates } = overview;
+  const [draft, setDraft] = useState(() => projectWeek(overview, index));
+  const week = editing ? draft : projectWeek(overview, index);
+  const [picker, pick] = useState<number | null>(null);
+  const [plans, showPlans] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const count = week.filter(Boolean).length;
+  const summary = count + " training days · " + (7-count) + " rest days";
+  const options = orderedDays(plan);
+  const details = (id: TrainingWeek[number]) => {
+    const day = options.find(d => d.id === id);
+    const template = day && templates.get(day.templateId);
+    return <span className="min-w-0 flex-1 text-left">
+      <span className="block font-medium">{day?.label ?? "Rest day"}</span>
+      <span className="mt-0.5 block text-[13px] text-fg-muted">{template ? [template.exercises.length + " exercises", minutesLabel(template.estMinutes)].filter(Boolean).join(" · ") : "Recovery · you can still train if you want"}</span>
+    </span>;
+  };
+  async function save(value: TrainingWeek | null) {
+    setBusy(true);
+    const result = await saveSchedule(gymId, value);
+    if (result.ok) router.replace("/app/workout");
+    else { setBusy(false); setError(result.message); }
+  }
+  return <>
+    {editing ? <>
+      <h2 className={title}>{plan.name}</h2><p className="text-glass-body text-fg-muted">{summary}</p>
+      <p className="text-glass-body">Tap any day to choose its workout or make it a rest day. Any workout can go on any day. Review the whole week, then save.</p>
+    </> : <>
+      <h2 className={title}>My Training Plan</h2>
+      <div className={panel + " space-y-3 p-5"}>
+        <div className="flex items-center justify-between gap-2"><h3 className="text-lg font-semibold">{plan.name}</h3><span className="rounded-full bg-fg px-2.5 py-1 text-xs text-bg">Selected</span></div>
+        <p className="text-glass-body">{overview.week || isWeekdaySchedule(plan) ? summary : "Days rotate as you complete workouts"}</p>
+        <p className="text-[13px] text-fg-muted">Gym · {options.map(d => d.label).join(" · ")}</p>
+        <div className="flex gap-2"><button className={action} onClick={() => showPlans(true)}>View Plan</button><Link className={action} href="/app/schedule">Edit My Schedule</Link></div>
       </div>
-      <div className="rounded-[1.25rem] bg-surface p-5">
-        <BlockSkeleton lines={4} />
+      <div className="mt-3 flex flex-wrap items-center justify-between"><h2 className={title}>My Weekly Schedule</h2><Link href="/app/schedule" className="grid min-h-11 place-items-center text-glass-body underline">Edit My Schedule</Link></div>
+      <p className="text-glass-body text-fg-muted">{formatDay(start,{weekday:"short",day:"numeric"})} – {formatDay(addDays(start,6),{weekday:"short",day:"numeric",month:"short"})}. Tap any day to see its workout. {overview.week || isWeekdaySchedule(plan) ? "You can train anything, any day." : "Preview assumes you train daily."}</p>
+    </>}
+    <ol className="space-y-2.5">{week.map((id,i) => {
+      const row = panel + " flex min-h-[66px] w-full items-center gap-3.5 px-3 py-2.5";
+      const body = <><span className={"grid size-10 shrink-0 place-items-center rounded-xl border border-border text-glass-body " + (index === i ? "bg-fg text-bg" : "bg-surface")}>{days[i]!.slice(0,3)}</span>
+        {details(id)}{index === i ? <span className="rounded-full bg-fg px-2.5 py-1 text-xs text-bg">Today</span> : <AccountIcon name="chevron" size={16} />}</>;
+      return <li key={i}>{editing ? <button className={row} onClick={() => pick(i)}>{body}</button> :
+        <Link className={row} href={id ? "/app/workout/day/" + id : "/app/library"}>{body}</Link>}</li>;
+    })}</ol>
+    {editing ? <>
+      {overview.week && <button className={pill} disabled={busy} onClick={() => save(null)}>Restore gym schedule</button>}
+      <div className="sticky bottom-[calc(7rem+env(safe-area-inset-bottom))] z-10 rounded-[36px] border border-border bg-surface-glass p-2 backdrop-blur-[28px]">
+        {error && <p role="alert" className="p-2">{error}</p>}
+        <button disabled={busy} className={primary + " w-full"} onClick={() => save(week)}>{busy ? "Saving…" : "Save Schedule"}<Arrow /></button>
       </div>
-    </div>
-  );
-}
-
-function WorkoutSkeleton() {
-  return (
-    <div className="space-y-6 pt-2">
-      <BlockSkeleton className="px-1" />
-      <OverviewSkeleton />
-    </div>
-  );
+    </> : <>
+      <TodayHero overview={overview} />
+      <section aria-label={plan.name} className={panel + " space-y-2"}>
+        <h2 className={title}>{plan.name}</h2>
+        <p className="text-glass-body text-fg-muted">Assigned by your gym · since {formatDay(plan.startsOn, { day:"numeric", month:"short" })}</p>
+        {options.map(d => <Link className="flex min-h-14 items-center gap-3" aria-current={overview.today?.kind === "day" && overview.today.day.id === d.id ? "step" : undefined} key={d.id} href={"/app/workout/day/" + d.id}>{details(d.id)}<AccountIcon name="chevron" /></Link>)}
+      </section>
+      <Link className={action} href="/app/library">Exercise library</Link>
+    </>}
+    {picker !== null && <Overlay title={days[picker]!} close={() => pick(null)}>
+      <p>Now · {options.find(d => d.id === week[picker])?.label ?? "Rest day"}</p>
+      <p className="text-glass-overline uppercase">Gym workouts</p>
+      {[...options.map(d => d.id), null].map(id => <button key={id ?? "rest"} className={panel + " flex items-center gap-3"} onClick={() => {
+        setDraft(week.map((value,i) => i === picker ? id : value));
+        pick(null);
+      }}><Icon name="dumbbell" />{details(id)}</button>)}
+    </Overlay>}
+    {plans && <Overlay title="Training plans" close={() => showPlans(false)}>
+      <p>Your gym has assigned one plan. Adjust any day without changing your history.</p>
+      <Link className={panel} href="/app/schedule">{plan.name} · Current<br />{options.map(d => d.label).join(", ")}</Link>
+    </Overlay>}
+  </>;
 }

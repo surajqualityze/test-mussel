@@ -250,14 +250,11 @@ test.describe("member shell", () => {
     await expect(page).toHaveURL(/\/app$/);
   });
 
-  test("every unbuilt destination opens its placeholder; an unknown one is not found", async ({ page }) => {
+  test("the schedule opens from the member app; an unknown one is not found", async ({ page }) => {
     await signIn(page, "memberA");
     await expect(page).toHaveURL(/\/app$/);
-    for (const [slug, title] of [["schedule", "Workout schedule"]]) {
-      await page.goto(`/app/${slug}`);
-      await expect(page.getByRole("heading", { level: 1, name: title })).toBeAttached();
-      await expect(page.getByRole("region", { name: `${title}: not built yet` })).toBeVisible();
-    }
+    await page.goto("/app/schedule");
+    await expect(page.getByRole("heading", {name:"Edit My Schedule"})).toBeVisible();
     // With Cache Components the page streams, so notFound() shows the not-found page (the status may already be 200).
     await page.goto("/app/not-a-screen");
     await expect(page.getByText("This page could not be found.")).toBeVisible();

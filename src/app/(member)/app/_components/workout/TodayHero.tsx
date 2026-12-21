@@ -2,21 +2,21 @@ import Link from "next/link";
 import { ChevronRight, ClipboardList, Clock3, Dumbbell, Layers, Moon } from "lucide-react";
 import type { WorkoutOverview } from "@/features/workout/data";
 import { minutesLabel, orderedDays, totalSets } from "@/features/workout/model";
-import { MessageCard, StartButton } from "./parts";
+import { StartButton } from "./parts";
 
 // Shared by the Workout tab and Member Home, so both show the same plan day for today (WT-7).
 
 export const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** "What do I train today?" (WT-7): the plan day as the screen's one hero, or a rest day. */
-export function TodayHero({ overview, photo }: { overview: WorkoutOverview; photo: React.ReactNode }) {
+export function TodayHero({ overview }: { overview: WorkoutOverview }) {
   const { plan, templates, today } = overview;
   const days = orderedDays(plan);
 
   if (!today || today.kind === "rest") {
     return (
-      <section aria-labelledby="today-title" className="relative isolate overflow-hidden rounded-[1.25rem] bg-surface">
-        {photo}
+      <section aria-labelledby="today-title" className="relative isolate overflow-hidden rounded-[1.25rem] border border-border bg-surface-glass backdrop-blur-[20px]">
+
         <div className="flex min-h-60 flex-col justify-end gap-3 p-5 pt-16">
           <p className="flex items-center gap-1.5 text-app-caption tracking-wide text-accent-text uppercase">
             <Moon aria-hidden className="size-3.5" />
@@ -43,8 +43,8 @@ export function TodayHero({ overview, photo }: { overview: WorkoutOverview; phot
   ].filter(Boolean) as { icon: typeof Clock3; text: string }[];
 
   return (
-    <section aria-labelledby="today-title" className="relative isolate overflow-hidden rounded-[1.25rem] bg-surface">
-      {photo}
+    <section aria-labelledby="today-title" className="relative isolate overflow-hidden rounded-[1.25rem] border border-border bg-surface-glass backdrop-blur-[20px]">
+
       <div className="flex min-h-72 flex-col justify-end gap-3 p-5 pt-16">
         <p className="text-app-caption tracking-wide text-accent-text uppercase">
           Today · {today.schedule === "weekday" ? WEEKDAYS[day.weekday ?? 0] : `Day ${position} of ${days.length}`}
@@ -80,8 +80,12 @@ export function TodayHero({ overview, photo }: { overview: WorkoutOverview; phot
 /** Rahul's view: no plan assigned. Says who assigns one, and invents nothing. */
 export function NoPlan() {
   return (
-    <MessageCard icon={<Dumbbell aria-hidden className="size-5" />} title="No plan yet">
-      <p>Your gym hasn&apos;t assigned you a workout plan yet. Ask a trainer at the desk on your next visit, and it will show here.</p>
-    </MessageCard>
+    <section className="flex flex-col gap-4 rounded-[32px] border border-border bg-surface-glass px-6 py-10 text-center backdrop-blur-[20px]">
+      <span className="mx-auto grid size-[88px] place-items-center rounded-full border border-border bg-surface"><Dumbbell aria-hidden /></span>
+      <h2 className="text-glass-title">No plan yet</h2>
+      <p className="text-glass-body text-fg-muted">Your gym hasn&apos;t assigned you a workout plan yet. Until then, browse the library or log a free workout.</p>
+      <Link className="grid min-h-[52px] place-items-center rounded-full bg-fg text-bg" href="/app/library">Browse library</Link>
+      <StartButton label="Log a free workout" className="bg-transparent text-fg" />
+    </section>
   );
 }

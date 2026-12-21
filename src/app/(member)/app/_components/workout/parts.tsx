@@ -14,10 +14,9 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="-ms-2 inline-flex min-h-11 items-center gap-1 rounded-full ps-1 pe-3 text-app-body-sm text-fg-muted transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-ring"
+      aria-label={label} className="inline-grid size-11 place-items-center rounded-full border border-border bg-surface backdrop-blur-[12px]"
     >
       <ChevronLeft aria-hidden className="size-5" />
-      {label}
     </Link>
   );
 }

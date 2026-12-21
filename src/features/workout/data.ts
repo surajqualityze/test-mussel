@@ -6,7 +6,8 @@
 // demand (C-63). Phase 1B swaps the implementation behind the services; screens don't change.
 
 import { toActionResult } from "@/lib/result";
-import type { LogSetsInput } from "@/services/contracts/workouts";
+import { isoWeekday } from "@/lib/iso-date";
+import type { TrainingWeek, LogSetsInput } from "@/services/contracts/workouts";
 import type { ClientId, WorkoutPlanDayId } from "@/types/primitives";
 import { ServiceError } from "@/lib/errors";
 import { services, useQuery, type Query } from "@/features/member/data";
@@ -23,6 +24,7 @@ export interface WorkoutOverview {
   plan: MemberWorkoutPlan;
   /** The plan's templates by id (one per day). */
   templates: ReadonlyMap<string, WorkoutTemplate>;
+  week: TrainingWeek | null;
   today: TodayPlan | null;
 }
 
@@ -63,8 +65,15 @@ export function useWorkoutOverview(gymId: GymId, memberId: MemberId, today: IsoD
   return useQuery(today && `workout-overview:${memberId}:${today}`, async () => {
     const read = await readPlan(gymId, memberId);
     if (!read) return null;
+    const week = await (await services()).workouts.schedule(gymId);
+    if (week) {
+      const weekday = isoWeekday(today!);
+      const day = read.plan.days.find(d => d.id === week[weekday - 1]);
+      const selected: TodayPlan = day ? { kind: "day", day: { ...day, weekday }, schedule: "weekday" } : { kind: "rest" };
+      return { ...read, week, today: selected };
+    }
     const history = await recentHistory(gymId, memberId, new Set(read.plan.days.map((d) => d.id)));
-    return { ...read, today: todayPlanDay(read.plan, history, today!) };
+    return { ...read, week, today: todayPlanDay(read.plan, history, today!) };
   });
 }
 
@@ -163,4 +172,8 @@ export function addSelection(gymId: GymId, memberId: MemberId, active: WorkoutSe
       ...choice, position:last+i+1, sets:[], notes:null, clientId:crypto.randomUUID() as ClientId,
     })) });
   }, "mock");
+}
+
+export function saveSchedule(gymId: GymId, week: TrainingWeek | null) {
+  return toActionResult(async () => (await services()).workouts.saveSchedule(gymId, week), "mock");
 }
