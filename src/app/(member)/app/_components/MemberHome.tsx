@@ -4,12 +4,12 @@ import dynamic from "next/dynamic";
 import { useAwards } from "@/features/progress/data";
 import Image from "next/image";
 import { advanceOnboarding } from "@/features/auth/data";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useGate } from "@/features/auth/components/SessionGate";
 import { useMe, useClosedDays, useGym, useGymClock, useMyMembership, useMyStreaks, useMyVisits, useMyWorkouts, type GymClock, type Query } from "@/features/member/data";
 import { calendarDays, formatDay, greeting, monthDates, todayVisit, weekDates, type CalendarDay, type TodayVisit } from "@/features/member/home-model";
 import { HOME_WEEKS, weekSummary } from "@/features/member/home-stats";
-import { useWorkoutOverview } from "@/features/workout/data";
+import { useCurrentWorkout, useWorkoutOverview } from "@/features/workout/data";
 import { addDays, isoWeekStart } from "@/lib/iso-date";
 import type { GymId, IsoDate, MemberId } from "@/types/primitives";
 import { useOnDemand } from "@/lib/use-on-demand";
@@ -45,6 +45,17 @@ export function MemberHome({ backdrop }: { backdrop: React.ReactNode }) {
   );
 }
 
+const ResumeBanner = dynamic(() => import("./workout/ResumeBanner").then(m => m.ResumeBanner));
+
+function subscribeNetwork(refresh: () => void) {
+  window.addEventListener("online",refresh);
+  window.addEventListener("offline",refresh);
+  return () => {
+    window.removeEventListener("online",refresh);
+    window.removeEventListener("offline",refresh);
+  };
+}
+
 const AwardNotice = dynamic(() => import("./Streaks").then(m => m.AwardNotice));
 
 function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: MemberId; name: string; clock: GymClock }) {
@@ -56,6 +67,8 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
   const gym = useGym(gymId);
   const membership = useMyMembership(gymId, memberId, today);
   const visits = useMyVisits(gymId, memberId, from, today);
+  const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine, () => true);
+  const current = useCurrentWorkout(gymId,memberId);
   const awards = useAwards(gymId, memberId);
   const pending = awards.status === "ready" && awards.data.find(a => !a.acknowledged);
   const streaks = useMyStreaks(gymId, memberId);
@@ -84,6 +97,10 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
         <div className="md:col-span-2">
           {pending && <AwardNotice key={pending.id} gym={gymId} member={memberId} award={pending} />}
           <HomeTopRow name={name} streaks={streaks} />
+          <div role="status" hidden={online} className="mt-2 flex min-h-14 items-center gap-2.5 rounded-[20px] border border-border-strong bg-surface-glass px-3.5 py-1 text-glass-body-sm backdrop-blur-[20px]">
+            <Image loading="eager" src="/images/member/account/offline.svg" width={16} height={16} alt="" />
+            <p>You’re offline. Showing saved data. Check-in needs a connection. Reception can check you in by name.</p>
+          </div>
         </div>
         <div className="mt-7 md:mt-0 md:self-end md:pb-2">
           <HomeGreeting name={name} today={today} hello={timeZone ? greeting(clock.now, timeZone) : null} visit={visit.status === "ready" ? visit.data : null} timeZone={timeZone} />
@@ -103,7 +120,9 @@ function HomeBlocks({ gymId, memberId, name, clock }: { gymId: GymId; memberId: 
           {problem && <p role="alert">{problem}</p>}
         </div>
         <div className="mt-auto space-y-3 pt-12 md:mt-0 md:self-end">
-          <TodayCard overview={overview} />
+          {current.status === "ready" && current.data ?
+            <ResumeBanner workout={current.data} overview={overview.status === "ready" ? overview.data : null} now={clock.now} /> :
+            <TodayCard overview={overview} />}
           <AtAGlance week={week} month={monthDays} membership={membership} monthName={monthName} today={today} />
         </div>
       </div>

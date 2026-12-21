@@ -12,7 +12,7 @@ const card =
 function Value({ value, caption }: { value: string; caption: React.ReactNode }) {
   return (
     <span className="block min-w-0">
-      <span className="block truncate text-glass-stat">{value}</span>
+      <span className="block text-glass-stat [overflow-wrap:anywhere] max-[375px]:text-base max-[375px]:font-semibold">{value}</span>
       <span className="block text-glass-caption text-fg-muted">{caption}</span>
     </span>
   );

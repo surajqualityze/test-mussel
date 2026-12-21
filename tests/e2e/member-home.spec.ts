@@ -152,3 +152,15 @@ test("reduced motion: the menu opens without animation", async ({ page }) => {
   await expect(panel).toBeVisible();
   expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });
+
+test("offline Home keeps cached summaries and a narrow screen keeps every link in view", async ({page,context}) => {
+  await page.setViewportSize({width:320,height:640});
+  await signIn(page);
+  await expect(page.getByRole("region",{name:"Shortcuts"})).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByText(/You’re offline/)).toBeVisible();
+  await expect(page.getByText("Today’s Suggested Workout")).toBeVisible();
+  expect(await page.locator("main a").evaluateAll(links=>links.filter(a=>a.getBoundingClientRect().right>innerWidth).map(a=>a.textContent))).toEqual([]);
+  await context.setOffline(false);
+  await expect(page.getByText(/You’re offline/)).toBeHidden();
+});

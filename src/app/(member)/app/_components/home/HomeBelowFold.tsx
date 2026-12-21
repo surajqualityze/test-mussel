@@ -33,7 +33,7 @@ export function HomeBelowFold({ today, monthName, week, workouts, target, visit,
   const progress = map(workouts, (w) => fitnessProgress(w, today));
   const templateName = (id: string | null) => (id && overview.status === "ready" ? overview.data?.templates.get(id)?.name : undefined) ?? "Workout";
   return (
-    <div className="mt-[5.25rem] grid gap-8 md:grid-cols-2 md:gap-x-6 lg:gap-x-8">
+    <div className="mt-[5.25rem] grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-6 lg:gap-x-8">
       <ThisWeek week={week} visit={visit} templateName={templateName} today={today} />
       <WorkoutsPerWeek bars={bars} target={target} />
       <FitnessProgress progress={progress} met={met} />

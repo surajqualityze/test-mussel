@@ -42,11 +42,11 @@ export function ThisWeek({ week, visit, templateName, today }: { week: Query<Wee
                 </div>
                 <ol className="flex gap-1.5">
                   {w.days.map((d, i) => (
-                    <li key={d.date} aria-label={`${WEEKDAYS[i]}${d.isToday ? " (today)" : ""}: ${d.done ? "workout done" : d.isFuture ? "still to come" : "no workout"}`} className="flex flex-1 flex-col items-center gap-1.5">
+                    <li key={d.date} aria-label={`${WEEKDAYS[i]}${d.isToday ? " (today)" : ""}: ${d.done ? "workout done" : d.isFuture ? "still to come" : "no workout"}`} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
                       <span
                         aria-hidden
                         className={cn(
-                          "grid size-9 place-items-center rounded-full",
+                          "grid aspect-square w-full max-w-9 place-items-center rounded-full",
                           d.done ? "bg-accent text-accent-fg" : d.isToday ? "border-2 border-fg" : "border border-border bg-surface",
                         )}
                       >
@@ -125,7 +125,7 @@ export function WorkoutsPerWeek({ bars, target }: { bars: Query<WeekBar[]>; targ
                   </div>
                   <div aria-hidden className="flex gap-2">
                     {weeks.map((b, i) => (
-                      <span key={b.weekStart} className="flex-1 text-center text-glass-caption whitespace-nowrap text-fg-muted">
+                      <span key={b.weekStart} className="min-w-0 flex-1 text-center text-glass-caption text-fg-muted">
                         {i % 2 === 0 || b.isCurrent ? formatDay(b.weekStart, { day: "numeric", month: "short" }) : " "}
                       </span>
                     ))}

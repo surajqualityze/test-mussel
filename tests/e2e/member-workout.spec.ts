@@ -163,6 +163,9 @@ test("a workout in progress shows the resume banner first (WT-1)", async ({ page
   // It comes before today's hero.
   await expect(page.locator("main section").first()).toHaveAccessibleName("Workout in progress");
   await expect(page.locator("main section").nth(1)).toHaveAccessibleName("Full Body A");
+  await page.goto("/app");
+  await page.getByRole("button",{name:"Resume",exact:true}).click();
+  await expect(page).toHaveURL(/\/app\/workout\/active$/);
   expect(errors).toEqual([]);
 });
 
