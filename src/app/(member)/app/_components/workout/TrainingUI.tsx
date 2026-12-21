@@ -38,17 +38,34 @@ function Load({ gymId, memberId, children }: { gymId: GymId; memberId: MemberId;
   return children(query.data, gymId, memberId);
 }
 
-export function Overlay({ title, close, children, center, glass }: { glass?: boolean; title: string; close: () => void; children: ReactNode; center?: boolean }) {
+export function Overlay({ title, close, children, center, symbol, subtitle }: { symbol?: ReactNode; subtitle?: string; title: string; close: () => void; children: ReactNode; center?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = ref.current!;
     node.showModal();
     return () => node.close();
   }, []);
-  return <dialog ref={ref} aria-label={title} onCancel={close} className={"mx-auto max-h-[90dvh] overflow-y-auto rounded-[32px] border border-border-strong p-5 text-fg backdrop-blur-[28px] backdrop:bg-overlay backdrop:backdrop-blur-[12px] " + (glass ? "bg-glass-prominent " : "bg-bg/80 ") + (center ? "my-auto w-[88%] max-w-[345px] text-center" : "mt-auto mb-0 w-full max-w-[433px] pb-[max(24px,env(safe-area-inset-bottom))]")}>
-    <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">{title}</h2>{children}
-      <button type="button" className="min-h-11" onClick={close}>{center ? "Keep logging" : "Cancel"}</button>
+  return <dialog ref={ref} aria-label={title} onCancel={close} className={
+    "mx-auto max-h-[min(90dvh,calc(100dvh-env(safe-area-inset-top)))] overflow-y-auto overscroll-contain border border-border-strong bg-glass-prominent text-glass-body text-fg shadow-glass-strong backdrop-blur-[24px] backdrop:bg-overlay backdrop:backdrop-blur-[5px] " +
+    (center ? "my-auto w-[88%] max-w-[345px] rounded-[32px] px-6 py-7 text-center" :
+      "mt-auto mb-0 w-full max-w-[433px] rounded-t-[32px] px-5 pt-2.5 pb-[max(24px,env(safe-area-inset-bottom))]")
+  }>
+    <div className={center ? "flex flex-col gap-3.5" : "flex flex-col gap-[18px]"}>
+      {center ? <>
+        {symbol}
+        <h2 className="text-glass-heading">{title}</h2>
+      </> : <>
+        <span aria-hidden className="mx-auto h-[5px] w-9 rounded-full bg-border-strong" />
+        <header className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-glass-heading">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-glass-body-sm text-fg-muted">{subtitle}</p>}
+          </div>
+          <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface" aria-label="Close" onClick={close}><Icon name="close" /></button>
+        </header>
+      </>}
+      {children}
+      {!symbol && <button type="button" className="min-h-11" onClick={close}>{center ? "Keep logging" : "Cancel"}</button>}
     </div>
   </dialog>;
 }

@@ -65,9 +65,12 @@ async function readPlan(gymId: GymId, memberId: MemberId): Promise<{ plan: Membe
 /** The active plan, its templates and today's plan day (WT-7); null when the gym hasn't assigned one. */
 export function useWorkoutOverview(gymId: GymId, memberId: MemberId, today: IsoDate | null): Query<WorkoutOverview | null> {
   return useQuery(today && `workout-overview:${memberId}:${today}`, async () => {
-    const read = await readPlan(gymId, memberId);
+    const { workouts } = await services();
+    const [read, { week, monday, plans }] = await Promise.all([
+      readPlan(gymId, memberId),
+      workouts.schedule(gymId),
+    ]);
     if (!read) return null;
-    const { week, monday, plans } = await (await services()).workouts.schedule(gymId);
     if (week || (monday && isoWeekday(today!) === 1)) {
       const weekday = isoWeekday(today!);
       const day = read.plan.days.find(d => d.id === (week ? week[weekday - 1] : monday));

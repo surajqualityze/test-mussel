@@ -10,11 +10,11 @@ type Input = LogSetsInput["exercises"][number]["sets"][number];
 export type Target = import("@/types/domain/workouts").SessionTarget;
 
 function Stepper({ label, value, update, step = 1, min = 1, max }: { label: string; value: number; update: (v: number) => void; step?: number; min?: number; max: number }) {
-  return <div className={panel + " flex flex-wrap items-center justify-between gap-1 p-3"}>
-    <label className="w-full text-sm" htmlFor={label}>{label}</label>
-    <button type="button" className={pill} aria-label={"Decrease " + label} onClick={() => update(Math.max(min,value-step))}>−</button>
-    <input id={label} className="min-h-11 w-24 text-center text-2xl font-semibold" type="number" inputMode="decimal" min={min} max={max} step={step === 2.5 ? 0.25 : step} required value={Number.isNaN(value) ? "" : value} onChange={e => update(e.currentTarget.valueAsNumber)} />
-    <button type="button" className={pill} aria-label={"Increase " + label} onClick={() => update(Math.min(max,value+step))}>+</button>
+  return <div className={panel + " grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 p-3"}>
+    <label className="col-span-full text-sm" htmlFor={label}>{label}</label>
+    <button type="button" className="size-11 rounded-full border border-border bg-surface" aria-label={"Decrease " + label} onClick={() => update(Math.max(min,(Number.isFinite(value) ? value : min)-step))}>−</button>
+    <input id={label} className="min-h-11 w-full min-w-0 text-center text-[clamp(1.5rem,9vw,2.75rem)] leading-none font-semibold tracking-[-0.02em]" type="number" inputMode="decimal" min={min} max={max} step={step === 2.5 ? 0.25 : step} required value={Number.isNaN(value) ? "" : value} onChange={e => update(e.currentTarget.valueAsNumber)} />
+    <button type="button" className="size-11 rounded-full bg-fg text-bg" aria-label={"Increase " + label} onClick={() => update(Math.min(max,(Number.isFinite(value) ? value : min)+step))}>+</button>
   </div>;
 }
 
@@ -29,8 +29,7 @@ export function SetSheet({ exercise, target, number, existing, close, save, busy
   const [rpe, setRpe] = useState(existing?.rpe ?? null);
   const [warm, setWarm] = useState(existing?.isWarmup ?? false);
   const [id] = useState(() => existing?.clientId ?? crypto.randomUUID() as ClientId);
-  return <Overlay title="Log set" close={close}>
-    <p>{exercise.name} · Set {number}</p>
+  return <Overlay title="Log set" subtitle={exercise.name + " · Set " + number} close={close}>
     <form className="grid gap-3" onSubmit={event => {
       event.preventDefault();
       save({ clientId: id, setNumber: number, weightKg: weighted ? weight : null, reps: timed ? null : reps, durationSeconds: timed ? reps : null, distanceM: exercise.trackingType === "distance_time" ? meters : null, rpe, isWarmup: warm, completed: true });

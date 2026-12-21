@@ -18,7 +18,7 @@ import { Arrow, Icon, Overlay, panel, pill, primary } from "./TrainingUI";
 import { NoPlan, TodayHero } from "./TodayHero";
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-const title = "text-xl font-semibold";
+const title = "text-glass-section";
 const action = pill + " grid min-h-[52px] flex-1 place-items-center px-2 text-center";
 
 export function WorkoutScreen({ editing = false }: { editing?: boolean }) {
@@ -128,7 +128,7 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
       </section>
       <Link className={action} href="/app/library">Exercise library</Link>
     </>}
-    {picker !== null && <Overlay glass title={days[picker]!} close={() => pick(null)}>
+    {picker !== null && <Overlay title={days[picker]!} close={() => pick(null)}>
       <p>Now · {options.find(d => d.id === week[picker])?.label ?? "Rest day"}</p>
       <p className="text-glass-overline uppercase">Gym workouts</p>
       {[...options.map(d => d.id), null].map(id => <button key={id ?? "rest"} className={panel + " flex items-center gap-3"} onClick={() => {
@@ -136,7 +136,7 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
         pick(null);
       }}><Icon name="dumbbell" />{details(id)}</button>)}
     </Overlay>}
-    {plans && <Overlay glass title="Training plans" close={() => showPlans(false)}>
+    {plans && <Overlay title="Training plans" close={() => showPlans(false)}>
       <p>Choose a plan to see its suggested week. Your history and records stay.</p>
       {error && <p role="alert">{error}</p>}
       {overview.plans.map(option => <button type="button" key={option.id} className={panel+" text-left"} disabled={busy} onClick={async () => {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { finish, saveSets } from "@/features/workout/data";
+import { readTimer, rememberTimer, resumeTimer } from "@/features/workout/timer";
 import { setLabel } from "@/features/workout/history";
 import type { WorkoutSession, Exercise } from "@/types/domain/workouts";
 import type { ClientId } from "@/types/primitives";
@@ -23,27 +24,34 @@ type Mode = "pause" | "finish" | "targets" | "log" | "options" | "add" | "replac
 
 function Logger({ data, workout, done }: { data: TrainingData; workout: WorkoutSession; done: (w: WorkoutSession) => void }) {
   const template = data.templates.find(t => t.id === workout.templateId);
-  const [mode, change] = useState<Mode>(null);
+  const [saved] = useState(() => readTimer(workout.id));
+  const [mode, change] = useState<Mode>(saved.paused === null ? null : "pause");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState("");
   const [index, select] = useState(0);
   const [number, pick] = useState(1);
   const [now, tick] = useState(() => Date.now());
-  const [paused, pause] = useState<number | null>(null);
-  const [offset, adjust] = useState(0);
-  const [rest, until] = useState(0);
+  const [paused, pause] = useState(saved.paused);
+  const [offset, adjust] = useState(saved.offset);
+  const [rest, until] = useState(saved.rest);
   useEffect(() => {
+    rememberTimer(workout.id, { paused, offset, rest });
+  }, [workout.id, paused, offset, rest]);
+  useEffect(() => {
+    if (paused !== null) return;
     const handle = setInterval(() => tick(Date.now()), 1000);
     return () => clearInterval(handle);
-  }, []);
+  }, [paused]);
   const elapsed = timer(Math.max(0,Math.floor(((paused ?? now) - Date.parse(workout.startedAt) - offset) / 1000)));
   const remaining = Math.max(0,Math.ceil((rest - (paused ?? now))/1000));
   function open(next: Mode) { setError(""); change(next); }
   function close() {
     if (paused !== null) {
-      adjust(offset + now - paused);
-      if (rest) until(rest + now - paused);
+      const resumed = resumeTimer(paused, rest, offset);
+      tick(resumed.now);
+      adjust(resumed.offset);
+      until(resumed.rest);
       pause(null);
     }
     open(null);
@@ -86,7 +94,7 @@ function Logger({ data, workout, done }: { data: TrainingData; workout: WorkoutS
     <div className="flex items-center justify-between gap-1">
       <Link href="/app/workout" aria-label="Minimize workout" className={roundButton}><Icon name="down" /></Link>
       <div className="min-w-0 flex-1 text-center"><h1 className="text-sm">{template?.name ?? "Free workout"}</h1><span className="text-2xl font-medium tabular-nums">{elapsed}</span></div>
-      <button aria-label="Pause workout" className={roundButton} onClick={() => { pause(now); open("pause"); }}><Icon name="pause" /></button>
+      <button aria-label="Pause workout" className={roundButton} onClick={() => { pause(Date.now()); open("pause"); }}><Icon name="pause" /></button>
       <button className={primary + " pl-3"} onClick={() => open("finish")}>Finish <Arrow /></button>
     </div>
     {error && !mode && <p role="alert">{error}</p>}
@@ -96,7 +104,7 @@ function Logger({ data, workout, done }: { data: TrainingData; workout: WorkoutS
     </div> : <div className={panel + " text-center"}><h2>Your workout, your way</h2><p className="mt-3 text-sm">The timer is running. Add exercises one at a time, in any order.</p></div>}
     {entries.map(({ log, exercise, previous, target, count, completed },i) => {
       const timed = exercise?.trackingType.includes("time");
-      return <section key={log.id} className={i === index ? panel + " rounded-[32px]" : panel + " bg-surface p-3"}>
+      return <section key={log.id} className={i === index ? "rounded-[32px] border border-border-selected bg-surface-glass p-4 shadow-glass-strong backdrop-blur-[20px]" : "rounded-[20px] border border-border bg-surface p-3 backdrop-blur-[20px]"}>
         <div className="flex items-center gap-2">
           <button className="flex min-h-11 flex-1 items-center gap-3 text-left" aria-expanded={i === index} onClick={() => select(i === index ? -1 : i)}>
             {i !== index && <span className={roundButton + " size-8"}>{completed === count ? "✓" : i+1}</span>}
@@ -109,9 +117,9 @@ function Logger({ data, workout, done }: { data: TrainingData; workout: WorkoutS
           <div className="my-3 grid grid-cols-[10%_32%_21%_21%_16%] text-xs text-fg-muted uppercase"><span>Set</span><span>Previous</span><span>{timed ? "m" : "kg"}</span><span>{timed ? "sec" : "reps"}</span></div>
           {Array.from({length:count},(_,n) => {
             const set = log.sets[n];
-            return <button key={n} disabled={n > log.sets.length} aria-label={(set ? "Edit" : "Log") + " set " + (n+1)} onClick={() => {pick(n+1);open("log");}} className="mb-2 grid min-h-12 w-full grid-cols-[10%_32%_21%_21%_16%] items-center rounded-2xl border border-border bg-surface text-left text-sm disabled:opacity-50">
+            return <button key={n} disabled={n > log.sets.length} aria-label={(set ? "Edit" : "Log") + " set " + (n+1)} onClick={() => {pick(n+1);open("log");}} className="mb-2 grid min-h-12 w-full grid-cols-[10%_32%_21%_21%_16%] items-center rounded-[20px] border border-border bg-surface-raised px-1 text-left text-glass-body disabled:opacity-50">
               <span>{n+1}</span><span className="text-xs text-fg-muted">{setLabel(previous?.[n])}</span><span>{timed ? set?.distanceM ?? "—" : exercise.trackingType === "weight_reps" ? set?.weightKg ?? target.weight : "—"}</span><span>{set?.durationSeconds ?? set?.reps ?? target.reps}</span>
-              <span className={roundButton + " h-10 w-full rounded-xl " + (set?.completedAt ? "bg-fg" : "")}><Icon name={set?.completedAt ? "check" : "pending"} size={16} /></span>
+              <span className={"grid h-10 w-full place-items-center rounded-xl border border-border " + (set?.completedAt ? "bg-fg" : "bg-surface")}><Icon name={set?.completedAt ? "check" : "pending"} size={16} /></span>
             </button>;
           })}
           {count < 50 && <button className="min-h-11 w-full rounded-full border border-dashed border-border text-sm" onClick={() => update({target:{...target,count:count+1}})}>+ Add set</button>}
@@ -119,19 +127,19 @@ function Logger({ data, workout, done }: { data: TrainingData; workout: WorkoutS
       </section>;
     })}
     <button className={pill + " min-h-14 border-dashed"} onClick={() => open("add")}>+ Add exercise</button>
-    {remaining > 0 && <div className={panel + " sticky bottom-32 z-10 flex flex-wrap items-center justify-between gap-1 px-2"}>
+    {remaining > 0 && <div className={panel + " sticky bottom-[calc(max(env(safe-area-inset-bottom),2.75rem)+5rem)] z-10 flex flex-wrap items-center justify-between gap-1 px-2"}>
       <span>Rest <strong className="tabular-nums">{timer(remaining)}</strong></span>
       <button className={pill + " px-2"} onClick={() => until(rest-15000)}>−15</button><button className={pill + " px-2"} onClick={() => until(rest+15000)}>+15</button><button className={pill + " bg-fg px-3 text-bg"} onClick={() => until(0)}>Skip</button>
     </div>}
-    {mode === "pause" && <Overlay center title="Workout paused" close={close}>
-      <p className="text-4xl">{elapsed}</p><p>Timer stopped. Your logged sets are saved. After six hours of inactivity the workout closes automatically.</p>
-      <button className={primary} onClick={close}>Resume <Arrow /></button><button className={pill} onClick={() => open("finish")}>Finish workout</button>
+    {mode === "pause" && <Overlay center symbol={<span className="mx-auto grid size-11 place-items-center rounded-full bg-fg"><Icon name="paused" /></span>} title="Workout paused" close={close}>
+      <p className="text-4xl leading-none font-semibold tracking-[-0.02em] tabular-nums">{elapsed}</p><p>Timer stopped. Your logged sets are saved. After six hours of inactivity the workout closes automatically.</p>
+      <button className={primary} onClick={close}>Resume <Arrow /></button><button className={pill + " min-h-14"} onClick={() => open("finish")}>Finish workout</button>
     </Overlay>}
     {mode === "finish" && <Overlay center title="Finish workout?" close={close}>
       <p>Any sets you haven’t logged are skipped. With no working sets, Finish saves the workout as abandoned instead.</p>
       <textarea className={panel} aria-label="Note" placeholder="Add a note (optional)" maxLength={1000} value={notes} onChange={e => setNotes(e.target.value)} />
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy} className={primary} onClick={async () => { setBusy(true); const result = await finish(workout,notes); setBusy(false); if (result.ok) done(result.data); else setError(result.message); }}>Finish &amp; save <Arrow /></button>
+      <button disabled={busy} className={primary} onClick={async () => { setBusy(true); const result = await finish(workout,notes); setBusy(false); if (result.ok) { rememberTimer(workout.id, null); done(result.data); } else setError(result.message); }}>Finish &amp; save <Arrow /></button>
     </Overlay>}
     {mode === "log" && current?.exercise && <SetSheet exercise={current.exercise} target={current.target} number={number} existing={current.log.sets[number-1]} busy={busy} error={error} close={close} save={async set => {
       setBusy(true);

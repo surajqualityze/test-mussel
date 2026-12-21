@@ -240,12 +240,16 @@ test("log, pause, resume after reload, finish and review a workout", async ({ pa
   }
   await page.setViewportSize({width:320,height:640});
   await main.getByRole("button",{name:"Pause workout"}).click();
+  await expect(modal).toHaveAccessibleName("Workout paused");
+  await page.reload();
+  await expect(modal).toHaveAccessibleName("Workout paused");
   await modal.getByRole("button",{name:"Resume"}).click();
   await main.getByRole("button",{name:"Log set 1",exact:true}).click();
   await modal.getByLabel("Weight (kg)",{exact:true}).fill("20");
   await modal.getByLabel("Reps",{exact:true}).fill("10");
   await modal.getByRole("button",{name:"Log set"}).click();
   await main.getByRole("button",{name:"+15",exact:true}).click();
+  await page.reload();
   await main.getByRole("button",{name:"Skip",exact:true}).click();
   await page.reload();
   await expect(main.getByText("1 of 15 sets")).toBeVisible();
@@ -332,6 +336,9 @@ test("customizing a day keeps the plan intact and starts only the selected exerc
   const button = (name:string) => page.getByRole("button",{name,exact:true});
   await button("Customize").click();
   await button("Remove Goblet Squat").click();
+  await button("Add exercise").click();
+  await button("Back to review").click();
+  await expect(button("Remove Goblet Squat")).toHaveCount(0);
   await button("Move Lat Pulldown up or down").press("ArrowUp");
   await button("Start workout").click();
   await expect(page.getByRole("button",{expanded:true,name:/Lat Pulldown/})).toBeVisible();

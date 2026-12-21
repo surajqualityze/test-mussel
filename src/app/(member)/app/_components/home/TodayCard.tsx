@@ -51,7 +51,7 @@ export function TodayCard({ overview }: { overview: Query<WorkoutOverview | null
                   <ArrowRight className="size-5" strokeWidth={1.75} />
                 </span>
               </Link>
-              {choosing && data && <Overlay glass title="Choose Another Workout" close={() => setChoosing(false)}>
+              {choosing && data && <Overlay title="Choose Another Workout" close={() => setChoosing(false)}>
                 <p className="text-glass-body-sm text-fg-muted">Train anything, any day. Your weekly schedule stays the same.</p>
                 {day && <>
                   <p className={overline}>Today’s suggested workout · optional</p>

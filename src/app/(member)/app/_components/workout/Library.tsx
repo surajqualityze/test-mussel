@@ -66,7 +66,8 @@ function Picker({data,gym,member,custom}: {data:TrainingData; gym:GymId; member:
   return <>
     <div className="mb-3 flex items-center gap-3">
       {custom && review ? <button aria-label="Discard changes" className={roundButton} onClick={custom.cancel}><AccountIcon name="back" /></button> : review ? <button className={roundButton} aria-label="Back to library" onClick={() => show(false)}><AccountIcon name="back" /></button> :
-        <Link className={roundButton} href={custom ? "/app/workout/day/" + custom.view.day.id : data.active ? "/app/workout/active" : "/app/workout"} aria-label="Back to workouts"><AccountIcon name="back" /></Link>}
+        custom ? <button className={roundButton} aria-label="Back to review" onClick={() => show(true)}><AccountIcon name="back" /></button> :
+        <Link className={roundButton} href={data.active ? "/app/workout/active" : "/app/workout"} aria-label="Back to workouts"><AccountIcon name="back" /></Link>}
       <h1 className="text-lg font-semibold">{review ? "Review workout" : data.active ? "Add to this workout" : "Exercise library"}</h1>
     </div>
     {review ? <>
