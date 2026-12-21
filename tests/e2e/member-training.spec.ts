@@ -52,4 +52,15 @@ test("request, withdraw and inspect personal training sessions and packages", as
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     }
   }
+  await click("Use it on Mondays");
+  await expect(main.getByText("Added to Mondays")).toBeVisible();
+  await link("View workouts");
+  await expect(main.getByRole("link",{name:/Mon Full Body B/})).toBeVisible();
+  await click("Change Plan");
+  await page.getByRole("dialog").getByRole("button",{name:/^Full Body B/}).click();
+  await expect(main.getByRole("heading",{name:"Full Body B",level:3})).toBeVisible();
+  await page.reload();
+  await click("Change Plan");
+  await page.getByRole("dialog").getByRole("button",{name:/Beginner full body/}).click();
+  await expect(main.getByRole("heading",{name:"Beginner full body",level:3})).toBeVisible();
 });

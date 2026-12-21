@@ -26,7 +26,7 @@ import { findMember } from "./members";
 
 export type DemoWorkoutsService = Pick<
   WorkoutsService,
-  "exercises" | "exercise" | "templates" | "schedule" | "saveSchedule" | "activePlan" | "startWorkout" | "logSets" | "completeWorkout" | "abandonWorkout" | "history" | "workout" | "currentWorkout"
+  "exercises" | "exercise" | "templates" | "schedule" | "choosePlan" | "saveSchedule" | "activePlan" | "startWorkout" | "logSets" | "completeWorkout" | "abandonWorkout" | "history" | "workout" | "currentWorkout"
 >;
 
 /** The contract's shape: the stored activity time stays inside the demo. */
@@ -130,10 +130,24 @@ export function createMockWorkoutsService(rt: Runtime): DemoWorkoutsService {
     async schedule(gymId) {
       const { a, memberId } = await trainee(gymId);
       const data = rt.data();
-      const week = data.users.find(u => u.id === a.user.id && u.memberId === memberId)?.schedule;
-      const plan = data.workoutPlans.find(p => p.memberId === memberId && p.isActive);
-      if (!plan || !week || week.some(id => id && !plan.days.some(day => day.id === id))) return null;
-      return copy(week);
+      const user = data.users.find(u => u.id === a.user.id && u.memberId === memberId);
+      const plans = data.workoutPlans.filter(p => p.memberId === memberId && p.gymId === gymId && (!p.endsOn || p.endsOn >= a.today) && (p.isActive || p.startsOn <= a.today));
+      const plan = plans.find(p => p.isActive);
+      const week = user?.schedule;
+      const monday = plan?.days.find(day => day.id === user?.monday)?.id ?? null;
+      const valid = plan && week && !week.some(id => id && !plan.days.some(day => day.id === id));
+      return copy({plans, monday, week:valid ? week : null});
+    },
+
+    async choosePlan(gymId,id) {
+      const { a, memberId } = await trainee(gymId);
+      return rt.write(d => {
+        rt.sameGym(d,gymId);
+        const plans = d.workoutPlans.filter(p => p.memberId === memberId && p.gymId === gymId);
+        const selected = plans.find(p => p.id === id);
+        if (!selected || selected.startsOn > a.today || (selected.endsOn && selected.endsOn < a.today)) fail("NOT_FOUND");
+        for (const plan of plans) plan.isActive = plan.id === id;
+      });
     },
 
     async saveSchedule(gymId, input) {
@@ -144,6 +158,7 @@ export function createMockWorkoutsService(rt: Runtime): DemoWorkoutsService {
         const user = d.users.find(u => u.id === a.user.id && u.memberId === memberId);
         const plan = d.workoutPlans.find(p => p.memberId === memberId && p.isActive);
         if (!user || !plan) fail("FORBIDDEN");
+        delete user.monday;
         if (!week) delete user.schedule;
         else {
           if (week.some(id => id && !plan.days.some(day => day.id === id))) fail("VALIDATION");

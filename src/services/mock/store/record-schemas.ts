@@ -130,6 +130,7 @@ export const userSchema = z.strictObject({
   feedback: z.array(z.strictObject({ category: text, message: text, rating: z.number().int().min(1).max(5).nullable(), attachment: z.string().max(700000).regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/).nullable(), at: isoInstant })).optional(),
   notificationReads: z.record(z.guid(), isoInstant).optional(),
   seenAwards: z.array(z.guid()).max(6).optional(),
+  monday: id<"WorkoutPlanDayId">().optional(),
   schedule: z.array(id<"WorkoutPlanDayId">().nullable()).length(7).optional(),
   training: trainingRecord.optional(),
   metrics: z.array(metricRecord).optional(),

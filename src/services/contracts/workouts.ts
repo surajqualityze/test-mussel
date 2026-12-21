@@ -103,7 +103,8 @@ export interface WorkoutsService {
   toggleFavorite(gymId: GymId, exerciseId: ExerciseId): Promise<{ isFavorite: boolean }>;
   templates(gymId: GymId): Promise<WorkoutTemplate[]>;
   assignPlan(gymId: GymId, input: AssignWorkoutPlanInput): Promise<MemberWorkoutPlan>;
-  schedule(gymId: GymId): Promise<TrainingWeek | null>;
+  schedule(gymId: GymId): Promise<{week: TrainingWeek | null; monday: TrainingWeek[number]; plans: MemberWorkoutPlan[]}>;
+  choosePlan(gymId: GymId, id: MemberWorkoutPlan["id"]): Promise<void>;
   saveSchedule(gymId: GymId, week: TrainingWeek | null): Promise<void>;
   activePlan(gymId: GymId, memberId: MemberId): Promise<MemberWorkoutPlan | null>;
   startWorkout(gymId: GymId, input: StartWorkoutInput): Promise<WorkoutSession>;

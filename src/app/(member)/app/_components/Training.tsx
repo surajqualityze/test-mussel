@@ -259,13 +259,22 @@ function TrainingPages({gym,member,minute}:{gym:GymId;member:MemberId;minute:str
       </Overlay>}{my}
     </>,path(open(booking)?"trainer":"history"));
   }
-  if(page==="recommendation")return screen("Recommendation",<>
-    <div className={card}><Photo coach="kavya" /><p>Kavya suggests Full Body B for your next workout.</p></div>
-    <p>Your assigned plan stays in place. This recommendation uses no personal training credits.</p>
-    {d.recommendation ? <><p role="status">{d.recommendation==="declined"?"Declined":"Saved · Full Body B"}</p><Link className={solid} href="/app/workout">View workouts</Link></> :
-      <><button disabled={busy} className={solid} onClick={()=>act({type:"recommendation",value:"accepted"})}>Accept recommendation</button>
-      <button className={soft} onClick={()=>act({type:"recommendation",value:"saved"})}>Save for later</button>
-      <button className={soft} onClick={()=>act({type:"recommendation",value:"declined"})}>Decline</button></>}
+  if(page==="recommendation" && d.active) return screen("Recommendation",d.recommendation ? <>
+    <div className="mt-16 grid size-[72px] place-items-center rounded-full border border-border bg-surface-glass">
+      <Image alt="" width={28} height={28} src="/images/member/training/accepted.svg" />
+    </div>
+    <h2 role="status" className="text-glass-title">{d.recommendation==="declined"?"Declined":d.recommendation==="accepted"?"Added to Mondays":"Added to my library"}</h2>
+    <p>Your gym plan stays in place. {d.recommendation==="accepted"?"Full Body B is your Monday suggestion. You can change it in your schedule.":d.recommendation==="saved"?"You can select Full Body B from Change Plan in Workouts.":"Your schedule hasn’t changed."}</p>
+    <Details rows={[["Suggested by","Kavya Rao"],["PT sessions used","None"]]} />
+    <Link className={solid} href={path("trainer")}>Back to My trainer</Link>
+    <Link className={soft} href="/app/workout">View workouts</Link>
+  </> : <>
+    <div className={card}><div className="mb-3 flex items-center gap-3"><Photo coach="kavya" /><p>Kavya Rao</p></div><p className="text-glass-body">Try Full Body B for your Monday workout.</p></div>
+    <div className={card}><p className="text-glass-overline uppercase">Kavya suggests</p><h2>Full Body B</h2></div>
+    <p className={card}>Your assigned plan stays in place. This recommendation uses no personal training credits.</p>
+    <button disabled={busy} className={solid} onClick={()=>act({type:"recommendation",value:"accepted"})}>Use it on Mondays</button>
+    <button disabled={busy} className={soft} onClick={()=>act({type:"recommendation",value:"saved"})}>Add to my library only</button>
+    <button disabled={busy} className={soft} onClick={()=>act({type:"recommendation",value:"declined"})}>Decline</button>
   </>,path("trainer"));
   return screen("Personal training",<><p>This selection is no longer available.</p>{my}</>);
 }

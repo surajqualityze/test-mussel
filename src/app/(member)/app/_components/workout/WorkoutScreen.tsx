@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useGate } from "@/features/auth/components/SessionGate";
 import { useGymClock } from "@/features/member/data";
 import { formatDay } from "@/features/member/home-model";
-import { saveSchedule, useCurrentWorkout, useWorkoutOverview, type WorkoutOverview } from "@/features/workout/data";
+import { choosePlan, saveSchedule, useCurrentWorkout, useWorkoutOverview, type WorkoutOverview } from "@/features/workout/data";
 import { isWeekdaySchedule, minutesLabel, orderedDays } from "@/features/workout/model";
 import { addDays, isoWeekday, isoWeekStart } from "@/lib/iso-date";
 import type { GymId, IsoDate, IsoInstant, MemberId } from "@/types/primitives";
@@ -57,7 +57,7 @@ function projectWeek(overview: WorkoutOverview, index: number) {
   const plan = orderedDays(overview.plan);
   const current = overview.today;
   const offset = current?.kind === "day" ? plan.findIndex(d => d.id === current.day.id) : 0;
-  return days.map((_, i) => isWeekdaySchedule(overview.plan)
+  return days.map((_, i) => i === 0 && overview.monday ? overview.monday : isWeekdaySchedule(overview.plan)
     ? plan.find(d => d.weekday === i + 1)?.id ?? null
     : plan[(offset + i - index + 7 * plan.length) % plan.length]?.id ?? null);
 }
@@ -67,6 +67,7 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
   const index = isoWeekday(today) - 1;
   const start = isoWeekStart(today);
   const { plan, templates } = overview;
+  const owner = useGate()?.session.userId;
   const [draft, setDraft] = useState(() => projectWeek(overview, index));
   const week = editing ? draft : projectWeek(overview, index);
   const [picker, pick] = useState<number | null>(null);
@@ -100,7 +101,7 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
         <div className="flex items-center justify-between gap-2"><h3 className="text-lg font-semibold">{plan.name}</h3><span className="rounded-full bg-fg px-2.5 py-1 text-xs text-bg">Selected</span></div>
         <p className="text-glass-body">{overview.week || isWeekdaySchedule(plan) ? summary : "Days rotate as you complete workouts"}</p>
         <p className="text-[13px] text-fg-muted">Gym · {options.map(d => d.label).join(" · ")}</p>
-        <div className="flex gap-2"><button className={action} onClick={() => showPlans(true)}>View Plan</button><Link className={action} href="/app/schedule">Edit My Schedule</Link></div>
+        <div className="flex gap-2"><button className={action} onClick={() => showPlans(true)}>{overview.plans.length > 1 ? "Change Plan" : "View Plan"}</button><Link className={action} href="/app/schedule">Edit My Schedule</Link></div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between"><h2 className={title}>My Weekly Schedule</h2><Link href="/app/schedule" className="grid min-h-11 place-items-center text-glass-body underline">Edit My Schedule</Link></div>
       <p className="text-glass-body text-fg-muted">{formatDay(start,{weekday:"short",day:"numeric"})} – {formatDay(addDays(start,6),{weekday:"short",day:"numeric",month:"short"})}. Tap any day to see its workout. {overview.week || isWeekdaySchedule(plan) ? "You can train anything, any day." : "Preview assumes you train daily."}</p>
@@ -113,7 +114,7 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
         <Link className={row} href={id ? "/app/workout/day/" + id : "/app/library"}>{body}</Link>}</li>;
     })}</ol>
     {editing ? <>
-      {overview.week && <button className={pill} disabled={busy} onClick={() => save(null)}>Restore gym schedule</button>}
+      {(overview.week || overview.monday) && <button className={pill} disabled={busy} onClick={() => save(null)}>Restore gym schedule</button>}
       <div className="sticky bottom-[calc(7rem+env(safe-area-inset-bottom))] z-10 rounded-[36px] border border-border bg-surface-glass p-2 backdrop-blur-[28px]">
         {error && <p role="alert" className="p-2">{error}</p>}
         <button disabled={busy} className={primary + " w-full"} onClick={() => save(week)}>{busy ? "Saving…" : "Save Schedule"}<Arrow /></button>
@@ -122,12 +123,12 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
       <TodayHero overview={overview} />
       <section aria-label={plan.name} className={panel + " space-y-2"}>
         <h2 className={title}>{plan.name}</h2>
-        <p className="text-glass-body text-fg-muted">Assigned by your gym · since {formatDay(plan.startsOn, { day:"numeric", month:"short" })}</p>
+        <p className="text-glass-body text-fg-muted">{plan.assignedBy === owner ? "My plan" : "Assigned by your gym"} · since {formatDay(plan.startsOn, { day:"numeric", month:"short" })}</p>
         {options.map(d => <Link className="flex min-h-14 items-center gap-3" aria-current={overview.today?.kind === "day" && overview.today.day.id === d.id ? "step" : undefined} key={d.id} href={"/app/workout/day/" + d.id}>{details(d.id)}<AccountIcon name="chevron" /></Link>)}
       </section>
       <Link className={action} href="/app/library">Exercise library</Link>
     </>}
-    {picker !== null && <Overlay title={days[picker]!} close={() => pick(null)}>
+    {picker !== null && <Overlay glass title={days[picker]!} close={() => pick(null)}>
       <p>Now · {options.find(d => d.id === week[picker])?.label ?? "Rest day"}</p>
       <p className="text-glass-overline uppercase">Gym workouts</p>
       {[...options.map(d => d.id), null].map(id => <button key={id ?? "rest"} className={panel + " flex items-center gap-3"} onClick={() => {
@@ -135,9 +136,20 @@ function Planner({ overview, today, gymId, editing }: { overview: WorkoutOvervie
         pick(null);
       }}><Icon name="dumbbell" />{details(id)}</button>)}
     </Overlay>}
-    {plans && <Overlay title="Training plans" close={() => showPlans(false)}>
-      <p>Your gym has assigned one plan. Adjust any day without changing your history.</p>
-      <Link className={panel} href="/app/schedule">{plan.name} · Current<br />{options.map(d => d.label).join(", ")}</Link>
+    {plans && <Overlay glass title="Training plans" close={() => showPlans(false)}>
+      <p>Choose a plan to see its suggested week. Your history and records stay.</p>
+      {error && <p role="alert">{error}</p>}
+      {overview.plans.map(option => <button type="button" key={option.id} className={panel+" text-left"} disabled={busy} onClick={async () => {
+        if (option.isActive) { router.push("/app/schedule"); return; }
+        setBusy(true);
+        const result = await choosePlan(gymId, option.id);
+        setBusy(false);
+        if (result.ok) showPlans(false);
+        else setError(result.message);
+      }}>
+        <span className="text-lg font-semibold">{option.name}</span>{option.isActive && " · Current"}
+        <span className="mt-2 block text-glass-body">{option.days.map(d => d.label).join(", ")}</span>
+      </button>)}
     </Overlay>}
   </>;
 }

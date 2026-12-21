@@ -24,6 +24,8 @@ export interface WorkoutOverview {
   plan: MemberWorkoutPlan;
   /** The plan's templates by id (one per day). */
   templates: ReadonlyMap<string, WorkoutTemplate>;
+  plans: MemberWorkoutPlan[];
+  monday: TrainingWeek[number];
   week: TrainingWeek | null;
   today: TodayPlan | null;
 }
@@ -65,15 +67,15 @@ export function useWorkoutOverview(gymId: GymId, memberId: MemberId, today: IsoD
   return useQuery(today && `workout-overview:${memberId}:${today}`, async () => {
     const read = await readPlan(gymId, memberId);
     if (!read) return null;
-    const week = await (await services()).workouts.schedule(gymId);
-    if (week) {
+    const { week, monday, plans } = await (await services()).workouts.schedule(gymId);
+    if (week || (monday && isoWeekday(today!) === 1)) {
       const weekday = isoWeekday(today!);
-      const day = read.plan.days.find(d => d.id === week[weekday - 1]);
+      const day = read.plan.days.find(d => d.id === (week ? week[weekday - 1] : monday));
       const selected: TodayPlan = day ? { kind: "day", day: { ...day, weekday }, schedule: "weekday" } : { kind: "rest" };
-      return { ...read, week, today: selected };
+      return { ...read, week, monday, plans, today: selected };
     }
     const history = await recentHistory(gymId, memberId, new Set(read.plan.days.map((d) => d.id)));
-    return { ...read, week, today: todayPlanDay(read.plan, history, today!) };
+    return { ...read, week, monday, plans, today: todayPlanDay(read.plan, history, today!) };
   });
 }
 
@@ -177,4 +179,8 @@ export function addSelection(gymId: GymId, memberId: MemberId, active: WorkoutSe
 
 export function saveSchedule(gymId: GymId, week: TrainingWeek | null) {
   return toActionResult(async () => (await services()).workouts.saveSchedule(gymId, week), "mock");
+}
+
+export function choosePlan(gymId: GymId, id: MemberWorkoutPlan["id"]) {
+  return toActionResult(async () => (await services()).workouts.choosePlan(gymId,id), "mock");
 }

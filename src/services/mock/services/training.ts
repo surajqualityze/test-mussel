@@ -1,5 +1,5 @@
 import { trainingAction, type TrainingRecord, type TrainingService, type Offer, type Booking } from "@/services/contracts/training";
-import type { GymId, IsoDate, IsoInstant } from "@/types/primitives";
+import type { GymId, IsoDate, IsoInstant, WorkoutPlanDayId, WorkoutPlanId } from "@/types/primitives";
 import { addDays } from "@/lib/iso-date";
 import { endDateForMonths, zonedInstant } from "../rules/calendar";
 import { fail } from "../rules/fail";
@@ -109,6 +109,20 @@ export function createTraining(rt:Runtime):TrainingService {
           } else if(input.type==="privacy") state.privacy=input.value;
           else {
             if(state.recommendation)fail("VALIDATION");
+            if (input.value !== "declined") {
+              const plan = d.workoutPlans.find(p => p.memberId === owner.memberId && p.gymId === gym && p.isActive);
+              const suggested = plan?.days.find(day => day.label === "Full Body B");
+              if (!suggested || !plan) fail("NOT_FOUND");
+              d.workoutPlans.push({
+                id:rt.newId() as WorkoutPlanId, memberId:plan.memberId, gymId:gym, assignedBy:owner.id,
+                isActive:false, name:"Full Body B", startsOn:a.today, endsOn:null,
+                days:[{...suggested, id:rt.newId() as WorkoutPlanDayId, dayIndex:1, weekday:1}],
+              });
+              if (input.value === "accepted") {
+                if (owner.schedule) owner.schedule[0] = suggested.id;
+                else owner.monday = suggested.id;
+              }
+            }
             state.recommendation=input.value;
           }
         }

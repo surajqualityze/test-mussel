@@ -23,6 +23,7 @@ export interface UserRecord {
   feedback?: { category: string; message: string; rating: number | null; attachment: string | null; at: IsoInstant }[];
   notificationReads?: Record<string, IsoInstant>;
   seenAwards?: string[];
+  monday?: import("@/types/primitives").WorkoutPlanDayId;
   schedule?: import("@/services/contracts/workouts").TrainingWeek;
   training?: import("@/services/contracts/training").TrainingRecord;
   metrics?: import("@/types/domain/progress").BodyMetric[];
