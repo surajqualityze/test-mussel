@@ -29,15 +29,15 @@ const time=(s:string)=>formatTime(s,"Asia/Kolkata");
 const dayOf=(s:string)=>new Date(Date.parse(s)+19800000).toISOString().slice(0,10) as IsoDate;
 const when=(s:string)=>formatDay(dayOf(s))+", "+time(s);
 const open=(b:Booking)=>b.status==="Confirmed" || b.status==="Pending";
-const rules=<div className={card+" divide-y divide-border text-sm"}>
-  {["Book up to 14 days ahead, at least 12 hours before.","Your trainer confirms each request.","Cancel 12 hours or more before · No session used","Cancel later or miss a confirmed session · 1 session used","Trainer cancels · No session used"].map(text=><p className="py-3" key={text}>{text}</p>)}
+const rules=<div className="divide-y divide-border rounded-[20px] border border-border-strong bg-surface px-4 py-2 text-glass-body-sm backdrop-blur-[12px]">
+  {["Book up to 14 days ahead, at least 12 hours before.","Your trainer confirms each request.","Cancel 12 hours or more before · No session used","Cancel later or miss a confirmed session · 1 session used","Trainer cancels · No session used"].map(text=><p className="py-2.5" key={text}>{text}</p>)}
 </div>;
 
 function Photo({coach,size=52}:{coach:Coach;size?:number}) {
   return process.env.NODE_ENV==="development"?<Image alt="" src={"/local-member-photo/"+coach} width={size} height={size} unoptimized className="shrink-0 rounded-[18px] object-cover" style={{width:size,height:size}} />:null;
 }
 function Details({rows}:{rows:[string,ReactNode][]}) {
-  return <dl className={card+" divide-y divide-border"}>{rows.map(([label,value])=><div key={label} className="flex justify-between gap-4 py-3 text-sm">
+  return <dl className={card+" divide-y divide-border"}>{rows.map(([label,value])=><div key={label} className="flex justify-between gap-4 py-2 text-glass-body-sm">
     <dt className="text-fg-muted">{label}</dt><dd className="text-right wrap-anywhere">{value}</dd>
   </div>)}</dl>;
 }
@@ -61,14 +61,16 @@ function Trainers({all=false}:{all?:boolean}) {
   </>;
 }
 
-function PackageCard({data}:{data:TrainingView}) {
-  return <Link href={path("package")} className={card+" space-y-3"}>
+function PackageCard({data, detail=false}:{data:TrainingView; detail?:boolean}) {
+  const content = <>
     <div className="flex justify-between"><span>Strength · Single 24</span><span className="text-sm">{data.expires<dayOf(data.now)?"Expired":data.remaining?"Active":"No sessions left"}</span></div>
     <p className="text-xs">PT-0142 · Kavya Rao</p>
     <p><strong className="text-3xl font-normal">{data.remaining}</strong> of 24 sessions left</p>
     <div className="h-2 overflow-hidden rounded-full bg-surface-glass"><div className="h-full rounded-full bg-fg" style={{width:100*(24-data.remaining)/24+"%"}} /></div>
     <p className="text-sm">Valid until {formatDay(data.expires,{year:"numeric",month:"short",day:"numeric"})}</p>
-  </Link>;
+  </>;
+  return detail ? <div className={card+" space-y-3"}>{content}</div> :
+    <Link href={path("package")} className={card+" space-y-3"}>{content}</Link>;
 }
 
 function Sessions({items}:{items:Booking[]}) {
@@ -118,7 +120,8 @@ function TrainingPages({gym,member,minute}:{gym:GymId;member:MemberId;minute:str
   const booking=d.bookings.find(b=>b.id===query.get("id"));
   const selected=d.slots.find(s=>s.start===query.get("start"));
   const dates=[...new Set(d.slots.map(s=>dayOf(s.start)))];
-  const date=day??dayOf(d.slots.find(s=>s.available)?.start??d.slots[0].start);
+  const firstAvailable = d.slots.find(s => s.available);
+  const date = day ?? dayOf(firstAvailable?.start ?? d.now);
   async function act(action:TrainingAction,to?:string) {
     if(busy)return;
     lock(true);fail("");
@@ -210,7 +213,7 @@ function TrainingPages({gym,member,minute}:{gym:GymId;member:MemberId;minute:str
     </Overlay>}
   </>);
   if(page==="package")return screen("My PT package",<>
-    <PackageCard data={d} />
+    <PackageCard data={d} detail />
     <Details rows={[["Trainer","Kavya Rao"],["Purchased","24 sessions"],["Completed",past.filter(b=>b.status==="Completed").length],["Late cancellations",past.filter(b=>b.status==="Late cancellation").length],["Remaining",d.remaining],["Booked ahead",d.reserved+" confirmed · "+upcoming.filter(b=>b.status==="Pending").length+" waiting"],["Started",formatDay(d.started)],["Valid until",formatDay(d.expires)],["You paid","₹26,400 at reception"]]} />
     {valid && book}{waiting}{history}{packages}
   </>);
@@ -219,6 +222,7 @@ function TrainingPages({gym,member,minute}:{gym:GymId;member:MemberId;minute:str
     <div className="flex flex-wrap gap-2">{["All","Completed","Cancelled"].map(f=><button key={f} className={pill+" aria-pressed:bg-fg aria-pressed:text-bg"} aria-pressed={filter===f} onClick={()=>select(f)}>{f}</button>)}</div>
     <Sessions items={past.filter(b=>filter==="All" || (filter==="Completed"?b.status==="Completed":["Late cancellation","Cancelled","Withdrawn"].includes(b.status)))} />
   </>,path("trainer"));
+  if(page==="slots" && valid && !firstAvailable) return screen("Choose a slot", <p className={card} role="status">No sessions are available in the next 14 days.</p>, path("trainer"));
   if(page==="slots" && valid)return screen("Choose a slot",<>
     <div className={card+" flex items-center gap-3"}><Photo coach="kavya" size={44} /><div>Kavya Rao<p className="text-xs">Using Strength · Single 24 · PT-0142 · {d.remaining} left</p></div></div>
     <div className="flex gap-2 overflow-x-auto">{dates.map(v=><button key={v} className="min-h-14 min-w-14 rounded-2xl border border-border bg-surface px-2 text-xs aria-pressed:bg-fg aria-pressed:text-bg disabled:opacity-50" disabled={!d.slots.some(s=>dayOf(s.start)===v && s.available)} aria-pressed={v===date} onClick={()=>{pick(v);choose(null);}}>{formatDay(v,{weekday:"short",day:"numeric"})}</button>)}</div>
