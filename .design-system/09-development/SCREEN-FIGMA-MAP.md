@@ -6,13 +6,15 @@ Legend: **Ph** phone · **Tb** tablet · **Dt** desktop · **Dk** dark-mode fram
 
 ## 1. Member App (section 16:54) · phone only (393 × 852); tokens `member/*`, `core/*`, Member text and effect styles
 
+See the [Member implementation inventory](MEMBER-IMPLEMENTATION-INVENTORY.md#member-frontend-delivery-21-december-2026) for routes, demo coverage, checks and remaining design differences.
+
 | Screen (route) | Figma frames | Ph | Tb/Dt | Components | Priority | Depends on |
 |---|---|---|---|---|---|---|
 | Foundations, icons, base components | 16:64, 77:4880, 17:2, 19:2, 93:4917…96:4935 (approved overview), 68:4642 (motion), 68:4691 (visual direction) | — | — | all | P0 | Font + member tokens |
 | Shell: dock + App Drawer (all routes) **built (C-85)** | 20:1161 (12 variants), 20:597 open, 23:789 Home · Drawer open | ✓ | adapted (D-F5-4) | Bottom bar, App Drawer, Icon button | P0 | — |
 | Sign in (`/login`, member entry) **built (C-84)** | 22:408, 22:444 error | ✓ | — | Text field, Button | P1 | Shared auth flow |
-| Set new password (first login, C-86; was accept invite), forgot, reset, verify email | 22:485, 22:536, 22:568, 197:7537, 197:7568, 197:7588, 197:7606, 22:596 inactive | ✓ | — | Text field, Button, Toast | P2 | Sign in |
-| Home (`/app`) **built (C-85)**; 128:4476 and 66:4298 not built | 23:519, 142:5641 full scroll, 23:1109 no plan, 128:4476 start a workout (choose), 66:4298 streak expanded | ✓ | adapted (D-F5-4) | Streak capsule, List row, Chip, Status pill, Button | P1 | Shell |
+| Set new password (first login, C-86; was accept invite), forgot, reset. Email-change verification excluded under C-88 | 22:485, 22:536, 22:568, 197:7537, 197:7568, 197:7588, 197:7606, 22:596 inactive | ✓ | — | Text field, Button, Toast | P2 | Sign in |
+| Home (`/app`) **built (C-85)** including chooser and expanded streak | 23:519, 142:5641 full scroll, 23:1109 no plan, 128:4476 start a workout (choose), 66:4298 streak expanded | ✓ | adapted (D-F5-4) | Streak capsule, List row, Chip, Status pill, Button | P1 | Shell |
 | First login (C-86, Member · 14) | 431:51462 sign in with temporary password, 431:51595 welcome, 22:485 set new password, 431:51518 password errors, 431:51686 complete profile (skippable), 431:51803 profile errors, 431:51904 profile saved, 431:51928 Home first visit (new-member empty states, Getting started), 431:52202 Home profile incomplete; sheets 436:52528 gender, 436:52570 relationship, 442:52987 date of birth | ✓ | — | Text field, Member/Field · Locked 430:51323, Member/Field · Password 430:51371, Member/Field · Select 436:52497, Member/Calendar 442:52975, Button | P1 | Sign in |
 | Membership states (C-89, Member · 14) | 61:3487 active (Upgrade removed), 432:51826 expiring soon, 432:51921 expired, 432:52018 upcoming, 432:52115 no membership, 62:3848 paused, 22:596 inactive; 433:52413 prototype control, 7 states (not built); example timeline today = Tue 8 Dec 2026 | ✓ | — | Membership card, Status banner | P1 | Membership |
 | Home states | 28:2233 loading, 28:2509 error & offline, 28:2664 membership expired, 28:2932 resume in progress | ✓ | — | Toast, Button | P1 | Home |
