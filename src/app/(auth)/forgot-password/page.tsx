@@ -1,8 +1,9 @@
+import { RecoveryPage } from "../_components/RecoveryPage";
 import type { Metadata } from "next";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export const metadata: Metadata = { title: "Reset your password" };
 
 export default function ForgotPasswordPage() {
-  return <ForgotPasswordForm />;
+  return <RecoveryPage><ForgotPasswordForm /></RecoveryPage>;
 }

@@ -267,15 +267,17 @@ test.describe("password reset and invites", () => {
   test("forgot password answers the same way and the emailed link resets once", async ({ page }) => {
     await page.goto("/forgot-password");
     await page.getByLabel("Email").fill("nobody@example.com");
-    await page.getByRole("button", { name: "Send link" }).click();
+    await page.getByRole("button", { name: "Send reset link" }).click();
     const same = "If an account exists for that email, we've sent a link. It works once, for 1 hour.";
     await expect(page.locator("main").getByRole("status")).toHaveText(same);
 
     await page.goto("/forgot-password");
     await page.getByLabel("Email").fill(PERSONAS.memberA.email);
-    await page.getByRole("button", { name: "Send link" }).click();
+    await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.locator("main").getByRole("status")).toHaveText(same);
 
+    await page.getByRole("button", {name:"Resend link"}).click();
+    await expect(page.getByText(/Link requested again/)).toBeVisible();
     const link = await page.evaluate((key) => {
       const rows = JSON.parse(localStorage.getItem(key) ?? "[]") as { template: string; payload: { link: string } }[];
       return rows.filter((r) => r.template === "password_reset").at(-1)?.payload.link ?? null;
@@ -285,14 +287,14 @@ test.describe("password reset and invites", () => {
     await page.goto(link!);
     await page.getByLabel("New password", { exact: true }).fill("a-new-password-1");
     await page.getByLabel("Confirm new password").fill("a-new-password-1");
-    await page.getByRole("button", { name: "Save new password" }).click();
+    await page.getByRole("button", { name: "Update password" }).click();
     await expect(page.locator("main").getByRole("status")).toContainText("Your password is changed.");
 
     // The same link can't be used twice.
     await page.goto(link!);
     await page.getByLabel("New password", { exact: true }).fill("a-new-password-2");
     await page.getByLabel("Confirm new password").fill("a-new-password-2");
-    await page.getByRole("button", { name: "Save new password" }).click();
+    await page.getByRole("button", { name: "Update password" }).click();
     await expect(page.locator("main").getByRole("alert")).toHaveText("This reset link is invalid or has already been used.");
   });
 
@@ -300,7 +302,7 @@ test.describe("password reset and invites", () => {
     await page.goto("/auth/reset?token=whatever");
     await page.getByLabel("New password", { exact: true }).fill("short");
     await page.getByLabel("Confirm new password").fill("different");
-    await page.getByRole("button", { name: "Save new password" }).click();
+    await page.getByRole("button", { name: "Update password" }).click();
     await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
     await expect(page.getByText("Passwords don't match.")).toBeVisible();
   });

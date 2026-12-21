@@ -2,6 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { SubmitRecovery } from "./Recovery";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/result";
 import { resetPasswordSchema, type ResetPasswordInput } from "@/services/contracts/auth";
@@ -15,11 +16,13 @@ type Failure = Extract<ActionResult<never>, { ok: false }>;
  * one schema validates both. A failure that isn't about a field goes to `onFailure`.
  */
 export function NewPasswordForm({
+  recovery,
   token,
   submitLabel,
   submit,
   onFailure,
 }: {
+  recovery?: boolean;
   token: string;
   submitLabel: string;
   submit: (input: ResetPasswordInput) => Promise<ActionResult<unknown>>;
@@ -40,11 +43,11 @@ export function NewPasswordForm({
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-      <PasswordField label="New password" autoComplete="new-password" hint="10 to 72 characters." error={errors.password?.message} {...form.register("password")} />
+      <PasswordField label="New password" autoComplete="new-password" hint={recovery ? undefined : "10 to 72 characters."} error={errors.password?.message} {...form.register("password")} />
       <PasswordField label="Confirm new password" autoComplete="new-password" error={errors.confirmPassword?.message} {...form.register("confirmPassword")} />
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+      {recovery ? <SubmitRecovery busy={isSubmitting}>{isSubmitting ? "Saving…" : submitLabel}</SubmitRecovery> : <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "Saving…" : submitLabel}
-      </Button>
+      </Button>}
     </form>
   );
 }
