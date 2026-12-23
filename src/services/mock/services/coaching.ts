@@ -19,6 +19,7 @@ import { addToOutbox, linkToken } from "../runtime/outbox";
 import { personas } from "@/services/fixtures/people";
 import { endDateForMonths } from "../rules/calendar";
 import { fail } from "../rules/fail";
+import { recordFor } from "./trainer-access";
 
 // Existing demo exports predate PT. Use the fixture trainer's identity and the reference shift.
 export function snapshot(d: DemoData): Coaching {
@@ -117,6 +118,15 @@ export function createCoaching(rt: Runtime): CoachingService {
     async management(gym) {
       await enter(gym, "staff.manage");
       return copy(snapshot(rt.data()));
+    },
+    async submission(gym, id) {
+      const a = await enter(gym, "staff.manage");
+      const d = rt.data();
+      if (!snapshot(d).coaches.some((c) => c.id === id)) fail("NOT_FOUND");
+      const user = d.users.find((u) => u.id === id);
+      if (!user) return null;
+      const { profile, week, timeOff, corrections } = recordFor(user.trainer, id, a.now);
+      return copy({ profile, week, timeOff, corrections });
     },
     async desk(gym) {
       const a = await enter(gym, "payments.create");

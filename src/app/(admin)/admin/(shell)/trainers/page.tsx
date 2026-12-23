@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { useDirectory } from "@/features/admin-members/data";
-import { coachingAction, useManagement } from "@/features/admin-coaching/data";
-import type { Coach, Coaching } from "@/services/contracts/coaching";
+import { coachingAction, useManagement, useSubmission } from "@/features/admin-coaching/data";
+import type { Coach, Coaching, TrainerSubmission } from "@/services/contracts/coaching";
 import { addDays, daysBetween } from "@/lib/iso-date";
 import type { MemberId, UserId } from "@/types/primitives";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ export default function TrainersPage() {
 type Task = "Add trainer" | "Edit trainer" | "Approve" | "Suspend" | "Deactivate" | "Reactivate" | "Resend invite" | "Revoke invite" | "Assign member" | "Reassign client" | "Reassign clients";
 type Member = { id: MemberId; fullName: string; memberCode: string };
 type Data = Coaching & { members: Member[]; today: Desk["today"]; now: string };
+type Submission = ReturnType<typeof useSubmission>;
 
 const states: Record<Coach["status"], [string, Tone, string]> = {
   invited: ["Invited", "info", "The trainer hasn’t opened an account yet."],
@@ -39,6 +40,12 @@ const clientsOf = (d: Coaching, id: UserId) => d.links.filter((l) => l.coachId =
 const paidOf = (d: Coaching, id: UserId) => d.requests.filter((r) => r.coachId === id && r.paid && !r.cancelledAt);
 const left = (d: Coaching, purchase: string) => d.credits.filter((c) => c.purchase === purchase).reduce((n, c) => n + c.delta, 0);
 
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const dates = (from: string, to: string) => (from === to ? displayDate(from) : displayDate(from) + " – " + displayDate(to));
+const waitingLeave = (s: TrainerSubmission | null) => (s?.timeOff ?? []).filter((t) => t.status === "waiting");
+/** Certificates are the trainer's own entry. Nobody has checked them here. */
+const certificates = (s: TrainerSubmission) => (s.profile.certifications.length ? s.profile.certifications.map((c) => c.name + " (" + c.issuer + ")").join(", ") + " · not verified" : "None added");
+
 /** "Valid until 24 Dec, 10:30 am", "Expired", "Revoked". */
 function invitation(c: Coach, now: string): [string, Tone] {
   if (!c.invite) return ["Link revoked", "danger"];
@@ -51,6 +58,8 @@ function Trainers({ gate, today, now }: Desk) {
   const params = useSearchParams();
   const query = useManagement(gate);
   const directory = useDirectory(gymId, userId);
+  const selected = params.get("trainer");
+  const submission = useSubmission(gate, query.status === "ready" ? query.data.coaches.find((c) => c.id === selected)?.id : undefined);
   const [term, search] = useState("");
   const [filter, choose] = useState("All");
   const [task, open] = useState<Task>();
@@ -59,7 +68,7 @@ function Trainers({ gate, today, now }: Desk) {
   if (query.status !== "ready" || directory.status !== "ready") return <><Heading name="Trainers" /><Pending query={query.status !== "ready" ? query : directory} title="Trainers" /></>;
   const data: Data = { ...query.data, members: directory.data.filter((m) => m.status === "active"), today, now };
   const { coaches } = data;
-  const coach = coaches.find((c) => c.id === params.get("trainer"));
+  const coach = coaches.find((c) => c.id === selected);
   const start = (next: Task, member?: MemberId) => {
     notify("");
     pick(member);
@@ -76,7 +85,7 @@ function Trainers({ gate, today, now }: Desk) {
   return (
     <section className={stack}>
       {coach ? (
-        <Profile key={coach.id} coach={coach} data={data} start={start} message={message} names={new Map(directory.data.map((m) => [m.id, m.fullName]))} />
+        <Profile key={coach.id} coach={coach} data={data} submission={submission} start={start} message={message} names={new Map(directory.data.map((m) => [m.id, m.fullName]))} />
       ) : (
         <>
           <Heading name="Trainers" subtitle="Who trains at MuscleHub, who offers personal training, and how busy each trainer is.">
@@ -126,6 +135,7 @@ function Trainers({ gate, today, now }: Desk) {
           coach={task === "Add trainer" ? undefined : coach}
           client={client}
           data={data}
+          submission={submission}
           close={(text) => { open(undefined); if (text) notify(text); }}
           reassign={() => { open("Reassign clients"); }}
         />
@@ -134,9 +144,10 @@ function Trainers({ gate, today, now }: Desk) {
   );
 }
 
-function Profile({ coach, data, names, start, message }: { coach: Coach; data: Data; names: Map<MemberId, string>; start: (task: Task, member?: MemberId) => void; message: string }) {
+function Profile({ coach, data, submission, names, start, message }: { coach: Coach; data: Data; submission: Submission; names: Map<MemberId, string>; start: (task: Task, member?: MemberId) => void; message: string }) {
   const [tab, set] = useState("Overview");
   const { today, now } = data;
+  const written = submission.status === "ready" ? submission.data : null;
   const clients = clientsOf(data, coach.id);
   const paid = paidOf(data, coach.id).sort((a, b) => b.paid!.on.localeCompare(a.paid!.on));
   const live = paid.filter((p) => p.paid!.expires >= today);
@@ -150,6 +161,7 @@ function Profile({ coach, data, names, start, message }: { coach: Coach; data: D
   const attention: { text: string; note: string; action?: ReactNode }[] = [
     ...(coach.status === "pending_approval" ? [{ text: "Waiting for your approval", note: "Set-up is finished", action: <button className={smallPrimary} onClick={() => start("Approve")}>Review</button> }] : []),
     ...(["suspended", "inactive"].includes(coach.status) && clients.length ? [{ text: plural(clients.length, "client") + " still assigned", note: "Choose a new trainer for each", action: <button className={smallPrimary} onClick={() => start("Reassign clients")}>Reassign</button> }] : []),
+    ...waitingLeave(written).map((t) => ({ text: "Time off · " + dates(t.from, t.to), note: t.reason, action: <button className={small} onClick={() => set("Schedule")}>View</button> })),
     ...live.filter((p) => p.paid!.expires <= addDays(today, 14) || left(data, p.id) <= 2).map((p) => ({ text: name(p.memberId) + " · " + p.terms.category + " " + p.terms.sessions, note: plural(left(data, p.id), "session") + " left · ends " + displayDate(p.paid!.expires) })),
   ];
   const weeks = Array.from({ length: 6 }, (_, i) => addDays(today, -7 * (5 - i)));
@@ -161,7 +173,7 @@ function Profile({ coach, data, names, start, message }: { coach: Coach; data: D
     <>
       <Back href="/admin/trainers">All trainers</Back>
       <header className="flex flex-wrap items-center gap-5 rounded-[20px] border border-border bg-surface p-5 shadow-md md:p-6">
-        <Avatar name={coach.fullName} large />
+        <Avatar name={coach.fullName} photo={written?.profile.photo} large />
         <div className="min-w-0 flex-1 basis-64">
           <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-adm-display">{coach.fullName}</h1><State coach={coach} />{coach.offersPt && <Pill tone="info">Offers PT</Pill>}</div>
           <p className="mt-1.5 text-fg-muted wrap-anywhere">@{coach.username} · {coach.email} · Floor shift {shift(coach)} (set by you)</p>
@@ -193,7 +205,7 @@ function Profile({ coach, data, names, start, message }: { coach: Coach; data: D
               <h3 className="flex items-center gap-2 font-medium">Controlled by you <Pill tone="info">Owner only</Pill></h3>
               <Details values={{ "Account status": states[coach.status][0], "Personal training": coach.offersPt ? "Offered · " + plural(offers.length, "package") : "Floor training only", "Client capacity": coach.capacity, "Floor shift": shift(coach), Username: "@" + coach.username, Email: coach.email }} />
               <h3 className="flex items-center gap-2 font-medium">Edited by {first(coach)} <Pill>Trainer</Pill></h3>
-              <p className="text-fg-muted">Bio, photo, specialisations, languages, certifications and weekly PT hours are written in the Trainer Portal and appear here once the portal is connected.</p>
+              <Written submission={submission} />
               {!["invited", "inactive"].includes(coach.status) && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"><span><span className="font-medium">Left the gym?</span><span className="block text-xs text-fg-muted">Access stops; history stays under their name.</span></span><button className={small} onClick={() => start("Deactivate")}>Deactivate</button></div>}
             </Card>
             <Card name="Needs attention" subtitle={plural(attention.length, "item")}>
@@ -234,8 +246,20 @@ function Profile({ coach, data, names, start, message }: { coach: Coach; data: D
           <Card name="Floor shift" subtitle="Set by you" action={coach.status !== "inactive" && <button className={small} onClick={() => start("Edit trainer")}>Change shift</button>}>
             <Details values={{ Starts: clock(coach.shiftStart), Ends: clock(coach.shiftEnd), Days: "Every open day" }} />
           </Card>
-          <Card name="PT hours and time off" subtitle={"Proposed by " + first(coach) + " in the Trainer Portal"}>
-            <Empty name="Not connected yet" text="Weekly PT hours, bookings and time-off requests arrive here when the Trainer Portal is merged." />
+          <Card name="Weekly PT hours" subtitle={"Entered by " + first(coach) + " in the Trainer Portal"}>
+            {!written ? <Written submission={submission} /> : written.week.some((d) => d.length) ? (
+              <Details values={Object.fromEntries(weekdays.map((day, i) => [day, written.week[i]!.length ? written.week[i]!.map((r) => <span key={r.from} className="ml-3 inline-block whitespace-nowrap">{clock(r.from)} – {clock(r.to)}</span>) : "Day off"]))} />
+            ) : <Empty name="No PT hours yet" text={first(coach) + " hasn’t entered any."} />}
+            <Note>Hours apply as soon as {first(coach)} saves them. Approving changes here isn’t available yet.</Note>
+          </Card>
+          <Card name="Time off" subtitle={"Asked for by " + first(coach)}>
+            {written?.timeOff.length ? (
+              <Table label="Time off" rows={written.timeOff} columns={[
+                { name: "Dates", cell: (t) => <span className="font-medium">{dates(t.from, t.to)}<span className="block text-xs font-normal text-fg-muted">{t.reason}</span></span> },
+                { name: "Status", end: true, cell: (t) => <Pill tone={t.status === "waiting" ? "warning" : t.status === "approved" ? "success" : "neutral"} dot>{t.status === "waiting" ? "Waiting" : t.status === "approved" ? "Approved" : "Withdrawn"}</Pill> },
+              ]} />
+            ) : <Empty name="No time off" />}
+            {waitingLeave(written).length > 0 && <Note>Approving or declining here isn’t available yet. Answer {first(coach)} in person.</Note>}
           </Card>
         </div>
       )}
@@ -278,12 +302,21 @@ function Profile({ coach, data, names, start, message }: { coach: Coach; data: D
               { name: "Status", from: "md", cell: (s) => <Pill tone={!s.end ? "success" : s.auto ? "warning" : "neutral"} dot>{!s.end ? "On shift" : s.auto ? "Auto-closed" : "Complete"}</Pill> },
             ]} />
           </Card>
+          {!!written?.corrections.length && (
+            <Card name="Correction requests" subtitle={"Sent by " + first(coach) + ". Correcting a trainer’s shift here isn’t available yet."}>
+              <Table label="Correction requests" rows={written.corrections} columns={[
+                { name: "Date", cell: (c) => <span className="font-medium">{displayDate(c.date)}</span> },
+                { name: "Problem", cell: (c) => <>{c.kind}{c.note && <span className="block text-xs text-fg-muted">{c.note}</span>}</> },
+                { name: "Right time", end: true, cell: (c) => clock(c.time) },
+              ]} />
+            </Card>
+          )}
         </>
       )}
       {tab === "Performance" && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-5">
           <Card name="Completed sessions per week" subtitle="Last 6 weeks · from session credits">
-            {perWeek.some((w) => w.value) ? <Bars every caption="Completed sessions per week" points={perWeek} /> : <Empty name="No completed sessions yet" text="Sessions are marked in the Trainer Portal and counted here." />}
+            {perWeek.some((w) => w.value) ? <Bars every caption="Completed sessions per week" points={perWeek} /> : <Empty name="No completed sessions yet" text="Sessions marked in the Trainer Portal aren’t counted here yet." />}
           </Card>
           <div className="space-y-4 xl:space-y-5">
             <Card name="Package sales">
@@ -293,6 +326,19 @@ function Profile({ coach, data, names, start, message }: { coach: Coach; data: D
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+/** The part of the profile only the trainer edits. */
+function Written({ submission }: { submission: Submission }) {
+  if (submission.status !== "ready") return <Pending query={submission} title="Trainer’s own details" />;
+  const s = submission.data;
+  if (!s?.profile.bio) return <Empty name="Nothing yet" text="Their own details appear here once they finish set-up." />;
+  return (
+    <>
+      <Details values={{ Specialisations: s.profile.specialisations.join(", "), Languages: s.profile.languages.join(", "), "Coaching experience": s.profile.experience + " (self-reported)", Certifications: certificates(s) }} />
+      <p className="text-fg-muted">{s.profile.bio}</p>
     </>
   );
 }
@@ -311,7 +357,7 @@ const done: Record<Task, string> = {
   "Reassign clients": "Clients reassigned.",
 };
 
-function Editor({ gym, task, coach, client, data, close, reassign }: { gym: Desk["gate"]["session"]["gymId"]; task: Task; coach?: Coach; client?: MemberId; data: Data; close: (text?: string) => void; reassign: () => void }) {
+function Editor({ gym, task, coach, client, data, submission, close, reassign }: { gym: Desk["gate"]["session"]["gymId"]; task: Task; coach?: Coach; client?: MemberId; data: Data; submission: Submission; close: (text?: string) => void; reassign: () => void }) {
   const [busy, wait] = useState(false);
   const [error, report] = useState("");
   const [fields, mark] = useState<Record<string, string>>({});
@@ -406,6 +452,8 @@ function Editor({ gym, task, coach, client, data, close, reassign }: { gym: Desk
         {task === "Approve" && (
           <>
             <Details values={{ Email: coach!.email, "Personal training": coach!.offersPt ? "Allowed" : "Floor only", "Client capacity": coach!.capacity, "Floor shift": shift(coach!) }} />
+            <h3 className="font-medium">Written by {first(coach!)}</h3>
+            <Written submission={submission} />
             <Note>Approving opens the full Trainer Portal and lets you assign clients. Check their ID and certificates in person first; nothing is verified automatically.</Note>
           </>
         )}

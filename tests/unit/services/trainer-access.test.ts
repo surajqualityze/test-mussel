@@ -221,3 +221,26 @@ describe("isolation between trainers", () => {
     await rejects(coaching.assign(gymId, member!.id, coach.id), "FORBIDDEN");
   });
 });
+
+describe("what the owner reads before approving", () => {
+  it("shows the owner the trainer's own entries, and nobody else", async () => {
+    const d = demo();
+    const coach = await invite(d, "Meera");
+    const read = () => d.services.coaching.submission(gymId, coach.id);
+    expect(await read()).toBeNull(); // invited: no account yet
+    await rejects(d.services.coaching.submission(gymId, "nobody" as UserId), "NOT_FOUND");
+
+    await d.services.auth.acceptInvite({ token: coach.token, password: PASSWORD, confirmPassword: PASSWORD });
+    await finish(d, coach);
+    await rejects(read(), "FORBIDDEN"); // the trainer
+    for (const persona of ["receptionist", "memberA"] as const) {
+      await d.signIn(persona);
+      await rejects(read(), "FORBIDDEN");
+    }
+
+    await d.signIn("owner");
+    const seen = (await read())!;
+    expect(seen.profile).toMatchObject({ bio: profile.bio, specialisations: profile.specialisations });
+    expect(Object.keys(seen).sort()).toEqual(["corrections", "profile", "timeOff", "week"]); // no member notes, logs or bookings
+  });
+});

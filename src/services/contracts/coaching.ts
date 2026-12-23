@@ -10,6 +10,7 @@ import {
   userIdSchema,
 } from "./common";
 import type { GymId, MemberId, UserId } from "@/types/primitives";
+import type { TrainerRecord } from "./trainer";
 
 /** The portal's `/trainer/...` addresses and gym roles must never be mistaken for a person. */
 const reservedUsernames = ["admin", "coach", "fit", "owner", "reception", "receptionist", "staff", "support", "system", "trainer", "trainers", "musclehub"];
@@ -117,11 +118,16 @@ export type Coaching = z.output<typeof coachingSchema>;
 export type Purchase = z.output<typeof purchaseSchema>;
 export type PtDesk = { coaches: Pick<Coach, "id" | "fullName">[]; offers: Offer[]; requests: Purchase[] };
 export type MemberPackage = Purchase & { credits: Coaching["credits"]; coachName: string };
+/** Never their notes, logs or bookings: those are about members and stay with the trainer. */
+export type TrainerSubmission = Pick<TrainerRecord, "profile" | "week" | "timeOff" | "corrections">;
+
 export interface CoachingService {
   /** A new link; every earlier one stops. Only while the trainer hasn't accepted. */
   resendInvite(gym: GymId, id: UserId): Promise<void>;
   revokeInvite(gym: GymId, id: UserId, reason: string): Promise<void>;
   management(gym: GymId): Promise<Coaching>;
+  /** What a trainer wrote in their portal, for the owner to read. Null until they have an account. `staff.manage`. */
+  submission(gym: GymId, id: UserId): Promise<TrainerSubmission | null>;
   desk(gym: GymId): Promise<PtDesk>;
   /** One member's paid packages, with the credits recorded against each. `members.view`. */
   packages(gym: GymId, member: MemberId): Promise<MemberPackage[]>;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pinDemoClock } from "./demo";
 
 // Never put an invite link or a password in a browser trace.
 test.use({ trace: "off", screenshot: "off", video: "off" });
@@ -112,6 +113,9 @@ test("a trainer joins by link, waits for approval, sees only their clients and l
   // Approval opens an empty portal; assigning a member adds that one person.
   await owner(page);
   await page.getByRole("row", { name: /@meera\.lifts/ }).click();
+  // The owner reads what the trainer sent before deciding.
+  await expect(page.getByText("I coach beginners towards their first strong lifts.")).toBeVisible();
+  await expect(page.getByText("None added")).toBeVisible();
   await task("Approve");
   await expect(page.getByText(/Trainer approved/)).toBeVisible();
   await trainer(page, "meera.lifts");
@@ -150,4 +154,16 @@ test("a trainer joins by link, waits for approval, sees only their clients and l
   await expect(heading(page, "Account suspended")).toBeVisible();
   await closed(page, "Account suspended");
   await expect(page.getByText(name)).toHaveCount(0);
+});
+
+test("the owner reads a trainer's hours and time off, and is told what can't be decided here yet", async ({ page, context }) => {
+  await pinDemoClock(context);
+  await owner(page);
+  await page.getByRole("row", { name: /@bharat\.trains/ }).click();
+  await expect(page.getByText("(self-reported)")).toBeVisible();
+  await page.getByRole("region", { name: "Needs attention" }).getByRole("button", { name: "View" }).first().click();
+  await expect(page.getByRole("region", { name: "Weekly PT hours" })).toContainText("Day off");
+  const leave = page.getByRole("region", { name: "Time off" });
+  await expect(leave).toContainText("Waiting");
+  await expect(leave).toContainText("Approving or declining here isn’t available yet");
 });
