@@ -114,3 +114,63 @@ for (const owner of [true, false]) {
     await expect(page.getByLabel("Manual check-in", { exact: true })).toHaveValue(/.+/);
   });
 }
+
+test("a member with their own password changes it and the old one stops working", async ({ page }) => {
+  test.slow();
+  const main = page.locator("main");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const [temporary, first, second] = ["Start-Here-948", "Example-Own-101", "Example-Own-202"];
+  async function signOut() {
+    await page.goto("/app/settings");
+    await main.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login/);
+  }
+  async function signIn(path: string, email: string, password: string) {
+    await page.goto(path);
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await button("Sign in").click();
+  }
+  await signIn("/admin/login", "desk.demo@example.com", "demo-password");
+  await expect(page).toHaveURL(/\/admin\/scanner$/);
+  await page.goto("/admin/members/add");
+  await page.getByLabel(/^Full name/).fill("Asha Test");
+  await page.getByLabel(/^Email/).fill("asha.test@example.com");
+  await page.getByLabel(/^Temporary password/).fill(temporary);
+  await button("Create account").click();
+  await expect(page.getByRole("dialog")).toContainText(temporary);
+  await page.getByRole("dialog").getByRole("checkbox").check();
+  await button("Done").click();
+  await page.getByRole("button", { name: /^Account: / }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/admin\/login/);
+
+  const member = "asha.test@example.com";
+  await signIn("/login", member, temporary);
+  await button("Continue").click();
+  await page.getByLabel("New password", { exact: true }).fill(first);
+  await page.getByLabel("Confirm new password", { exact: true }).fill(first);
+  for (const consent of await page.getByRole("checkbox").all()) await consent.check();
+  await button("Save password").click();
+  await button("I’ll do this later").click();
+  await expect(page.getByRole("button", { name: /Complete your profile ·/ })).toBeVisible();
+
+  await page.goto("/app/settings/password");
+  await expect(main.getByText(/Your new password works/)).toBeVisible();
+  await main.getByLabel("Current password").fill("Not-The-One-1");
+  await main.getByLabel("New password", { exact: true }).fill(second);
+  await main.getByLabel("Confirm new password").fill(second);
+  await button("Update password").click();
+  await expect(main.getByRole("alert")).toHaveText("Check your current password.");
+  await main.getByLabel("Current password").fill(first);
+  await button("Update password").click();
+  await expect(main.getByRole("heading", { name: "Password updated" })).toBeVisible();
+
+  await signOut();
+  await signIn("/login", member, first);
+  await expect(page.getByText(/That email and password/)).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill(second);
+  await button("Sign in").click();
+  await expect(page).toHaveURL(/\/app$/);
+});

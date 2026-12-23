@@ -1,6 +1,6 @@
 # Testing and Git structure
 
-> **Git workflow (2026-12-16, C-82):** main-only. One verified feature per commit, pushed straight to `origin/main`; no branches or PRs. `.design-system/` is tracked. As of 2026-12-16 the repository has exactly one branch, `main` (local and remote).
+> **Git workflow (2026-12-23, C-106):** `main` is the protected baseline; Admin and Trainer work stays on its own branch and is reviewed before merging. One verified feature per commit; no push, merge or deployment without the owner's explicit approval. `.design-system/` is tracked.
 
 Audited 2026-12-11. What test code exists, where it lives, what Git tracks and what it ignores. Test strategy and the Phase 1B plan are in [TESTING](../08-engineering/TESTING.md).
 
@@ -31,8 +31,8 @@ Some of these files are new or changed in the uncommitted F4 member-app work (fo
 | File | Setting |
 |---|---|
 | `vitest.config.ts` | `include: tests/unit/**/*.test.ts, tests/contracts/**/*.test.ts`; `environment: node`; setup `tests/setup-timezone.ts`; `@` → `src` |
-| `playwright.config.ts` | `testDir: tests/e2e`; runs against `pnpm start` on port 3100 (`E2E_PORT`); projects `chromium` and `mobile` (Pixel 7); trace kept on failure; output in the default `test-results/` |
-| `.github/workflows/ci.yml` | install (frozen) → `check:repo` → typecheck → lint → test → build → Playwright (Chromium) → uploads `playwright-report/` and `test-results/` as an artifact on failure |
+| `playwright.config.ts` | `testDir: tests/e2e`; runs against `pnpm start` on port 3100 (`E2E_PORT`); projects `chromium` and `mobile` (Pixel 7); trace kept on failure; output in the default `test-results/`; in CI also an HTML report |
+| `.github/workflows/ci.yml` | Runs on pull requests and on pushes to `main` and `trainer`. Three jobs: static checks and unit tests (frozen install, `check:repo`, typecheck, lint, test); production build; browser tests against that build, split into three parallel parts with Playwright `--shard`. Each part always uploads `playwright-report/` and `test-results/`. Read-only token, no deployment |
 
 ## 4. Local-only testing folder (ignored)
 

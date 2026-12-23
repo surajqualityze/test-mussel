@@ -8,10 +8,10 @@
 - **Browser support:** Baseline Widely available (`.design-system/08-engineering/PERFORMANCE.md`).
 - **Engineering rules:** Ponytail rules in `.design-system/08-engineering/CODING-STANDARDS.md` §1. End every change summary with what was skipped, not checked, and risks.
 
-## Git workflow (permanent, C-82)
-- **Main only.** All work happens on `main`; no feature, development or temporary branches. Never force-push, rewrite history or hard-reset.
+## Git workflow (C-106; replaces the main-only rule of C-82)
+- **`main` is the protected baseline.** Don't commit to it directly. Admin work stays on `admin` and Trainer work on `trainer`; the integrated Admin + Trainer work currently lives on `trainer`. Changes are reviewed (pull request) before they are merged into `main`. Never force-push, rewrite history or hard-reset.
 - **One verified feature per commit**, conventional message (`feat(member): implement app drawer`, `docs(design-system): …`). A feature is committed only when it matches Figma, its interactions work, responsive behaviour is verified, relevant tests pass and the staged diff holds only that feature. Never commit broken or half-built work: keep it and report the blocker.
-- **Commit and push without asking.** After each verified commit, push to `origin/main` and check that local `HEAD` equals `origin/main`. Routine commits and pushes need no permission (owner, 2026-12-16).
+- **No push, merge or deployment without the owner's explicit approval**, each time. Approval for one doesn't cover the next.
 - **`.design-system/`, `AGENTS.md`, `CLAUDE.md` and `.claude/settings.json` are version controlled** (C-40 superseded). Spec and design-system updates are committed like code. Only `.claude/settings.local.json` and the reference images stay local.
 
 ## Design and delivery rules (permanent)

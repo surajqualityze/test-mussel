@@ -26,7 +26,8 @@ export type MembershipRequest = z.output<typeof membershipRequestSchema>;
 export interface MemberAccountService {
   requests(gymId: GymId): Promise<MembershipRequest[]>;
   request(gymId: GymId, input: MembershipRequest, cancel: boolean): Promise<void>;
-  settings(gymId: GymId): Promise<{ preferences: Preferences; requested: boolean }>;
+  /** `ownPassword`: false for the published demo accounts, whose password never changes (C-53 D2). */
+  settings(gymId: GymId): Promise<{ preferences: Preferences; requested: boolean; ownPassword: boolean }>;
   update(gymId: GymId, action: MemberAction): Promise<void>;
   download(gymId: GymId): Promise<string>;
 }

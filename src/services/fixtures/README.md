@@ -37,7 +37,9 @@ The three role accounts use the passwords the owner chose (C-84, `demoPasswordFo
 `demo-password.ts`); every other persona and invited member uses the shared **`demo-password`**
 (`DEMO_PASSWORD`, C-53 D1). They live apart from `people.ts` so the website's enquiry code never
 carries them (C-57 E7). Members who accept an invite in the demo use the shared password: the
-password they choose is checked and then discarded. No password is ever stored.
+password they choose is checked and then discarded, and so is a new password chosen for any
+account in this table. Members registered at the desk have their own password, kept only as a
+salted hash in the demo data, and can change it. No password is ever stored as text.
 
 Each account signs in only on its own screen: mock sign-in refuses the wrong one with `FORBIDDEN`
 before any session starts, and the screen links to the right one.

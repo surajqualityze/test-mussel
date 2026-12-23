@@ -44,7 +44,7 @@ export function Support({ topic }: { topic: Topic }) {
 }
 
 function Content({ topic, gymId }: { topic: Topic; gymId: GymId }) {
-  const [title,detail] = texts[topic];
+  const [title,text] = texts[topic];
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +53,9 @@ function Content({ topic, gymId }: { topic: Topic; gymId: GymId }) {
   const settings = useSettings(gymId);
   const deleting = topic === "delete";
   const feedback = topic === "feedback";
+  // The published demo accounts keep their password (C-53 D2); an account with its own really changes it.
+  const own = topic === "password" && settings.status === "ready" && settings.data.ownPassword;
+  const detail = topic === "password" && settings.status === "loading" ? "" : own ? "Demo only. Your new password works in this browser, from your next sign-in." : text;
   const success = sent || (deleting && settings.status === "ready" && settings.data.requested);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -96,7 +99,7 @@ function Content({ topic, gymId }: { topic: Topic; gymId: GymId }) {
 
   if (success || deleting) return <section className="flex flex-col items-center gap-5 pt-[min(148px,17dvh)] text-center">
     <span className="grid size-[88px] place-items-center rounded-full bg-warning-bg"><Image alt="" width={36} height={36} src={success ? "/images/member/support/check.svg" : "/images/member/support/delete.svg"} /></span>
-    <h1 className="text-glass-title">{success ? deleting ? "Deletion requested" : feedback ? "Thanks for the feedback" : topic === "password" ? "Password checked" : "Thanks, we’ve got it" : title}</h1>
+    <h1 className="text-glass-title">{success ? deleting ? "Deletion requested" : feedback ? "Thanks for the feedback" : topic === "password" ? own ? "Password updated" : "Password checked" : "Thanks, we’ve got it" : title}</h1>
     <p className="text-glass-body text-fg-muted">{success ? account && !deleting ? detail : "Saved in this demo only. Nothing was sent outside your browser." : detail}</p>
     {error && <p role="alert">{error}</p>}
     {success ? <Link href={back} className="flex h-[52px] w-full items-center justify-between rounded-full bg-accent ps-6 pe-1 text-glass-label text-accent-fg">

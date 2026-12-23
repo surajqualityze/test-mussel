@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEMO_PASSWORD, demoPasswordFor } from "@/services/fixtures/demo-password";
 import { demo, gymId, rejects } from "./helpers";
 
 const profile = {
@@ -30,6 +31,62 @@ describe("gym-issued credentials", { timeout: 30000 }, () => {
     await rejects(auth.signIn(login(password)), "INVALID_CREDENTIALS");
     await expect(auth.signIn(login(next))).resolves.toMatchObject({ onboarding: "password" });
     for (const secret of [next, password, profile.password]) expect(JSON.stringify(d.store.getSnapshot())).not.toContain(secret);
+  });
+
+  it("lets a member with their own password change it again and again", async () => {
+    const d = demo();
+    const { members, auth, memberAccount } = d.services;
+    const [first, second, third] = ["NewSecret943", "SecondPass61", "ThirdPass827"];
+    const change = (current: string, password: string, confirmPassword = password) =>
+      memberAccount.update(gymId, { type: "password", current, password, confirmPassword });
+    await d.signIn("receptionist");
+    await members.register(gymId, profile);
+    await auth.signIn(login(profile.password));
+    await rejects(change(profile.password, second), "FORBIDDEN"); // the temporary password is replaced at set-up only
+    await auth.setFirstPassword({ password: first, confirmPassword: first, privacy: true, health: true });
+    expect((await memberAccount.settings(gymId)).ownPassword).toBe(true);
+
+    for (const wrong of ["NotMyPass123", DEMO_PASSWORD, profile.password]) await rejects(change(wrong, second), "INVALID_CREDENTIALS");
+    await rejects(change(first, second, third), "VALIDATION");
+    await rejects(change(first, first), "VALIDATION");
+    await rejects(change(first, "short"), "VALIDATION");
+    await expect(auth.signIn(login(first))).resolves.toBeTruthy(); // nothing refused was saved
+
+    await change(first, second);
+    await expect(members.me(gymId)).resolves.toMatchObject({ fullName: profile.fullName }); // still signed in
+    await rejects(auth.signIn(login(first)), "INVALID_CREDENTIALS");
+    await expect(auth.signIn(login(second))).resolves.toBeTruthy();
+
+    await rejects(change(first, third), "INVALID_CREDENTIALS");
+    await change(second, third);
+    await rejects(auth.signIn(login(second)), "INVALID_CREDENTIALS");
+    await expect(auth.signIn(login(third))).resolves.toBeTruthy();
+    for (const secret of [first, second, third]) expect(JSON.stringify(d.store.getSnapshot())).not.toContain(secret);
+  });
+
+  it("saves only one of two password changes sent together", async () => {
+    const d = demo();
+    const { members, auth, memberAccount } = d.services;
+    const first = "NewSecret943";
+    await d.signIn("receptionist");
+    await members.register(gymId, profile);
+    await auth.signIn(login(profile.password));
+    await auth.setFirstPassword({ password: first, confirmPassword: first, privacy: true, health: true });
+    const results = await Promise.allSettled(["SecondPass61", "ThirdPass827"].map((password) =>
+      memberAccount.update(gymId, { type: "password", current: first, password, confirmPassword: password })));
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+  });
+
+  it("keeps the published demo passwords working (C-53 D2)", async () => {
+    const d = demo();
+    const { auth, memberAccount } = d.services;
+    const member = { email: "sara@musclehub.com", password: demoPasswordFor("sara@musclehub.com"), portal: "member" as const };
+    await auth.signIn(member);
+    expect((await memberAccount.settings(gymId)).ownPassword).toBe(false);
+    const next = { password: "SecondPass61", confirmPassword: "SecondPass61" };
+    await rejects(memberAccount.update(gymId, { type: "password", current: "NotMyPass123", ...next }), "INVALID_CREDENTIALS");
+    await memberAccount.update(gymId, { type: "password", current: member.password, ...next });
+    await expect(auth.signIn(member)).resolves.toBeTruthy();
   });
 
   it("expires at seven days, reissues atomically and keeps account access independent", async () => {

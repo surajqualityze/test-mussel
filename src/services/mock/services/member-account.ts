@@ -1,7 +1,8 @@
 import { freezeRanges } from "../rules/membership-status";
 import { addDays } from "@/lib/iso-date";
 import { membershipRequestSchema, memberActionSchema, type MemberAccountService } from "@/services/contracts/member-account";
-import { verifyDemoPassword } from "./auth";
+import { verifyPassword } from "./auth";
+import { deriveCredential } from "../rules/credentials";
 import type { GymId } from "@/types/primitives";
 import { fail } from "../rules/fail";
 import type { Runtime } from "../runtime/context";
@@ -47,15 +48,26 @@ export function createMemberAccount(rt: Runtime): MemberAccountService {
     },
     async settings(gymId) {
       const { user } = await self(gymId);
-      return { requested: !!user.deletionRequestedAt, preferences: { ...(user.preferences ?? { workouts: true, membership: true, announcements: true, achievements: false }) } };
+      return { ownPassword: !!user.credential, requested: !!user.deletionRequestedAt, preferences: { ...(user.preferences ?? { workouts: true, membership: true, announcements: true, achievements: false }) } };
     },
     async update(gymId, action) {
       const { user, now } = await self(gymId);
       const input = rt.parse(memberActionSchema, action);
       if (input.type === "password") {
-        verifyDemoPassword(user.email, input.current);
+        await verifyPassword(user, input.current);
         if (input.confirmPassword !== input.password || input.password === input.current) fail("VALIDATION");
-        return; // C-53 D2: validate and discard. Demo credentials never change.
+        const own = user.credential;
+        if (!own) return; // C-53 D2: validate and discard. Published demo passwords never change.
+        // The same salt keeps this session signed in, as when the first password is set.
+        const next = await deriveCredential(input.password, own.salt);
+        rt.write((d) => {
+          const target = d.users.find((u) => u.id === user.id);
+          // Another change or a reset by the desk got there first.
+          if (target?.credential?.digest !== own.digest || target.credential.revokedAt || target.credential.expiresAt) fail("FORBIDDEN");
+          target.credential = { ...next, issuedAt: now, expiresAt: null };
+          (target.accountEvents ??= []).push({ action: "replaced", actor: user.id, at: now });
+        });
+        return;
       }
       rt.write((d) => {
         const target = d.users.find((u) => u.id === user.id);

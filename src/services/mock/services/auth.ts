@@ -21,6 +21,7 @@ import { addDays, daysBetween, gymDate } from "../rules/calendar";
 import { fail } from "../rules/fail";
 import { addToOutbox, linkToken, readOutbox, writeOutbox } from "../runtime/outbox";
 import type { Runtime } from "../runtime/context";
+import type { UserRecord } from "../store/records";
 
 /** AUTHENTICATION §3 (C-53 D3): 5 failed attempts per email in 5 minutes. */
 export const SIGN_IN_ATTEMPTS = 5;
@@ -34,9 +35,11 @@ export const INVITE_DAYS = 7;
  */
 export const RESET_LINK_MS = 60 * 60 * 1000;
 
-/** C-53 D2: check current credentials without changing the public demo password. */
-export function verifyDemoPassword(email: string, password: string) {
-  if (password !== demoPasswordFor(email)) fail("INVALID_CREDENTIALS");
+/** The account's own password, or its published demo password when it has none of its own (C-53 D2). */
+export async function verifyPassword(user: UserRecord, password: string) {
+  const own = user.credential;
+  const valid = own ? (await deriveCredential(password, own.salt)).digest === own.digest : password === demoPasswordFor(user.email);
+  if (!valid) fail("INVALID_CREDENTIALS");
 }
 
 export function createMockAuthService(rt: Runtime): AuthService {

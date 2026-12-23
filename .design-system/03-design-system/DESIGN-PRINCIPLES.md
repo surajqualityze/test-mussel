@@ -59,4 +59,4 @@ Adapted from the brief's checklist and Benji Taylor's Stageshow `verify.md`:
 | Placeholder honesty | Lorem ipsum, fake logos, fake stats |
 | AI tells | Sparkle icons, purple glows, "✨ Insights", emoji in UI chrome |
 
-Record the review in the commit message body or session report (no PRs under C-82): which checks passed and what was not checked (Ponytail: "say what was skipped").
+Record the review in the commit message body, pull request or session report: which checks passed and what was not checked (Ponytail: "say what was skipped").

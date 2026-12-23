@@ -6,7 +6,7 @@ Status as of 2026-12-11. This file records what the coding agents' tooling looks
 
 | Check | Result |
 |---|---|
-| Working directory | `C:\Users\SurajRandhari\Development\suraj\mussel-hub` (matches) |
+| Working directory | the repository root: any folder you clone into (`git clone <repository URL>`, then `pnpm install` there) |
 | `git remote -v` | `origin https://github.com/surajqualityze/test-mussel.git` (fetch and push; matches) |
 | Branch | `feat/f2-public-website` |
 | HEAD | `d0c8533 feat(f2): complete frontend data foundation` |

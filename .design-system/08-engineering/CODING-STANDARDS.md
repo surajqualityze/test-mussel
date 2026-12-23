@@ -10,7 +10,7 @@ Adopted from `dietrichgebert/ponytail` (the "laziest senior dev" ruleset), appli
 6. **Shortcuts are labelled:** `// shortcut: <the limit>, <when to upgrade>`; collected by review.
 7. **Comments say why**, in one line.
 8. **Never cut:** validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything specified here.
-9. **Every change report ends** with what was skipped or not checked and any risk (commit body or session report; there are no PRs under C-82).
+9. **Every change report ends** with what was skipped or not checked and any risk (commit body, pull request or session report).
 
 ## 2. Repository, tooling and data access
 - **pnpm only** [C-33]: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm add <pkg>`, `pnpm dlx <cli>`. Never use `npm`, `npx` or `yarn`. Never commit `package-lock.json` or `yarn.lock`. Commit `pnpm-lock.yaml` with every dependency change.
@@ -64,7 +64,7 @@ Adopted from `dietrichgebert/ponytail` (the "laziest senior dev" ruleset), appli
 Prettier (default + `prettier-plugin-tailwindcss`), ESLint (Next.js config + `@typescript-eslint` strict + `jsx-a11y` + import rules above). CI fails on lint errors and type errors.
 
 ## 8. Git and reviews
-- **Main only [C-82]:** no branches and no PRs. Work on `main`, one verified feature per commit, conventional messages (`feat(member): …`, `fix(admin): …`, `docs(design-system): …`), then push straight to `origin/main` and confirm local `HEAD` = `origin/main`. No permission needed for routine commits and pushes; never force-push, rewrite history or hard-reset. *Superseded rule, kept for history: "Branches `feat/…`, `fix/…`, `docs/…`; PRs small (< 400 lines)…"*
+- **Protected `main` [C-106]:** Admin and Trainer work stays on `admin` and `trainer` (the integrated work is on `trainer`) and is reviewed before merging into `main`. One verified feature per commit, conventional messages (`feat(member): …`, `fix(admin): …`, `docs(design-system): …`). No push, merge or deployment without the owner's explicit approval; never force-push, rewrite history or hard-reset. *Superseded rules, kept for history: C-82 (main-only, direct pushes, no PRs); "Branches `feat/…`, `fix/…`, `docs/…`; PRs small (< 400 lines)…"*
 - Commits small and single-purpose, linked in the message body to a `.design-system` section or acceptance criteria IDs where relevant. Never commit broken or partial work.
 - `.design-system/` is version controlled; spec updates are committed like code.
 - Commit checklist (before each feature commit): acceptance criteria ticked; anti-generic UI review ([DESIGN-PRINCIPLES](../03-design-system/DESIGN-PRINCIPLES.md)) for UI changes; screenshots light/dark (admin); reduced-motion check; `.design-system` updated if behaviour changed; "Skipped / not checked / risks" section.

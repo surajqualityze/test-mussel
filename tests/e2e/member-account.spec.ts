@@ -51,6 +51,7 @@ test("settings, support and deletion are scoped to this demo account", async ({p
   await main.getByLabel("New password",{exact:true}).fill("Example-Only-123");
   await main.getByLabel("Confirm new password").fill("Example-Only-123");
   await main.getByRole("button",{name:"Update password"}).click();
+  await expect(main.getByRole("heading",{name:"Password checked"})).toBeVisible(); // a published demo password never changes (C-53 D2)
   await main.getByText("Back to settings").click();
   await main.getByRole("link",{name:/Request account deletion/}).click();
   await main.getByRole("button",{name:"Request deletion"}).click();
