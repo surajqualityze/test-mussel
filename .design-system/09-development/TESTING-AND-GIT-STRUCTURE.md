@@ -31,7 +31,7 @@ Some of these files are new or changed in the uncommitted F4 member-app work (fo
 | File | Setting |
 |---|---|
 | `vitest.config.ts` | `include: tests/unit/**/*.test.ts, tests/contracts/**/*.test.ts`; `environment: node`; setup `tests/setup-timezone.ts`; `@` → `src` |
-| `playwright.config.ts` | `testDir: tests/e2e`; runs against `pnpm start` on port 3100 (`E2E_PORT`); projects `chromium` and `mobile` (Pixel 7); trace kept on failure; output in the default `test-results/`; in CI also an HTML report |
+| `playwright.config.ts` | `testDir: tests/e2e`; runs against `pnpm demo start` on port 3100 (`E2E_PORT`); projects `chromium` and `mobile` (Pixel 7); trace kept on failure; output in the default `test-results/`; in CI also an HTML report |
 | `.github/workflows/ci.yml` | Runs on pull requests and on pushes to `main` and `trainer`. Three jobs: static checks and unit tests (frozen install, `check:repo`, typecheck, lint, test); production build; browser tests against that build, split into three parallel parts with Playwright `--shard`. Each part always uploads `playwright-report/` and `test-results/`. Read-only token, no deployment |
 
 ## 4. Local-only testing folder (ignored)
@@ -68,8 +68,8 @@ ESLint also ignores `blob-report/` and `coverage/` (added alongside `.local-test
 ```powershell
 pnpm test          # Vitest: unit + contract tests
 pnpm test:tz       # the zone-sensitive tests in four time zones
-pnpm build         # needed before E2E
-pnpm test:e2e      # Playwright against pnpm start on :3100
+pnpm demo build    # needed before E2E
+pnpm test:e2e      # Playwright against pnpm demo start on :3100
 pnpm typecheck
 pnpm lint
 ```

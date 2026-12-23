@@ -8,7 +8,7 @@ Supabase is deferred [C-31]. Tests run against the mock service layer ([FRONTEND
 - **Contract tests** (`tests/contracts/*.contract.test.ts`): written against the service interfaces and run against the mock now. The same suite runs against the Supabase implementation in Phase 1B, which is the main guard against a rewrite.
 - **Playwright:** journeys per role using demo personas, axe, and visual regression. Each test starts from a seeded `localStorage` state (fixture snapshot injected via `addInitScript`), and a shared check fails any route that logs a hydration error (AC-FDS-07). Permission tests here check **UI gating only**. Enforcement (RLS, RPC permission checks), concurrency and scheduled jobs can only be tested in Phase 1B.
 - **Lighthouse CI** on website routes.
-- CI: `pnpm install --frozen-lockfile` → lockfile check → `pnpm typecheck` → `pnpm lint` → `pnpm test` → `pnpm build` → `pnpm test:e2e` (against `pnpm start`).
+- CI: `pnpm install --frozen-lockfile` → lockfile check → `pnpm typecheck` → `pnpm lint` → `pnpm test` → `pnpm build` must refuse demo data [C-107] → `pnpm demo build` → `pnpm test:e2e` (against `pnpm demo start`).
 - Time zones [C-52]: `pnpm test:tz` reruns the mock-rule and seed tests in a child process per machine zone (America/Los_Angeles, Pacific/Kiritimati, UTC, Asia/Kolkata). The zone is applied at runtime through `MH_TEST_TZ` because Windows ignores most `TZ` values at process start; a test proves each switch took effect. Worked examples live in `tests/fixtures/rule-examples/` for reuse by contract tests.
 
 Everything below that mentions pgTAP, `supabase/`, RLS or JWTs is the Phase 1B target.

@@ -2,7 +2,7 @@
 
 - **Source of truth:** `.design-system/README.md`. If code and the spec disagree, the spec (and `01-product/DECISIONS-LOG.md`) wins; update the spec in the same change if you must deviate.
 - **Current phase:** 1A, Frontend. Work milestone by milestone (`.design-system/09-development/DEVELOPMENT-PHASES.md`); don't start the next milestone until the current one is verified.
-- **pnpm only** (C-33): `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm dlx <cli>`. Never npm, npx or yarn; never commit another lockfile. Node.js 22 LTS, pnpm 10 (C-39).
+- **pnpm only** (C-33): `pnpm install`, `pnpm dev`, `pnpm demo build`, `pnpm demo start`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm dlx <cli>`. Never npm, npx or yarn; never commit another lockfile. Node.js 22 LTS, pnpm 10 (C-39). Plain `pnpm build` and `pnpm start` refuse demo data on purpose (C-107).
 - **No Supabase in Phase 1A** (C-31): no `@supabase/*` packages, clients, migrations or env vars. Data goes through `src/features/<feature>/data.ts` over `src/services` contracts; demo data lives in browser `localStorage` (C-35, `.design-system/06-architecture/FRONTEND-DATA-STRATEGY.md`).
 - **Styling:** semantic token classes only (`bg-surface`, `text-fg-muted`); no raw colours. Tokens live in `src/styles/tokens.css`.
 - **Browser support:** Baseline Widely available (`.design-system/08-engineering/PERFORMANCE.md`).

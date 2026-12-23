@@ -13,7 +13,7 @@ Adopted from `dietrichgebert/ponytail` (the "laziest senior dev" ruleset), appli
 9. **Every change report ends** with what was skipped or not checked and any risk (commit body, pull request or session report).
 
 ## 2. Repository, tooling and data access
-- **pnpm only** [C-33]: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm add <pkg>`, `pnpm dlx <cli>`. Never use `npm`, `npx` or `yarn`. Never commit `package-lock.json` or `yarn.lock`. Commit `pnpm-lock.yaml` with every dependency change.
+- **pnpm only** [C-33]: `pnpm install`, `pnpm dev`, `pnpm demo build`, `pnpm demo start` [C-107], `pnpm lint`, `pnpm typecheck`, `pnpm add <pkg>`, `pnpm dlx <cli>`. Never use `npm`, `npx` or `yarn`. Never commit `package-lock.json` or `yarn.lock`. Commit `pnpm-lock.yaml` with every dependency change.
 - **Layout** [C-32]: Next.js at the repository root; application code in `src/`; import via `@/` (→ `src/`). No nested app folders ([PROJECT-STRUCTURE](PROJECT-STRUCTURE.md)).
 - **Data access** [C-31, C-35]: UI reaches data only through the feature data layer (`src/features/<feature>/data.ts`), which sits on the `src/services` contracts. Never touch `localStorage` outside `src/services/mock/`. Never read browser storage during render; follow the hydration rules ([FRONTEND-DATA-STRATEGY](../06-architecture/FRONTEND-DATA-STRATEGY.md)). No `@supabase/*` imports in Phase 1A. In Phase 1B they are allowed only inside `src/services/supabase/`.
 - **Mock honesty:** mock code lives under `src/services/mock/`, is labelled as such, and is never described in UI copy, PRs or docs as production behaviour.

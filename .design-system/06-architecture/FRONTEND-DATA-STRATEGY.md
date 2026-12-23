@@ -150,7 +150,7 @@ In Phase 1B, generated database types are mapped to domain types inside `src/ser
 
 ## 8. Guardrails
 
-- **Production build guard (now):** `next.config.ts` fails the build when `VERCEL_ENV === "production"` (or a `production` deploy target) and the data source is mock. Phase 1A has no other data source, so no production deployment is possible [C-34].
+- **Production build guard (now):** `next.config.ts` fails the build when `VERCEL_ENV === "production"` (or a `production` deploy target) and the data source is mock. Phase 1A has no other data source, so no production deployment is possible [C-34]. Since C-107 any other production-mode build or `next start` also fails unless `DEMO_DATA=allow` is set. `pnpm demo …` sets it from `.env.demo` for local use, browser tests and CI. It never overrides the `VERCEL_ENV` rule.
 - **Bundle exclusion (Phase 1B) [C-37]:**
   - Production builds resolve the services entry to the Supabase implementation only.
   - The mock runtime is reachable only through `src/services/mock/index.ts`, which carries the marker `MH_MOCK_RUNTIME`.
@@ -181,7 +181,7 @@ Full steps: [IMPLEMENTATION-PLAN](../09-development/IMPLEMENTATION-PLAN.md).
 - [ ] AC-FDS-01: A fresh clone runs with `pnpm install && pnpm dev` with no environment variables, network services or sign-in barrier.
 - [ ] AC-FDS-02: No `@supabase/*` dependency exists in `package.json`; lint fails if one is imported.
 - [ ] AC-FDS-03: Every page using demo data shows the "Demo data" badge.
-- [ ] AC-FDS-04: A production-environment build with the mock data source fails with a clear message.
+- [ ] AC-FDS-04: A production-environment build with the mock data source fails with a clear message. So does any production-mode build or server without `DEMO_DATA=allow` [C-107].
 - [ ] AC-FDS-05: Mock rules pass the example tables for membership dates, attendance credits and duplicate scans.
 - [ ] AC-FDS-06: UI components import no service implementation or storage module (import-boundary lint passes).
 - [ ] AC-FDS-07: No route logs a React hydration error (Playwright, all surfaces, cold storage and seeded storage).

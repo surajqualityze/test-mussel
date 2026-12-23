@@ -13,12 +13,22 @@ export function isProductionDeployment(env: Env = process.env): boolean {
   return env.VERCEL_ENV === "production";
 }
 
-// Called from next.config.ts: a production deployment must never run on demo data.
+// Called from next.config.ts by every build and every start. Demo sign-in uses published passwords, so:
+// - a production deployment must never run on demo data, whatever else is set;
+// - any other production-mode build or server (another host, a container, a preview) needs an explicit
+//   DEMO_DATA=allow. `pnpm demo …` sets it from .env.demo for local work, browser tests and CI.
 export function assertDataSourceAllowed(env: Env = process.env): void {
-  if (isProductionDeployment(env) && resolveDataSource(env) === "mock") {
+  if (resolveDataSource(env) !== "mock") return;
+  if (isProductionDeployment(env)) {
     throw new Error(
       "MuscleHub: production builds are blocked while the data source is mock (decisions C-31, C-34). " +
         "Production launch requires the Supabase backend (Phase 1B).",
+    );
+  }
+  if (env.NODE_ENV === "production" && env.DEMO_DATA !== "allow") {
+    throw new Error(
+      "MuscleHub: no real data source is configured, and demo data (with its published passwords) is never used by default. " +
+        "For a local or test build, run `pnpm demo build` and `pnpm demo start`.",
     );
   }
 }

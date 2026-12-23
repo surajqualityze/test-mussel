@@ -38,6 +38,7 @@
 ## 4. Application security
 
 - **Headers** (via `next.config.ts` headers or `src/proxy.ts`): `Content-Security-Policy` with nonces for scripts (Next.js supports nonce-based CSP), `frame-ancestors 'none'`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), geolocation=(), microphone=()` (camera only for the scanner).
+  **In place since 2026-12-23** (`next.config.ts`, tested in `tests/e2e/security-headers.spec.ts`), with two differences: scripts allow `unsafe-inline`, because prerendered pages can't carry a nonce, to be replaced by script hashes before launch; and HSTS leaves out subdomains and preload until the domain is decided (Q-03).
 - **Server Actions:** every action re-validates input with Zod and relies on RPC permission checks. Never trust client-supplied `gym_id` without RPC verification.
 - **CSRF:** Server Actions are POST with Next.js origin checks; route handlers that mutate are not used.
 - **XSS:** React escaping; MDX blog is author-controlled (repo). Announcements render as plain text with line breaks; links are auto-linked with `rel="noopener noreferrer nofollow"`.

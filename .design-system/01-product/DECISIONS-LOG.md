@@ -131,6 +131,7 @@ C-66…C-68 were taken by the owner during the Figma Trainer Portal work (decisi
 | C-104 | **Upcoming memberships cannot change plan** (owner, 2026-12-17). A membership that hasn't started must be cancelled and a new one assigned; the cancellation and the assignment are recorded as two separate audit events. |
 | C-105 | **Plan-change price difference is informational** (owner, 2026-12-17). It compares the final prices of the old and new memberships; any outstanding balance is shown separately. No payment, refund, charge or proration is created; money stays in the Payments module. |
 | C-106 | **Branches and approvals** (owner, 2026-12-23; supersedes the main-only rule of C-82). `main` is the protected baseline. Admin and Trainer work stays on its own branch; the integrated Admin + Trainer work currently lives on `trainer`. Changes are reviewed before they are merged into `main`. Nothing is pushed, merged or deployed without the owner's explicit approval. |
+| C-107 | **Demo data only on request** (owner's production-readiness brief, 2026-12-23: production must fail safely and never fall back to demo sign-in or records). Every production-mode build and server refuses demo data unless `DEMO_DATA=allow` is set. `pnpm demo build` and `pnpm demo start` set it from the committed `.env.demo`, for local use, browser tests and CI. A Vercel production deployment refuses it always. `pnpm dev` is unchanged. Extends C-31 and C-34. |
 
 ### Stage A proposals (2026-12-11, **awaiting owner approval**, not yet decisions)
 
@@ -261,3 +262,4 @@ Tracked with owner and impact in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). Summary: Q
 | 2026-12-17 | Milestone 2 final acceptance QA in Present mode (Extend, Cancel, Transfer, role switching via a prototype variable, 768/390 touch targets); no decision changed. Record in the spec §19. |
 | 2026-12-17 | Milestone 2 owner review corrections: owner paths for backdate >7 days, custom discount and freeze over limit; receptionist blocked states; role switching on 768/390; transfer review at 768/390; post-cancel Overview and Security; no decision changed. Record in the spec §20. |
 | 2026-12-23 | C-106: `main` protected, Admin and Trainer work on branches, review before merging, explicit approval for every push, merge and deployment (C-82 superseded). C-53 D2 clarified: members with their own password can change it. |
+| 2026-12-23 | C-107: demo data has to be asked for in production-mode builds. Backend plan, schema additions (§17) and production-readiness audit written; both propose, neither decides. |

@@ -36,7 +36,7 @@ never reuse them anywhere else, and never enter real personal data.
 pnpm typecheck
 pnpm lint
 pnpm test                                  # unit and contract tests
-pnpm build
+pnpm demo build                            # production build on demo data
 pnpm exec playwright install chromium      # once
 pnpm test:e2e                              # browser tests; needs the build above
 ```
@@ -52,11 +52,15 @@ pnpm test:e2e                              # browser tests; needs the build abov
 - **Access rules in the browser are not security.** They show how each role should behave, but
   anyone can bypass them with developer tools. Real authorization has to be enforced on a server.
 - **The backend is not built.** Supabase is the planned choice, in a later phase.
-- **Production deployment is not configured.**
+- **Production deployment is not configured.** `pnpm build` stops on purpose until a real data source
+  exists. `pnpm demo build` and `pnpm demo start` run the same build on demo data, for local use and
+  tests only.
 
 ## Documentation
 
 - [`.design-system/README.md`](.design-system/README.md): product and design specification, the
   source of truth
+- [Production readiness](.design-system/09-development/PRODUCTION-READINESS.md): what is finished, what
+  isn't safe yet, and what has to be configured
 - [`AGENTS.md`](AGENTS.md): working rules, including the Git workflow. `main` is the protected
   baseline; changes are reviewed before they are merged into it.

@@ -13,7 +13,7 @@ mussel-hub/                          ← repository root = Next.js project root
 ├── public/                          static assets served at /
 ├── src/                             all application code (see §2)
 ├── tests/                           Vitest unit/contract tests and Playwright e2e (see §3)
-├── scripts/                         repo scripts (e.g. check-placeholders.ts, check-lockfiles.ts)
+├── scripts/                         repo scripts (check-lockfiles.ts, test-timezones.ts)
 ├── supabase/                        (Phase 1B) config.toml, migrations/, seed/, functions/, tests/. Does not exist in Phase 1A
 ├── AGENTS.md / CLAUDE.md            agent pointers to .design-system, browser-support policy, pnpm-only rule, Git workflow. Version controlled [C-82; C-40 superseded]
 ├── components.json                  shadcn/ui config (aliases point into src/)
@@ -29,7 +29,7 @@ mussel-hub/                          ← repository root = Next.js project root
 ├── vitest.config.ts  playwright.config.ts
 ├── .github/workflows/ci.yml         pnpm CI (§5)
 ├── .env.example                     variable names only (§6)
-└── .gitignore                       .env* (except .env.example), other lockfiles, build/test output, `.claude/settings.local.json` and the design reference images
+└── .gitignore                       .env* (except .env.example and .env.demo), other lockfiles, build/test output, `.claude/settings.local.json` and the design reference images
 ```
 
 There's no root `app/`, `components/`, `lib/` or `styles/`. All of them live under `src/`.
@@ -125,7 +125,7 @@ public/
 ├── icons/                            PWA icons
 └── sw.js                             (if hand-written service worker)
 scripts/
-├── check-placeholders.ts
+├── check-placeholders.ts             planned, before the website launch
 └── check-lockfiles.ts                fails if package-lock.json or yarn.lock exists
 ```
 
@@ -148,8 +148,9 @@ pnpm is the only package manager [C-33]. Never run `npm` or `yarn`, and never co
 |---|---|
 | `pnpm install` | install dependencies (CI: `pnpm install --frozen-lockfile`) |
 | `pnpm dev` | `next dev` |
-| `pnpm build` | `next build` |
-| `pnpm start` | `next start` |
+| `pnpm build` | `next build`. Refuses demo data [C-107] |
+| `pnpm start` | `next start`. Refuses demo data [C-107] |
+| `pnpm demo build`, `pnpm demo start` | The same with `DEMO_DATA=allow` from `.env.demo`: local use, browser tests and CI |
 | `pnpm lint` | `eslint .` |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm test` | Vitest (unit + contracts) |

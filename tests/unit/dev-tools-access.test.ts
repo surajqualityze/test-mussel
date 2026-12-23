@@ -28,7 +28,7 @@ describe("dev tools access (C-57 E1)", () => {
 
   it("is available locally and under `vercel dev`", () => {
     expect(devToolsAccess({})).toBe("available");
-    expect(devToolsAccess({ NODE_ENV: "production" })).toBe("available"); // `pnpm start` and e2e
+    expect(devToolsAccess({ NODE_ENV: "production" })).toBe("available"); // `pnpm demo start` and e2e
     expect(devToolsAccess({ VERCEL: "1", VERCEL_ENV: "development" })).toBe("available");
   });
 });

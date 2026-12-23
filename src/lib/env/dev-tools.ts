@@ -5,7 +5,7 @@
 // - Vercel previews: only once Deployment Protection for previews has been confirmed in the
 //   Vercel project settings. Preview privacy is not assumed (C-57 clarification). On 2026-12-04
 //   no Vercel project was linked to this repository, so it is unverified and the tools stay off.
-// - Local (`pnpm dev`, `pnpm start`, e2e) and `vercel dev`: available.
+// - Local (`pnpm dev`, `pnpm demo start`, e2e) and `vercel dev`: available.
 
 import { isProductionDeployment } from "./data-source";
 
