@@ -219,7 +219,7 @@ Browser tests can time out when the machine is busy. With 5 workers two earlier 
 
 - The demo trainer sees Figma's 14 invented clients as well as the 5 members Admin assigns to them. Admin shows only the 5. The 14 are the one exception to "assigned clients only".
 - Gym members have no usernames, goals or shared logs in the data, so the portal shows the member code and "Not shared".
-- Time off, corrections, photos and availability still have no approval screen in Admin (TI-08, TI-10).
+- Time off, corrections, photos and availability still can’t be decided in Admin (TI-08, TI-10). Since 2026-12-23 the owner can read them, and the trainer’s profile before approving.
 - A Buddy package whose two members have different trainers shows as a single package to each.
 - Demo data saved by an earlier version of the portal is reset on the next visit.
 - After one more release, the old invitation address can go.

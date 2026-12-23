@@ -1,6 +1,6 @@
 # Trainer Portal implementation inventory
 
-Branch `trainer`, based on `f9eb20d`, with the Admin branch merged in on 2026-12-23 (see [After the Admin merge](#after-the-admin-merge)). Frontend only, on demo data (C-31, C-35). Figma source: the 12 "TRAINER PORTAL" sections of the MuscleHub file.
+On `main` since `d2363ea`. Built on branch `trainer` from `f9eb20d`, with the Admin branch merged in on 2026-12-23 (see [After the Admin merge](#after-the-admin-merge)). Frontend only, on demo data (C-31, C-35). Figma source: the 12 "TRAINER PORTAL" sections of the MuscleHub file.
 
 ## Routes
 
@@ -33,9 +33,9 @@ These have no C-numbers yet: `main` is changing at the same time, so number them
 | TI-05 | Reset links last 1 hour | C-54 | No | Keep | None |
 | TI-06 | "Change password" sends a reset link | Figma has the row, no form | No | Keep: one password flow | Confirm |
 | TI-07 | Free time in the agenda reads "Free until 7:00 am" | Figma: "Open slot · members can request" | No | Keep: a gap can be shorter than a session | Confirm |
-| TI-08 | Availability changes save at once | TR-9 (Proposed): the trainer proposes, the owner approves. Figma has no approval step | Yes: approval needs an Admin queue | Keep for the demo; decide before the backend | **Approve** |
+| TI-08 | Availability changes save at once | TR-9 (Proposed): the trainer proposes, the owner approves. Figma’s Admin frame 348:941 says “Changes to PT hours: Need your approval” (found 2026-12-23), but the portal frames show no waiting state | Yes: approval needs an Admin queue | Keep for the demo; decide before the backend | **Approve** |
 | TI-09 | Shift pass is also in the Profile menu; the template editor adds "Move up" and a note | Not in Figma | No | Keep | Confirm |
-| TI-10 | Time off, corrections, photos and member answers stay "waiting" | The owner approves them | Yes: Admin needs the approval screens | Keep; join when Admin has them | None |
+| TI-10 | Time off, corrections, photos and member answers stay "waiting" | The owner approves them | Yes. Since 2026-12-23 the owner sees time off and corrections, but can’t answer them. Time off has a design (348:941); corrections have none | Build the time-off decision next | None |
 
 ## After the Admin merge
 

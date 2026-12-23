@@ -2,14 +2,14 @@
 
 ## Current state (2026-12-23, takeover)
 
-This section replaces every earlier status and QA note below; those are kept as history. Work is uncommitted on `main` in the Admin working directory.
+This section replaces every earlier status and QA note below; those are kept as history. The work was committed as `1751695`, merged with the Trainer Portal (`846428e`) and is on `main` since `d2363ea`. Updated on `production-readiness` the same day: the owner now reads a trainer’s profile, PT hours, time off and correction requests. No frame changed class. Module view and priorities: [PRODUCTION-READINESS §3](PRODUCTION-READINESS.md).
 
 Frames: **213 complete, 60 partial, 0 missing, 10 blocked** (283). This replaces the earlier count of 268 built, which was too generous: it accepted a screen when its route existed, even if a designed element was left out.
 
 - **Complete**: every element of the frame that has data or an approved rule behind it exists and works. It isn't a pixel-perfect claim; see *Verification*.
 - **Partial**: the screen works, and the last column names what is absent and why.
 - **Missing**: could be built today and isn't. None are left.
-- **Blocked**: can't be built until a decision, a data model, camera scanning or the Trainer Portal merge.
+- **Blocked**: can't be built until a decision, a data model, camera scanning or bookings shared between the apps.
 
 How it was classified: the wording of all 283 frames was exported from Figma and compared with the code, and the 1,127 unmatched labels were reviewed as sample data, different wording or an absent element. Labels containing demo people's names were skipped. This finds missing content, not visual differences.
 
@@ -36,7 +36,7 @@ What the 70 partial and blocked frames wait for:
 | Reason | Partial | Blocked |
 |---|---|---|
 | No data model (sign-in times, plan tiers and versions, benefit ledger, several workouts per plan, desk staff shifts, logo, image upload) | 23 | 5 |
-| Trainer Portal merge (bookings, portal profile, PT hours, time off) | 14 | 1 |
+| Trainer data that Admin can’t use yet: shared bookings, approval of trainer requests, checking of documents | 14 | 1 |
 | Product decision (joining fee, GSTIN, streak thresholds, PT rules, Buddy sharing, risk signals) | 13 | 2 |
 | Camera scanning, not in Phase 1A | 10 | 2 |
 
@@ -132,9 +132,9 @@ The owner and desk tests in app-shells.spec.ts cover login, navigation, search b
 
 | Frame | Design | Size | Status | Implementation and evidence |
 |---|---|---|---|---|
-| 224:10056 | Overview · Owner · Desktop | 1440×2720 | Partial | /admin · merge · “PT bookings today” needs portal bookings |
+| 224:10056 | Overview · Owner · Desktop | 1440×2720 | Partial | /admin · trainer data · “PT bookings today” needs portal bookings |
 | 226:10855 | Overview · Receptionist · Desktop | 1440×2469 | Complete | /admin |
-| 226:11639 | Overview · Owner · Desktop · Dark | 1440×2422 | Partial | /admin · merge · “PT bookings today” needs portal bookings |
+| 226:11639 | Overview · Owner · Desktop · Dark | 1440×2422 | Partial | /admin · trainer data · “PT bookings today” needs portal bookings |
 | 228:10123 | Overview · Owner · Loading | 1440×2277 | Complete | /admin |
 | 228:10987 | Overview · Owner · New gym (no data yet) | 1440×2443 | Complete | /admin |
 | 228:11811 | Overview · Owner · Widget failed to load | 1440×2422 | Complete | /admin |
@@ -460,23 +460,23 @@ The owner and desk tests in app-shells.spec.ts cover login, navigation, search b
 
 | Frame | Design | Size | Status | Implementation and evidence |
 |---|---|---|---|---|
-| 346:845 | Trainers · Directory | 1440×1024 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no specialisations or sessions done this week |
-| 346:1452 | Trainers · Kavya Rao · Overview | 1440×1429 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · profile fields, bookings and certificates are written in the portal |
-| 346:2018 | Trainers · Kavya Rao · Clients | 1440×1403 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no next session per client |
-| 348:941 | Trainers · Kavya Rao · Schedule | 1440×1153 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · floor shift only; PT hours, limits and time off are in the portal |
-| 348:1447 | Trainers · Kavya Rao · Bookings | 1440×1218 | Blocked | merge · bookings exist only on the trainer branch |
+| 346:845 | Trainers · Directory | 1440×1024 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no specialisations or sessions done this week |
+| 346:1452 | Trainers · Kavya Rao · Overview | 1440×1429 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · profile fields shown; no bookings, no checked identity or certificates |
+| 346:2018 | Trainers · Kavya Rao · Clients | 1440×1403 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no next session per client |
+| 348:941 | Trainers · Kavya Rao · Schedule | 1440×1153 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · PT hours and time off shown; no limits, no approve or decline |
+| 348:1447 | Trainers · Kavya Rao · Bookings | 1440×1218 | Blocked | trainer data · portal bookings aren’t shared with Admin |
 | 348:1970 | Trainers · Kavya Rao · Packages | 1440×1178 | Complete | /admin/trainers, /admin/pt-packages, /admin/payments/pt |
-| 348:2508 | Trainers · Kavya Rao · Attendance | 1440×1108 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no approved leave |
-| 348:3037 | Trainers · Kavya Rao · Performance | 1440×1114 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no cancellations, reply times or plans accepted |
+| 348:2508 | Trainers · Kavya Rao · Attendance | 1440×1108 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · leave is on the Schedule tab, not in the attendance figures |
+| 348:3037 | Trainers · Kavya Rao · Performance | 1440×1114 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no cancellations, reply times or plans accepted |
 | 349:843 | Drawer · Add trainer | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · product decision · trainer phone is excluded by plan §12 |
 | 349:960 | Drawer · Add trainer · Errors | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · product decision · trainer phone is excluded by plan §12 |
-| 349:1073 | Drawer · Edit trainer (Kavya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no phone, photo review or PT-hours approval |
-| 349:1197 | Modal · Approve trainer (Zoya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no documents, verified badge or “Ask for changes” |
-| 349:1278 | Modal · Suspend trainer (Kavya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no choice for upcoming bookings |
-| 349:1345 | Modal · Deactivate trainer (Kavya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no booking count |
+| 349:1073 | Drawer · Edit trainer (Kavya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no phone, photo review or PT-hours approval |
+| 349:1197 | Modal · Approve trainer (Zoya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · the trainer’s submission is shown; no documents, verified badge or “Ask for changes” |
+| 349:1278 | Modal · Suspend trainer (Kavya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no choice for upcoming bookings |
+| 349:1345 | Modal · Deactivate trainer (Kavya) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no booking count |
 | 349:1404 | Modal · Assign a member | 1440×900 | Complete | /admin/trainers, /admin/pt-packages, /admin/payments/pt |
-| 349:1526 | Modal · Reassign client (Tanvi) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no upcoming booking |
-| 349:1636 | Trainers · Nisha Bhat · Reassign clients | 1440×1024 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · merge · no bookings on hold |
+| 349:1526 | Modal · Reassign client (Tanvi) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no upcoming booking |
+| 349:1636 | Trainers · Nisha Bhat · Reassign clients | 1440×1024 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · trainer data · no bookings on hold |
 | 351:843 | PT packages · Catalogue | 1440×1224 | Complete | /admin/trainers, /admin/pt-packages, /admin/payments/pt |
 | 351:1525 | Drawer · Edit package (Strength · Single 24) | 1440×900 | Complete | /admin/trainers, /admin/pt-packages, /admin/payments/pt |
 | 351:1683 | Drawer · Edit package (Functional · Buddy 24) | 1440×900 | Partial | /admin/trainers, /admin/pt-packages, /admin/payments/pt · product decision · how two buddies share sessions is not confirmed |

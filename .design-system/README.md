@@ -101,6 +101,7 @@ This directory is the **single source of truth** for building MuscleHub, a gym m
 │   ├── TECH-STACK.md              includes Supabase vs PocketBase reasoning
 │   ├── DATABASE-COMPARISON.md     Why PostgreSQL: Supabase, MongoDB, Firestore, Neon, MySQL (Stage B)
 │   ├── IMPLEMENTATION-ARCHITECTURE.md  target Next.js + Supabase build plan (Stage B, proposed)
+│   ├── BACKEND-IMPLEMENTATION-PLAN.md  build order, sign-in, RLS, swap from demo data (proposed)
 │   ├── adr/                       architecture decision records ADR-001…ADR-010
 │   ├── FRONTEND-DATA-STRATEGY.md  service contracts + mock data (current phase)
 │   ├── APPLICATION-ARCHITECTURE.md  current (mock) and target (Supabase)

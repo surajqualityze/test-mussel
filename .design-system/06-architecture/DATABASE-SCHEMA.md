@@ -741,3 +741,40 @@ Review of §0–§15 against the Stage B checklist. Nothing here has been run ag
 | `booking_participants.attendance_session_id` | New, nullable (finding 16) |
 | Every tenant parent | `unique (gym_id, id)` for composite FKs (finding 3) |
 | Money columns | `_paise bigint` (16.2) |
+
+## 17. Additions for decisions made after Stage B (2026-12-23) [Proposed]
+
+> The frontend now relies on rules that §1–§16 don't store. **Design only**: nothing here exists in a database [C-31]. §0 conventions apply. Order and policies: [BACKEND-IMPLEMENTATION-PLAN](BACKEND-IMPLEMENTATION-PLAN.md).
+
+### 17.1 Changes to existing definitions
+
+| Object | Change | Why |
+|---|---|---|
+| `members.email` | `not null` until anonymised: `check (email is not null or anonymized_at is not null)` | C-87 |
+| `members.phone` | Optional. Drop the §4 check that required it; keep the E.164 format check | C-87 supersedes MM-3 |
+| `members.invite_status` | Remove. Members get a temporary password, not an invite | C-86 |
+| `account_status` | Add `invited` and `setup_incomplete` before `pending_approval` | Trainer invitation (TI-01, TI-02) |
+| `trainers` | Add `suggested_username citext`, `offers_pt bool`, `client_capacity smallint check (client_capacity between 1 and 100)`, `languages text[]`, `experience text`, `shift_starts_at time`, `shift_ends_at time` | Admin's Edit trainer form and the portal profile |
+| `membership_adjustments.kind` | Add `plan_change`, with `previous_membership_id` and `next_membership_id` | C-98 |
+| `permissions` | Seed `members.reset_password`. The frontend matrix lacks this key and checks `members.edit`, which the same roles hold | C-92 |
+
+`last_sign_in_at` needs no column: Supabase keeps it in `auth.users`. Expose it through a function that checks `staff.manage`.
+
+### 17.2 New tables
+
+| Table | Columns (besides `id`, `gym_id`, `created_at`) | Constraints and access |
+|---|---|---|
+| `temporary_credentials` | `user_id`, `issued_by`, `issued_at`, `expires_at`, `replaced_at`, `revoked_at` | One open row per user: `unique (user_id) where replaced_at is null and revoked_at is null`. State (Issued, Expired, Replaced, Revoked) is derived, never stored (C-99). **Never holds the password or a hash**; Supabase Auth holds the hash. No direct access for any client role |
+| `account_invitations` | `email citext`, `role app_role`, `trainer_id null`, `token_hash bytea unique`, `expires_at`, `accepted_at`, `revoked_at`, `invited_by` | Staff 7 days, trainers 24 hours. One open invitation per gym and email. Stores SHA-256 of a 256-bit token, never the token. Read: `staff.manage`, without `token_hash` |
+| `membership_requests` | `membership_id`, `member_id`, `kind (pause, transfer)`, `payload jsonb`, `status (pending, approved, declined, cancelled)`, `decided_by`, `decided_at`, `decision_reason` | One pending per membership and kind. Declining needs a reason (C-95). Members read and cancel their own |
+| `support_messages` | `user_id`, `kind (report, feedback)`, `category`, `message`, `rating smallint null`, `file_id null` | Sender inserts and reads their own; owner reads. Attachments go to private storage |
+| `account_deletion_requests` | `member_id`, `requested_at`, `cancelled_at`, `completed_at`, `completed_by` | One open per member. Completing it runs the anonymisation of A-19. Waiting period: Q-04 |
+| `notification_mutes` | `user_id`, `kind`, primary key (`gym_id`, `user_id`, `kind`) | Own rows only |
+| `cash_reconciliations` | `gym_date`, `expected_paise bigint`, `counted_paise bigint`, `note`, `checked_by` | Append-only. `payments.view_all` |
+| `export_log` | `actor_user_id`, `report`, `row_count` | Append-only. Written by the export endpoint itself, so an export can't skip it |
+
+Expense edits need no table: the audit trigger on `expenses` (§11) keeps before and after.
+
+### 17.3 Not designed, because a decision is missing
+
+Benefits ledger and plan tiers, plan versions, joining fee (Q-02), staff on-duty status and devices, Buddy credit rules (Q-20), GSTIN on receipts. They match partial or blocked frames in the [Admin inventory](../09-development/ADMIN-IMPLEMENTATION-INVENTORY.md).
