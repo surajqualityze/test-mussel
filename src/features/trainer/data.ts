@@ -7,11 +7,12 @@ import { services, useGymClock, useQuery, type Query } from "@/features/member/d
 import { toActionResult } from "@/lib/result";
 import { hasLapsed } from "@/lib/trainer/rules";
 import type { TrainerAction, TrainerView } from "@/services/contracts/trainer";
+import type { Session } from "@/types/domain/identity";
 import type { GymId } from "@/types/primitives";
 
-/** The signed-in trainer's portal. "Now" follows the clock, so "in 8 min" and lapsed requests stay right between reads. */
-export function useTrainerQuery(gym: GymId): Query<TrainerView> {
-  const query = useQuery(`trainer:${gym}`, async () => (await services()).trainer.read(gym));
+/** The signed-in trainer's portal, kept per user so a change of account never shows the last one's data. "Now" follows the clock, so "in 8 min" and lapsed requests stay right between reads. */
+export function useTrainerQuery({ gymId: gym, userId }: Pick<Session, "gymId" | "userId">): Query<TrainerView> {
+  const query = useQuery(`trainer:${gym}:${userId}`, async () => (await services()).trainer.read(gym));
   const clock = useGymClock();
   if (query.status !== "ready" || !clock) return query;
   const { now } = clock;

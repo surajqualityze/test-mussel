@@ -104,6 +104,8 @@ export const requestReset = (input: RequestResetInput): Promise<ActionResult<voi
 /** VALIDATION with `details.token`: "invalid", "replaced" or "expired". */
 export const resetPassword = (input: ResetPasswordInput): Promise<ActionResult<void>> => toActionResult(async () => (await auth()).resetPassword(input), "mock");
 
+export const inspectInvite = (token: string) => toActionResult(async () => (await auth()).inspectInvite({ token }), "mock");
+
 /** INVITE_EXPIRED (details say if already accepted or replaced), or VALIDATION for an unknown link. */
 export const acceptInvite = (input: AcceptInviteInput): Promise<ActionResult<Session>> => toActionResult(async () => (await auth()).acceptInvite(input), "mock");
 

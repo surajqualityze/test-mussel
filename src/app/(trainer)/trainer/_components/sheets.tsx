@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { describe, first, sessionText, shortDay, timeOf, weekdayShort, when } from "@/features/trainer/format";
+import { describe, first, handle, sessionText, shortDay, timeOf, weekdayShort, when } from "@/features/trainer/format";
 import { addDays } from "@/lib/iso-date";
 import { BOOKING_DAYS, dayOf, slotsFor } from "@/lib/trainer/rules";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ export function NoteSheet({ client, onClose }: { client: TrainerClient; onClose:
   const name = first(client.name);
   return (
     <Sheet title={`Add a note for ${client.name}`} onClose={onClose}>
-      <p className="text-glass-note text-fg-muted">@{client.username}</p>
+      <p className="text-glass-note text-fg-muted">{handle(client)}</p>
       <Area label="Note" value={text} onChange={setText} max={500} error={errors.text} />
       <h3 className="text-glass-note">Who can see this?</h3>
       <RadioCards label="Who can see this?" value={visibility} onChange={setVisibility} options={[{ value: "private", label: "Private", sub: "Only you" }, { value: "staff", label: "Staff", sub: "You and the gym owner" }, { value: "shared", label: `Shared with ${name}`, sub: `${name} sees it in the MuscleHub app` }]} />
@@ -42,9 +42,9 @@ export function ContactSheet({ client, onClose }: { client: TrainerClient; onClo
   const masked = `${client.phone.slice(0, 6)}••• ••${client.phone.slice(-3)}`;
   return (
     <Sheet title={`Contact ${client.name}`} onClose={onClose}>
-      <p className="text-glass-note text-fg-muted">@{client.username}</p>
+      <p className="text-glass-note text-fg-muted">{handle(client)}</p>
       <div className="divide-y divide-divider">
-        <a href={`tel:${client.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 py-3"><IconDisc name="phone" /><span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">Call</span><span className="block text-glass-caption text-fg-muted">{masked} · {name} shares this number with their trainer</span></span><Icon name="chevron-right" size={16} /></a>
+        {client.phone ? <a href={`tel:${client.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 py-3"><IconDisc name="phone" /><span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">Call</span><span className="block text-glass-caption text-fg-muted">{masked} · {name} shares this number with their trainer</span></span><Icon name="chevron-right" size={16} /></a> : <Row lead={<IconDisc name="phone" />} title="Call" sub={`${name} hasn’t given the gym a phone number`} />}
         <Row lead={<IconDisc name="mail" />} title="Email" sub={`Not shared by ${name}`} end={<Pill icon="lock">Hidden</Pill>} />
         <Row lead={<IconDisc name="announcement" />} title="In-app messages" sub="Not available yet. Planned for a later release." end={<Pill icon="clock">Coming later</Pill>} />
       </div>

@@ -87,6 +87,7 @@ export interface Membership {
   discountAmount: Paise;
   finalPrice: Paise;
   renewedFromId: MembershipId | null;
+  changedFromId?: MembershipId;
   cancelledAt: IsoInstant | null;
   cancelledBy: UserId | null;
   cancelReason: string | null;

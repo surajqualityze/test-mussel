@@ -16,7 +16,7 @@ export function ResetPassword() {
     <main className="mx-auto w-full max-w-[425px] px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10 md:pt-16">
       <Page title="New password" back="/trainer/login" close>
         {state === "done" ? (
-          <StateCard icon="check" tone="success" title="Password updated" actions={<Cta href="/trainer/login">Sign in</Cta>}><p>This demo doesn’t store new passwords, so sign in with the original demo password.</p></StateCard>
+          <StateCard icon="check" tone="success" title="Password updated" actions={<Cta href="/trainer/login">Sign in</Cta>}><p>Sign in with your new password. The shared demo accounts keep their demo password.</p></StateCard>
         ) : problem ? (
           <StateCard icon="alert" tone="danger" title="This link doesn’t work" actions={<Btn href="/trainer/forgot-password">Request a new link</Btn>}><p role="alert">{problem}</p></StateCard>
         ) : (

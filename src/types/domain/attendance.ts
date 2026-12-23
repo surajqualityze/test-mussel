@@ -121,6 +121,14 @@ export interface InsideNow {
   member: ScanMember;
 }
 
+/** One line of "Recent scans". `member` is null when the code matched nobody. */
+export interface RecentScan {
+  at: IsoInstant;
+  result: ScanResult;
+  member: ScanMember | null;
+  overridden: boolean;
+}
+
 export interface LiveAttendanceEvent {
   type: "checked_in" | "checked_out" | "auto_closed" | "corrected";
   session: AttendanceSession;

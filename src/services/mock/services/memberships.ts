@@ -9,9 +9,14 @@
 import { isoDateSchema, memberIdSchema } from "@/services/contracts/common";
 import {
   cancelMembershipSchema,
+  changePlanSchema,
+  confirmPlanSchema,
+  type ChangePlan,
   endFreezeEarlySchema,
   extendMembershipSchema,
   freezeMembershipSchema,
+  reviewSchema,
+  type FreezeMembershipInput,
   previewMembershipSchema,
   renewMembershipSchema,
   sellMembershipSchema,
@@ -24,6 +29,7 @@ import type { IsoDate, MemberId, MembershipId, PlanId } from "@/types/primitives
 import { cancelMembership, endFreezeEarly, extendMembership, freezeMembership, type AdjustContext, type TermChange } from "../rules/adjustments";
 import { addDays, daysBetween } from "../rules/calendar";
 import { fail } from "../rules/fail";
+import { freezeRanges } from "../rules/membership-status";
 import { latestMembership, previewSale, renewalStart, type DiscountChoice, type SalePermissions } from "../rules/memberships";
 import { copy, type Actor, type Runtime } from "../runtime/context";
 import { recordPaymentIn, type PaymentDetails } from "../runtime/ledger";
@@ -61,6 +67,46 @@ function findMembership(d: DemoData, id: MembershipId): Membership {
 function applyChange(d: DemoData, change: TermChange) {
   for (const m of change.memberships) d.memberships[d.memberships.findIndex((x) => x.id === m.id)] = m;
   d.membershipAdjustments.push(...change.added);
+}
+
+function prepareChange(d: DemoData, a: Actor, p: ChangePlan) {
+  if (!a.roles.includes("owner")) fail("FORBIDDEN");
+  const old = findMembership(d, p.membershipId);
+  const own = membershipsOf(d, old.memberId);
+  const member = findMember(d, old.memberId);
+  if (member.status !== "active" || member.anonymizedAt) fail("MEMBER_INACTIVE");
+  const invalid = (message: string) => fail("VALIDATION", undefined, { planId: message });
+  if (old.effectiveEndDate !== p.expectedEnd) invalid("This membership changed. Review the dates and try again.");
+  if (old.cancelledAt || old.effectiveEndDate < a.today) invalid("This membership ended. Assign a new membership instead.");
+  if (old.startDate > a.today) invalid("This membership hasn't started. Cancel it before assigning another plan.");
+  if (p.endOn < old.startDate || p.endOn > old.effectiveEndDate) invalid("Choose an end date within the current term.");
+  if (p.planId === old.planId) invalid("Choose a different plan. To add time, renew or extend.");
+  if (own.some((m) => !m.cancelledAt && m.startDate > old.startDate)) invalid("Cancel the queued renewal first.");
+  if (freezeRanges(old, d.membershipAdjustments).some((range) =>
+    range.end >= p.endOn || (range.start <= a.today && range.end >= a.today))) invalid("Resume the current pause or resolve the booked pause first.");
+  const preview = previewSale({
+    plan: findPlan(d, p.planId), memberships: own.filter((m) => m.id !== old.id),
+    startDate: addDays(p.endOn, 1), discount: discountChoice(d, a, p.discount), today: a.today, can: salePermissions(a),
+  });
+  return { old, preview };
+}
+
+function pauseIn(rt: Runtime, d: DemoData, a: Actor, f: FreezeMembershipInput) {
+  const m = findMembership(d, f.membershipId);
+  const own = membershipsOf(d, m.memberId);
+  const change = freezeMembership({ now: a.now, actor: a.user.id, newId: rt.newId }, { memberships: own, adjustments: adjustmentsOf(d, own) }, {
+    membershipId: m.id,
+    start: f.startDate,
+    end: f.endDate,
+    reason: f.reason,
+    today: a.today,
+    // C-53 D6: owner-only freeze backdating (A-04) is `memberships.backdate_start`.
+    can: { backdateFreeze: a.can("memberships.backdate_start"), overrideFreezeLimits: f.overrideLimits },
+    // C-53 D5: a limit override reuses the freeze's own reason.
+    overrideReason: f.overrideLimits ? f.reason : null,
+  });
+  applyChange(d, change);
+  return toMembershipView(d, findMembership(d, m.id), a.today);
 }
 
 export function createMockMembershipsService(rt: Runtime): MembershipsService {
@@ -120,6 +166,33 @@ export function createMockMembershipsService(rt: Runtime): MembershipsService {
   }
 
   return {
+    async previewChange(gymId, input) {
+      const a = await staff(gymId, "memberships.extend");
+      const { preview } = prepareChange(rt.data(), a, rt.parse(changePlanSchema, input));
+      return copy(preview);
+    },
+
+    async changePlan(gymId, input) {
+      const a = await staff(gymId, "memberships.extend");
+      const p = rt.parse(confirmPlanSchema, input);
+      return rt.write((d) => {
+        rt.sameGym(d, gymId);
+        const { old, preview } = prepareChange(d, a, p);
+        if (preview.finalPrice !== p.expectedPrice) fail("VALIDATION", undefined, { planId: "Price changed. Review the new price." });
+        d.membershipAdjustments.push({
+          membershipId: old.id, kind: "plan_change", id: rt.newId() as import("@/types/primitives").MembershipAdjustmentId,
+          daysDelta: daysBetween(old.effectiveEndDate, p.endOn), createdAt: a.now, createdBy: a.user.id,
+          freezeStart: null, freezeEnd: null, reason: p.reason, relatedAdjustmentId: null,
+        });
+        old.effectiveEndDate = p.endOn;
+        const next = sale(d, a, { memberId: old.memberId, planId: p.planId, discount: p.discount, initialPayment: null }, preview.startDate, false);
+        const saved = findMembership(d, next.membership.id);
+        saved.renewedFromId = null;
+        saved.changedFromId = old.id;
+        return { membership: copy(saved), payment: null };
+      });
+    },
+
     async preview(gymId, input) {
       const a = await staff(gymId, "memberships.sell", "memberships.renew");
       const p = rt.parse(previewMembershipSchema, input);
@@ -164,27 +237,42 @@ export function createMockMembershipsService(rt: Runtime): MembershipsService {
       });
     },
 
+    async requests(gymId) {
+      await staff(gymId, "memberships.view");
+      return copy(rt.data().users.flatMap(u => u.memberId ?
+        (u.membershipRequests ?? []).map(request => ({ memberId: u.memberId!, request })) : []));
+    },
+
+    async review(gymId, input) {
+      const a = await staff(gymId, "memberships.freeze");
+      const review = rt.parse(reviewSchema, input);
+      const { memberId, request, approve, reason, overrideLimits } = review;
+      if (overrideLimits) rt.need(a, "memberships.freeze_override_limits");
+      rt.write(d => {
+        rt.sameGym(d, gymId);
+        const member = d.users.find(u => u.memberId === memberId);
+        const requests = member?.membershipRequests;
+        const index = requests?.findIndex(r => r.id === request.id && r.kind === request.kind) ?? -1;
+        if (!member || !requests || index < 0 || JSON.stringify(rt.parse(reviewSchema.shape.request, requests[index])) !== JSON.stringify(request))
+          fail("VALIDATION", undefined, { _form: "The request changed. Reopen the queue." });
+        if (findMembership(d, request.id).memberId !== memberId) fail("NOT_FOUND");
+        if (approve && request.kind === "pause") {
+          pauseIn(rt, d, a, rt.parse(freezeMembershipSchema, { membershipId: request.id, reason, overrideLimits,
+            startDate: request.start, endDate: addDays(request.start, request.days - 1) }));
+        }
+        // C-95: approving a transfer only records the decision. The handover is in person.
+        requests.splice(index, 1);
+        (member.requestDecisions ??= []).push({ request, approve, reason, actor: a.user.id, at: a.now });
+      });
+    },
+
     async freeze(gymId, input) {
       const a = await staff(gymId, "memberships.freeze");
       const f = rt.parse(freezeMembershipSchema, input);
       if (f.overrideLimits && !a.can("memberships.freeze_override_limits")) fail("FORBIDDEN", { permission: "memberships.freeze_override_limits" });
       return rt.write((d) => {
         rt.sameGym(d, gymId);
-        const m = findMembership(d, f.membershipId);
-        const own = membershipsOf(d, m.memberId);
-        const change = freezeMembership(ctx(a), { memberships: own, adjustments: adjustmentsOf(d, own) }, {
-          membershipId: m.id,
-          start: f.startDate,
-          end: f.endDate,
-          reason: f.reason,
-          today: a.today,
-          // C-53 D6: owner-only freeze backdating (A-04) is `memberships.backdate_start`.
-          can: { backdateFreeze: a.can("memberships.backdate_start"), overrideFreezeLimits: f.overrideLimits },
-          // C-53 D5: a limit override reuses the freeze's own reason.
-          overrideReason: f.overrideLimits ? f.reason : null,
-        });
-        applyChange(d, change);
-        return toMembershipView(d, findMembership(d, m.id), a.today);
+        return pauseIn(rt, d, a, f);
       });
     },
 

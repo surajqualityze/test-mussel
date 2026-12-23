@@ -2,6 +2,7 @@
 // In Phase 1A the implementation is a demo sign-in with no real security: the demo passwords are
 // public values in client-side code and nothing is protected (FRONTEND-DATA-STRATEGY §6, C-84).
 
+import type { IsoInstant } from "@/types/primitives";
 import { z } from "zod";
 import type { Session, SessionChange } from "@/types/domain/identity";
 import { portals } from "@/types/enums";
@@ -51,6 +52,11 @@ export const firstPasswordSchema = z.object({
 export type FirstPasswordInput = z.output<typeof firstPasswordSchema>;
 export type OnboardingAction = "skip" | "resume" | "home" | "dismiss";
 
+export type InviteStatus = "valid" | "expired" | "used" | "revoked" | "replaced";
+export type InvitePreview =
+  | { status: "valid"; fullName: string; email: string; gym: string; username: string; expiresAt: IsoInstant }
+  | { status: Exclude<InviteStatus, "valid"> | "invalid" };
+
 export interface AuthService {
   setFirstPassword(input: FirstPasswordInput): Promise<void>;
   advanceOnboarding(action: OnboardingAction): Promise<void>;
@@ -65,7 +71,9 @@ export interface AuthService {
   /** Always resolves, whether or not the email exists (no account enumeration). */
   requestReset(input: RequestResetInput): Promise<void>;
   resetPassword(input: ResetPasswordInput): Promise<void>;
-  /** INVITE_EXPIRED. */
+  /** Checks a trainer's link without using it. Only a valid link gives a name and email. */
+  inspectInvite(input: { token: string }): Promise<InvitePreview>;
+  /** Member, reception and trainer links. INVITE_EXPIRED, with `alreadyAccepted`, `replacedByNewerInvite` or `revoked`. */
   acceptInvite(input: AcceptInviteInput): Promise<Session>;
   subscribe(onChange: (change: SessionChange) => void): Unsubscribe;
 }

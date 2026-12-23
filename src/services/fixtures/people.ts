@@ -89,3 +89,10 @@ const lastNames = ["Bose", "Chawla", "Dutta", "Gill", "Joshi", "Kulkarni", "Math
 export const demoMemberNames: readonly string[] = firstNames.map((f, i) => `${f} ${lastNames[(i * 5) % lastNames.length]}`);
 
 export const emailFor = (fullName: string) => `${fullName.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`;
+
+/** Trainer accounts that show each account state after sign-in (Figma 311:38696…38846). They use DEMO_PASSWORD. */
+export const trainerStates = {
+  "pending.trainer@musclehub.demo": { fullName: "Rohan Iyer", status: "pending_approval", username: "rohan.coaches" },
+  "suspended.trainer@musclehub.demo": { fullName: "Naina Shetty", status: "suspended", username: "naina.lifts" },
+  "inactive.trainer@musclehub.demo": { fullName: "Imran Qureshi", status: "inactive", username: "imran.trains" },
+} as const;

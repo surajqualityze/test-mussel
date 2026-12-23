@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { firstTrainerVisit, trainerStates, DEMO_PASSWORD, demoPasswordFor } from "../../src/services/fixtures/demo-password";
+import { DEMO_PASSWORD, demoPasswordFor } from "../../src/services/fixtures/demo-password";
+import { trainerStates } from "../../src/services/fixtures/people";
 import { axeViolations } from "./axe";
 import { CLOCK_KEY, collectErrors, DATA_KEY } from "./demo";
 
-// The Trainer Portal end to end: first visit, daily work, account states, layout and accessibility.
+// The Trainer Portal end to end: daily work, account states, layout and accessibility.
 // The demo clock is Tuesday 8 Dec 2026, 6:52 am in the gym, the moment the Figma screens show.
 const TRAINER = "bharat@musclehub.com";
 let errors: string[] = [];
@@ -46,51 +47,21 @@ const saved = (page: Page): Promise<Saved> =>
   }, DATA_KEY);
 const booking = async (page: Page, status: string) => (await saved(page)).bookings.filter((b) => b.status === status).sort((a, b) => a.start.localeCompare(b.start));
 
-test("first visit: temporary password, new password, username, profile, dashboard", async ({ page }) => {
-  await signIn(page, firstTrainerVisit.email, firstTrainerVisit.temporary);
-  await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
-  // Nothing else opens until the set-up is done.
-  await page.goto("/trainer/clients");
-  await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
-  await page.getByLabel("New password").fill("short");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "at least 10 characters" })).toBeVisible();
-  await page.getByLabel("New password").fill("made-up-value-1");
-  await page.getByLabel("Confirm password").fill("made-up-value-1");
-  await page.getByRole("button", { name: "Continue" }).click();
-
-  await expect(page.getByRole("heading", { name: "Choose a username" })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Choose a username" })).toBeVisible();
-  await page.getByLabel("Username").fill("bharat.trains");
-  await expect(page.getByText("bharat.trains is already taken. Try another.")).toBeVisible();
-  await page.getByRole("button", { name: "kavya.coach" }).click();
-  await expect(page.getByText("kavya.coach is available")).toBeVisible();
-  await page.getByRole("button", { name: "Continue" }).click();
-
-  await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
-  await page.getByRole("button", { name: "Open my dashboard" }).click();
-  await expect(page.getByText("Check the highlighted details and try again.")).toBeVisible();
-  await page.getByLabel("About you").fill("I coach beginners towards their first strong lifts.");
-  await page.getByRole("button", { name: "Strength Training" }).click();
-  await page.getByRole("button", { name: "English" }).click();
-  await page.getByLabel("Coaching experience (you enter this)").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Open my dashboard" }).click();
-  await expect(page).toHaveURL(/\/trainer$/);
-  await expect(page.getByRole("heading", { level: 1, name: /Kavya/ })).toBeVisible();
-  await page.goto("/trainer/clients");
-  await expect(page.getByText("No clients yet")).toBeVisible();
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain("made-up-value-1");
-});
-
-test("account states explain themselves and never open the portal", async ({ page }) => {
-  for (const email of Object.keys(trainerStates)) {
-    await page.goto("/trainer/login");
-    await page.evaluate((key) => localStorage.removeItem(key), DATA_KEY);
+test("account states explain themselves and never open the portal, even by address", async ({ page }) => {
+  test.setTimeout(120_000);
+  const heading = { pending_approval: "Pending approval", suspended: "Account suspended", inactive: "Account inactive" };
+  for (const [email, state] of Object.entries(trainerStates)) {
     await signIn(page, email, DEMO_PASSWORD);
-    await expect(page.getByRole("button", { name: /sign out|back to sign in/i }).or(page.getByRole("link", { name: /sign in/i })).first()).toBeVisible();
+    const closed = page.getByRole("heading", { level: 1, name: heading[state.status as keyof typeof heading] });
+    await expect(closed).toBeVisible();
     await expect(page.getByRole("navigation")).toHaveCount(0);
-    await page.evaluate(() => { const c = localStorage.getItem("musclehub:demo:v1:clock"); localStorage.clear(); if (c) localStorage.setItem("musclehub:demo:v1:clock", c); });
+    for (const path of ["/clients", "/clients/sara", "/packages/clients/PT-0142", "/schedule", "/bookings", "/workouts", "/qr", "/profile", ...(state.status === "pending_approval" ? [] : ["/profile/edit"])]) {
+      await page.goto(`/trainer${path}`);
+      await expect(closed, `${email} ${path}`).toBeVisible({ timeout: 60_000 }); // see the size sweeps
+      await expect(page.getByText(/Sara|PT-0142/)).toHaveCount(0);
+    }
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/trainer\/login/);
   }
 });
 
@@ -116,8 +87,8 @@ test("clients: search, filter, empty result, note", async ({ page }) => {
   await page.getByLabel("Search name or @username").fill("zzz");
   await expect(page.getByText("No clients match “zzz”")).toBeVisible();
   await page.locator("main").getByText("Clear search").click();
-  await page.getByLabel("Search name or @username").fill("kabir");
-  await expect(page.getByText("1 result for “kabir”")).toBeVisible();
+  await page.getByLabel("Search name or @username").fill("kabir.lifts");
+  await expect(page.getByText("1 result for “kabir.lifts”")).toBeVisible();
   const kabir = (await saved(page)).clients.find((c) => c.name === "Kabir Singh")!;
   await page.goto(`/trainer/clients/${kabir.id}`);
   await page.getByRole("button", { name: "Add a note" }).click();

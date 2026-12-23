@@ -6,26 +6,15 @@ import { z } from "zod";
 import type { GymId, IsoInstant } from "@/types/primitives";
 import { bookingStatuses, correctionKinds, noteVisibilities, packCategories, settingKeys, templateFocuses } from "@/types/trainer";
 import { isoDateSchema, isoInstantSchema } from "./common";
-import { newPasswordSchema } from "./auth";
+import { usernameSchema, type Coach } from "./coaching";
 
 const idSchema = z.string().min(1).max(64);
 const timeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/, { error: "Choose a time in 15-minute steps." });
 const textSchema = (max: number, missing = "Fill this in.") => z.string().trim().min(1, { error: missing }).max(max, { error: `Use at most ${max} characters.` });
 
 
-/** C-69: 3–30 characters, starts with a letter, lower case, digits, dots and underscores. */
-export const usernameSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(3, { error: "Use at least 3 characters." })
-  .max(30, { error: "Use at most 30 characters." })
-  .regex(/^[a-z]/, { error: "Start with a letter." })
-  .regex(/^[a-z0-9._]+$/, { error: "Use only letters, numbers, dots and underscores." });
-
 const certification = z.object({ id: idSchema, name: textSchema(80), issuer: textSchema(80), validUntil: isoDateSchema.nullable(), file: z.string().max(120).nullable(), verified: z.boolean() });
 const profile = z.object({
-  username: z.string().max(30).nullable(),
   photo: z.string().max(200_000).nullable(),
   bio: z.string().max(300),
   specialisations: z.array(z.string().max(40)).max(12),
@@ -38,7 +27,8 @@ const range = z.object({ from: timeSchema, to: timeSchema });
 const week = z.array(z.array(range).max(4)).length(7);
 
 const client = z.object({
-  id: idSchema, name: textSchema(80), username: z.string(), memberCode: z.string(), plan: z.string(), planUntil: isoDateSchema,
+  /** `username` is empty for gym members: they have none yet, so screens show the member code. */
+  id: idSchema, name: textSchema(80), username: z.string(), memberCode: z.string(), plan: z.string(), planUntil: isoDateSchema.nullable(),
   joined: isoDateSchema, phone: z.string(), sharesLogs: z.boolean(), askedToShare: z.boolean(), lastVisit: isoDateSchema.nullable(),
   /** What the member's own plan holds on Monday, for comparing a recommendation (C-67). */
   currentPlan: z.string(), goal: z.string(),
@@ -74,11 +64,16 @@ const setLog = z.object({ weight: z.number().min(0).max(500), reps: z.number().i
 const live = z.object({ bookingId: idSchema, templateId: idSchema, started: isoInstantSchema, sets: z.array(z.array(setLog)) });
 const settings = z.object({ ...Object.fromEntries(settingKeys.map((k) => [k, z.boolean()])) as Record<(typeof settingKeys)[number], z.ZodBoolean>, quiet: z.boolean(), quietFrom: timeSchema, quietTo: timeSchema });
 
+/**
+ * What the trainer writes, stored with their user. Never the account state, username, shift hours, assigned
+ * clients or sold packages: those are the owner's (`coaching`). `clients` and `packs` hold the demo portfolio only.
+ */
 export const trainerRecord = z.object({
-  status: z.enum(["active", "pending", "suspended", "inactive"]),
   joined: isoDateSchema,
   hoursSet: z.boolean(),
-  profile, week, settings, shiftHours: range,
+  profile, week, settings,
+  /** Assigned members asked to share their logs, and renewal reminders by package. */
+  asked: z.array(idSchema).optional(), reminded: z.record(z.string(), isoInstantSchema).optional(),
   clients: z.array(client), packs: z.array(pack), bookings: z.array(booking), timeOff: z.array(timeOff), shifts: z.array(shift), corrections: z.array(correction),
   templates: z.array(template), recommendations: z.array(recommendation), logs: z.array(log), notes: z.array(note), notifications: z.array(notification),
   live: live.nullable(),
@@ -117,8 +112,7 @@ export const certificationInput = z.object({ name: textSchema(80, "Enter the cer
 export const templateInput = z.object({ name: textSchema(80, "Name this template."), focus: template.shape.focus, minutes: template.shape.minutes, exercises: z.array(exercise).min(1, { error: "Add at least one exercise." }).max(30) });
 
 export const trainerAction = z.discriminatedUnion("type", [
-  // First sign-in
-  z.object({ type: z.literal("password"), password: newPasswordSchema, confirm: z.string() }),
+  // Set-up
   z.object({ type: z.literal("username"), username: usernameSchema }),
   z.object({ type: z.literal("profile"), value: profileInput }),
   z.object({ type: z.literal("certify"), value: certificationInput }),
@@ -158,7 +152,17 @@ export const trainerAction = z.discriminatedUnion("type", [
 ]);
 export type TrainerAction = z.input<typeof trainerAction>;
 
-export interface TrainerView extends TrainerRecord {
+/** The owner's account states, once the invitation is accepted. */
+export type TrainerStatus = Exclude<Coach["status"], "invited">;
+
+export interface TrainerView extends Omit<TrainerRecord, "profile"> {
+  /** Anything but "active" comes with the trainer's own profile and nothing else. */
+  status: TrainerStatus;
+  /** The set-up step to show, while the status is "setup_incomplete". */
+  setup: "username" | "profile" | null;
+  profile: TrainerRecord["profile"] & { username: string };
+  /** Set by the owner. */
+  shiftHours: TimeRange;
   name: string;
   email: string;
   gym: string;
@@ -169,9 +173,9 @@ export interface TrainerView extends TrainerRecord {
 }
 
 export interface TrainerService {
-  /** The signed-in trainer's own portal. FORBIDDEN for anyone else. */
+  /** The signed-in trainer's own portal, by the owner's account state. FORBIDDEN for anyone else and for an account the owner has no record of. */
   read(gym: GymId): Promise<TrainerView>;
-  /** Whether a username can still be chosen (C-69). */
+  /** Whether a username can still be chosen (C-69). Only during set-up. */
   usernameFree(gym: GymId, username: string): Promise<boolean>;
   /** Applies one action and returns the portal afterwards. */
   update(gym: GymId, action: TrainerAction): Promise<TrainerView>;

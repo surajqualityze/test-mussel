@@ -27,9 +27,9 @@ export function HomeTopRow({ name, streaks }: { name: string; streaks: Query<Str
     <div className="flex items-center justify-between gap-3">
       <Link
         href="/app/profile"
-        aria-label={`Profile: ${name}`}
         className="grid size-[46px] shrink-0 place-items-center rounded-full border border-border-strong bg-glass-float text-glass-label backdrop-blur-[6px] transition-colors hover:bg-surface-glass"
       >
+        <span className="sr-only">Profile: {name}</span>
         <span aria-hidden>{initials(name)}</span>
       </Link>
       <div className="flex min-w-0 items-center gap-2">
@@ -63,7 +63,7 @@ export function HomeTopRow({ name, streaks }: { name: string; streaks: Query<Str
  */
 function StreakCapsule({ streaks, expanded, toggle }: { streaks: Query<Streaks>; expanded: boolean; toggle: () => void }) {
   const days = streaks.status === "ready" ? streaks.data.gym.current : null;
-  const label = days === null ? "Streaks and milestones" : days === 0 ? "Gym streak: fresh start. Streaks and milestones" : `${days} day gym streak. Streaks and milestones`;
+  const label = days === null ? "Streaks and milestones" : days === 0 ? "Gym streak: fresh start. Streaks and milestones" : `${days} day streak at the gym. Streaks and milestones`;
   return (
     <button type="button" aria-expanded={expanded} onClick={toggle} onKeyDown={e => { if (expanded && e.key === "Escape") toggle(); }} disabled={days === null}
       aria-label={label}
@@ -83,7 +83,7 @@ function StreakCapsule({ streaks, expanded, toggle }: { streaks: Query<Streaks>;
         </span>
       ) : (
         <span aria-hidden className="flex min-w-0 items-baseline gap-2.5 whitespace-nowrap">
-          <span className="text-[1.0625rem] leading-[1.5] font-medium">{days}</span>
+          <span className="text-[1.0625rem] leading-[1.5] font-medium">{days}</span>{" "}
           <span className="text-glass-body text-fg-muted">day streak</span>
         </span>
       )}

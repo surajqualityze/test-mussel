@@ -1,6 +1,6 @@
 # Trainer invitation and shared records: integration plan
 
-Status: **decisions approved by the owner, 2026-12-23. Not implemented: waiting for Codex to commit the Admin work on `main`.** Branch `trainer`, base `f9eb20d`. The Admin side below was read from uncommitted work that day; section 11 re-checks it first.
+Status: **built on local branch `trainer`, 2026-12-23**, except one credit per completed session. Results and limits: [integration plan](ADMIN-TRAINER-INTEGRATION-PLAN.md) §11. The text below is the plan as approved.
 
 ## 1. Approved decisions
 

@@ -8,6 +8,7 @@ import type { Session } from "@/types/domain/identity";
 import { accessFor, loginHref, type RouteRule, type Surface } from "../access";
 import { signOut as signOutCommand, usePermissions, useSession } from "../data";
 import { replaceTo } from "../navigate";
+import { useGymClock } from "@/features/member/data";
 
 export interface Gate {
   session: Session;
@@ -43,6 +44,7 @@ export function SessionGate({
   rules,
   recovery,
   holdExpired,
+  status,
   frame,
   children,
 }: {
@@ -51,6 +53,8 @@ export function SessionGate({
   recovery?: (reason: "unavailable" | "login" | "expired", retry?: () => void, href?: string) => React.ReactNode;
   /** Keep the "expired" recovery on screen until the user chooses to sign in again, instead of redirecting at once. */
   holdExpired?: boolean;
+  /** Full-page states: the session reached its idle limit (not a sign-out), or the app didn't load. */
+  status?: (kind: "expired" | "unavailable", action: { href?: string; retry?: () => void }) => React.ReactNode;
   frame: (gate: Gate, page: React.ReactNode) => React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -68,13 +72,17 @@ export function SessionGate({
   // Only reached after mount (the session is "loading" on the server), so `window` is safe here.
   const verdict = ready ? accessFor({ surface, path: pathname, search: window.location.search, session, permissions: permissions ?? [], rules }) : null;
   const redirectTo = verdict?.kind === "redirect" ? verdict.to : null;
+  const [expiry, setExpiry] = useState<string | null>(null);
+  if (status && session && session.expiresAt !== expiry) setExpiry(session.expiresAt);
+  const clock = useGymClock();
+  const idledOut = !!status && !!redirectTo && !session && !!expiry && !!clock && clock.now >= expiry;
   const kind = verdict?.kind ?? null;
   const expired = !!holdExpired && wasSignedIn && !session;
 
   useEffect(() => {
     // After "Sign out" the button sends the user to the sign-in screen itself, without a `next`.
-    if (redirectTo && !signingOut && !expired) replaceTo(router, redirectTo);
-  }, [redirectTo, signingOut, expired, router]);
+    if (redirectTo && !signingOut && !idledOut && !expired) replaceTo(router, redirectTo);
+  }, [redirectTo, signingOut, idledOut, expired, router]);
 
   const signOut = useCallback(async () => {
     setSigningOut(true);
@@ -89,6 +97,7 @@ export function SessionGate({
   );
 
   if (sessionState.status === "error") {
+    if (status) return <>{status("unavailable", { retry: sessionState.retry })}<div hidden>{children}</div></>;
     if (recovery) return <>{recovery("unavailable", sessionState.retry)}<div hidden>{children}</div></>;
     // The demo runtime didn't download (C-63). Nothing retries on its own; "Try again" reuses the
     // shared loader, and the normal sign-in check carries on once it arrives.
@@ -106,6 +115,9 @@ export function SessionGate({
     );
   }
 
+  if (idledOut && !signingOut) {
+    return <>{status("expired", { href: redirectTo })}<div hidden>{children}</div></>;
+  }
   if (recovery && redirectTo && !session && !signingOut) {
     return <>{recovery(wasSignedIn ? "expired" : "login", undefined, redirectTo)}<div hidden>{children}</div></>;
   }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { agendaFor, onDay } from "@/features/trainer/agenda";
-import { clock12, dayMonth, describe, first as firstName, hoursText, longDay, midWhen, plural, sessionText, shortDay, timeOf, until, weekdayShort, weekOf, when, balanceOf, packSize, categoryName } from "@/features/trainer/format";
+import { balanceOf, categoryName, clock12, dayMonth, describe, first as firstName, handle, hoursText, longDay, midWhen, packSize, plural, sessionText, shortDay, timeOf, until, weekdayShort, weekOf, when } from "@/features/trainer/format";
 import { addDays } from "@/lib/iso-date";
 import { bookingChecks, dayOf, EXPIRY_HOURS, HOUR, isOff, isOpen, minutes, rangesFor, slotsFor } from "@/lib/trainer/rules";
 import { cn } from "@/lib/utils";
@@ -152,9 +152,9 @@ function RequestCard({ booking }: { booking: TrainerBooking }) {
   const soon = Date.parse(booking.start) - Date.parse(view.now) < 24 * HOUR;
   return (
     <Card aria-label={`Request from ${b.names}`} className="space-y-2.5">
-      <Link href={`/trainer/bookings/${booking.id}`} aria-label={`Request from ${b.names}: details`} className={cn(rowLink, "flex items-center gap-3")}>
+      <Link href={`/trainer/bookings/${booking.id}`} className={cn(rowLink, "flex items-center gap-3")}>
         <Faces names={b.clients.map((c) => c.name)} size={44} />
-        <p className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{b.names}</span><span className="block text-glass-caption text-fg-muted">{b.clients.map((c) => `@${c.username}`).join(" · ")}</span></p>
+        <p className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{b.names}</span><span className="block text-glass-caption text-fg-muted">{b.clients.map(handle).join(" · ")}</span></p>
         {failed.length ? <Pill tone="danger" icon="alert">{clash ? "Clash" : "Can’t confirm"}</Pill> : buddy ? <Pill tone="info" icon="group">Both joined</Pill> : <Pill tone="success">All checks pass</Pill>}
       </Link>
       <p className="flex items-center gap-2 text-glass-body"><Icon name="attendance" size={16} />{when(booking.start, view.now)}{soon && ` · ${until(booking.start, view.now)}`}</p>

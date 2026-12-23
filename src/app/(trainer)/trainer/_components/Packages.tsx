@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { balanceOf, categoryName, dayMonth, first, midDay, fullDate, packName, packSize, plural, rupees } from "@/features/trainer/format";
+import { balanceOf, categoryName, dayMonth, first, fullDate, handle, midDay, packName, packSize, plural, rupees } from "@/features/trainer/format";
 import { dayOf } from "@/lib/trainer/rules";
 import { cn } from "@/lib/utils";
 import type { ClientPack, PackCategory, PackOffer, TrainerView } from "@/services/contracts/trainer";
@@ -152,7 +152,7 @@ export const ClientPackages = portalScreen(function ClientPackagesScreen() {
           return (
             <li key={p.id}><Link href={`/trainer/packages/clients/${p.id}`} className="flex h-full items-center gap-3 rounded-[24px] border border-border-strong bg-surface p-4 backdrop-blur-[24px] hover:bg-surface-raised">
               <Faces names={people.map((x) => x.name)} />
-              <span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{people.map((x) => x.name).join(" + ")}</span><span className="block text-glass-caption text-fg-muted">{people.map((x) => `@${x.username}`).join(" · ")}</span><span className="block text-glass-caption text-fg-muted">{packName(p)} · {p.id}</span><span className="block text-glass-caption text-fg-muted">{dayMonth(p.start)} – {fullDate(p.expires)}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{people.map((x) => x.name).join(" + ")}</span><span className="block text-glass-caption text-fg-muted">{people.map(handle).join(" · ")}</span><span className="block text-glass-caption text-fg-muted">{packName(p)} · {p.id}</span><span className="block text-glass-caption text-fg-muted">{dayMonth(p.start)} – {fullDate(p.expires)}</span></span>
               <span className="flex flex-col items-end gap-1"><span className="text-glass-body font-medium">{use.state === "completed" ? `${use.used} of ${p.sessions}` : `${use.left} ${use.state === "expired" ? "unused" : "left"}`}</span><PackPill pack={p} view={view} /></span>
             </Link></li>
           );
@@ -180,7 +180,7 @@ export const ClientPackage = portalScreen(function ClientPackageScreen() {
       <Card tone="strong" className="space-y-1.5">
         <div className="flex items-center gap-2 text-glass-body font-medium"><CategoryDot category={p.category} /><span className="flex-1">{packName(p)}</span><PackPill pack={p} view={view} /></div>
         <dl className="divide-y divide-divider">
-          {people.map((c, i) => <KV key={c.id} label={people.length > 1 ? `Client ${i + 1}` : "Client"}><Link href={`/trainer/clients/${c.id}`} className="underline-offset-4 hover:underline">{c.name} · @{c.username}</Link></KV>)}
+          {people.map((c, i) => <KV key={c.id} label={people.length > 1 ? `Client ${i + 1}` : "Client"}><Link href={`/trainer/clients/${c.id}`} className="underline-offset-4 hover:underline">{c.name} · {handle(c)}</Link></KV>)}
           <KV label="Trainer">{view.name} · @{view.profile.username}</KV><KV label="Started">{fullDate(p.start)}</KV><KV label="Valid until">{fullDate(p.expires)}</KV>
           <KV label={`${packSize(p)} price`} icon="lock">{price ? rupees(price) : "Not configured"}</KV>
         </dl>

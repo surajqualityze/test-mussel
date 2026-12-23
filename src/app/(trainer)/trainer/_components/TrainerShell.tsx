@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { SessionGate, type Gate } from "@/features/auth/components/SessionGate";
 import { DemoBadge } from "@/features/demo/components/DemoBadge";
 import { cn } from "@/lib/utils";
-import { PortalProvider, usePortalState } from "./portal";
+import { LoadError, PortalProvider, usePortalState } from "./portal";
 import { Btn, Card, Cta, Icon, IconDisc, Skeleton, StateCard, type TrainerIconName } from "./ui/base";
 
 // Only the first visit and closed accounts need these, so they stay out of the portal's first load.
@@ -37,9 +37,11 @@ function Frame({ gate, children }: { gate: Gate; children: ReactNode }) {
   const query = usePortalState()?.query;
   const view = query?.status === "ready" ? query.data : null;
 
-  if (gate.session.onboarding) return <Column>{view ? <Setup gate={gate} view={view} /> : <Skeleton />}</Column>;
-  // A pending trainer can still finish and preview the profile; the other closed states see only their card.
-  if (view && view.status !== "active" && !(view.status === "pending" && under(pathname, "/trainer/profile") && pathname !== "/trainer/profile")) return <Column><AccountState gate={gate} view={view} /></Column>;
+  // Closed by default: no page mounts until the service has answered that the owner approved this account.
+  if (!view) return <Column>{query?.status === "error" ? query.failure.code === "FORBIDDEN" ? <NoAccess signOut={() => void gate.signOut()} /> : <LoadError retry={query.retry} /> : <Skeleton />}</Column>;
+  if (view.status === "setup_incomplete") return <Column><Setup gate={gate} view={view} /></Column>;
+  // A pending trainer can still edit and preview their own profile; the other closed states see only their card.
+  if (view.status !== "active" && !(view.status === "pending_approval" && ["/trainer/profile/edit", "/trainer/profile/preview"].includes(pathname))) return <Column><AccountState gate={gate} view={view} /></Column>;
 
   // Figma hides the navigation on the shift pass (phones) and in a live session.
   const live = under(pathname, "/trainer/workouts/live");
@@ -47,7 +49,7 @@ function Frame({ gate, children }: { gate: Gate; children: ReactNode }) {
   return (
     <>
       <a href="#content" className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
-      {!live && <Nav pathname={pathname} hideTabs={pass} />}
+      {!live && view.status === "active" && <Nav pathname={pathname} hideTabs={pass} />}
       <main id="content" tabIndex={-1} className={cn("mx-auto w-full max-w-[1440px] px-4 pt-[max(1rem,env(safe-area-inset-top))] outline-none md:px-8 md:pt-8 lg:pt-6", live ? "pb-10 lg:px-6" : cn("lg:pr-6 lg:pb-10 lg:pl-[120px] xl:pr-12", pass ? "pb-10" : "pb-[calc(8rem+env(safe-area-inset-bottom))]"))}>
         {children}
         {/* AC-FDS-03: every signed-in screen says it shows demo data. */}
@@ -56,6 +58,10 @@ function Frame({ gate, children }: { gate: Gate; children: ReactNode }) {
     </>
   );
 }
+
+const NoAccess = ({ signOut }: { signOut: () => void }) => (
+  <StateCard heading="h1" icon="lock" tone="danger" title="This account can’t open the portal" actions={<Btn onClick={signOut}>Sign out</Btn>}><p>The gym owner has no approved trainer record for it. Contact the gym owner.</p></StateCard>
+);
 
 const Column = ({ children }: { children: ReactNode }) => <main className="mx-auto w-full max-w-[425px] space-y-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10 md:pt-16">{children}<div className="flex justify-center pt-2"><DemoBadge /></div></main>;
 

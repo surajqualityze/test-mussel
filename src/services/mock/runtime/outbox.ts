@@ -10,7 +10,7 @@ import { demoKey, type KeyValueStorage } from "../store/storage";
 
 const KEY = demoKey("outbox");
 
-export type OutboxTemplate = "member_invite" | "password_reset";
+export type OutboxTemplate = "member_invite" | "staff_invite" | "trainer_invite" | "password_reset";
 
 export function readOutbox(storage: KeyValueStorage): OutboxEntry[] {
   try {

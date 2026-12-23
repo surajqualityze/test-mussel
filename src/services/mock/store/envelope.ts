@@ -32,6 +32,8 @@ const dataSchema = z.object({
   gym: z.object({ id: z.string(), slug: z.string() }).loose(),
   settings: z.object({ gymId: z.string() }).loose(),
   counters: z.record(z.string(), z.number().int().min(0)),
+  coaching: z.record(z.string(), z.unknown()).optional(),
+  expenseBook: z.record(z.string(), z.unknown()).optional(),
   ...tableShape,
 });
 

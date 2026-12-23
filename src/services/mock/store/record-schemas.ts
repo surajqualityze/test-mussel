@@ -1,3 +1,5 @@
+import { noticeGroups } from "@/services/contracts/admin-activity";
+import { coachingSchema } from "@/services/contracts/coaching";
 import { trainingRecord } from "@/services/contracts/training";
 import { trainerRecord } from "@/services/contracts/trainer";
 import { membershipRequestSchema } from "@/services/contracts/member-account";
@@ -124,11 +126,23 @@ const metricRecord = z.strictObject({
 });
 
 export const userSchema = z.strictObject({
+  credential: z.strictObject({
+    revokedAt: isoInstant.optional(),
+    salt: z.string().regex(/^[a-f0-9]{32}$/),
+    digest: z.string().regex(/^[a-f0-9]{64}$/),
+    issuedAt: isoInstant,
+    expiresAt: isoInstant.nullable(),
+  }).optional(),
+  accountEvents: z.array(z.strictObject({ at: isoInstant, actor: id<"UserId">(), action: text, reason: text.optional() })).optional(),
   onboarding: z.enum(["password", "profile", "skipped", "saved", "welcome"]).optional(),
   preferences: z.strictObject({ workouts: z.boolean(), membership: z.boolean(), announcements: z.boolean(), achievements: z.boolean() }).optional(),
   deletionRequestedAt: isoInstant.optional(),
+  requestDecisions: z.array(z.strictObject({ request: membershipRequestSchema, approve: z.boolean(), reason: nonEmpty, actor: id<"UserId">(), at: isoInstant })).optional(),
   membershipRequests: z.array(membershipRequestSchema).optional(),
   feedback: z.array(z.strictObject({ category: text, message: text, rating: z.number().int().min(1).max(5).nullable(), attachment: z.string().max(700000).regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/).nullable(), at: isoInstant })).optional(),
+  deskOperations: z.array(z.strictObject({kind:z.enum(["export","checked"]),record:nonEmpty,at:isoInstant})).optional(),
+  deskReads: z.array(nonEmpty).optional(),
+  deskMuted: z.array(z.enum(noticeGroups)).optional(),
   notificationReads: z.record(z.guid(), isoInstant).optional(),
   demoPhone: z.strictObject({pending:z.boolean(),revision:z.number().int().nonnegative()}).optional(),
   seenAwards: z.array(z.guid()).max(6).optional(),
@@ -251,6 +265,7 @@ export const membershipSchema = z.strictObject({
   discountAmount: paise,
   finalPrice: paise,
   renewedFromId: id<"MembershipId">().nullable(),
+  changedFromId: id<"MembershipId">().optional(),
   cancelledAt: isoInstant.nullable(),
   cancelledBy: id<"UserId">().nullable(),
   cancelReason: text.nullable(),
@@ -536,7 +551,21 @@ export const idempotencySchema = z.strictObject({
 /** `member`, and one receipt counter per financial year (`receipt:2026-27`). Nothing else. */
 const counterKey = z.string().regex(/^(?:member|receipt:\d{4}-\d{2})$/, { error: "isn't a known counter" });
 
+const expenseEntry = z.strictObject({
+  id: id<"ExpenseId">(), gymId: id<"GymId">(), categoryId: id<"ExpenseCategoryId">(),
+  amount: paise.refine(n => n > 0 && n <= 1_000_000_000), spentOn: isoDate, method: z.enum(paymentMethods),
+  vendor: text.nullable(), reference: text.nullable(), notes: text.nullable(), attachmentPath: text.nullable(),
+  recordedBy: id<"UserId">(), createdAt: isoInstant, updatedAt: isoInstant, voidedAt: isoInstant.nullable(),
+  voidedBy: id<"UserId">().nullable(), voidReason: text.nullable(),
+});
+
 export const demoDataSchema = z.strictObject({
+  coaching: coachingSchema.optional(),
+  expenseBook: z.strictObject({
+    categories: z.array(z.strictObject({ id: id<"ExpenseCategoryId">(), gymId: id<"GymId">(), name: nonEmpty, isActive: z.boolean() })),
+    entries: z.array(expenseEntry),
+    edits: z.array(z.strictObject({ before: expenseEntry, after: expenseEntry, actor: id<"UserId">(), reason: nonEmpty, at: isoInstant })),
+  }).optional(),
   gym: gymSchema,
   settings: settingsSchema,
   hours: z.array(hoursSchema),

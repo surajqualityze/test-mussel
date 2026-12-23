@@ -50,12 +50,12 @@ const r = (from: string, to: string): TimeRange => ({ from, to });
 const weekday = [r("06:30", "11:00"), r("17:00", "20:30")];
 const settings: TrainerRecord["settings"] = { bookings: true, reminders: true, logs: true, recommendations: true, packages: false, quiet: true, quietFrom: "22:00", quietTo: "06:00" };
 
-/** A trainer the owner has just created: no clients, no hours, an empty profile. */
-export function newTrainer(now: IsoInstant, status: TrainerRecord["status"] = "active", username: string | null = null): TrainerRecord {
+/** A trainer who has just joined: no clients, no hours, an empty profile. */
+export function newTrainer(now: IsoInstant): TrainerRecord {
   return {
-    status, joined: dayOf(now), hoursSet: false,
-    profile: { username, photo: null, bio: "", specialisations: [], languages: [], experience: "", certifications: [] },
-    week: [[], [], [], [], [], [], []], settings, shiftHours: r("07:00", "15:00"),
+    joined: dayOf(now), hoursSet: false,
+    profile: { photo: null, bio: "", specialisations: [], languages: [], experience: "", certifications: [] },
+    week: [[], [], [], [], [], [], []], settings,
     clients: [], packs: [], bookings: [], timeOff: [], shifts: [], corrections: [], templates: templates(now).filter((t) => !t.mine), recommendations: [], logs: [], notes: [], notifications: [], live: null,
   };
 }
@@ -78,6 +78,9 @@ const cast: Record<string, Cast> = {
   aditya: { name: "Aditya Nair", username: "aditya.n", code: 71, plan: "Basic Monthly", until: 12, joined: 660, goal: "Build muscle", shares: false, visit: 40 },
 };
 
+/** Usernames in the demo portfolio: nobody else may choose them. */
+export const DEMO_CLIENT_NAMES: readonly string[] = Object.values(cast).map((c) => c.username);
+
 // id, clients, offer, category, sessions, days since start, days until expiry, used, usual focus
 const packRows: [string, string[], string, PackCategory, number, number, number, number, string][] = [
   ["PT-0142", ["sara"], "s24", "strength", 24, 24, 67, 9, "Strength"],
@@ -95,9 +98,10 @@ const packRows: [string, string[], string, PackCategory, number, number, number,
   ["PT-0064", ["aditya"], "s12", "muscle", 12, 114, -54, 10, "Muscle building"],
 ];
 
+/** The demo trainer's portfolio. Only `recordFor` (mock/services/trainer-access) may hand it out. */
 export function seededTrainer(now: IsoInstant): TrainerRecord {
   const today = dayOf(now);
-  const record = newTrainer(now, "active", "bharat.trains");
+  const record = newTrainer(now);
   const time = (day: IsoDate, clock: string) => at(day, minutes(clock));
   const before = (h: number) => new Date(Date.parse(now) - h * HOUR).toISOString() as IsoInstant;
   /** The nth day from today that isn't a Sunday (0 is today, or Monday on a Sunday). */
@@ -117,7 +121,7 @@ export function seededTrainer(now: IsoInstant): TrainerRecord {
   record.hoursSet = true;
   record.week = [weekday, weekday, weekday, weekday, weekday, [r("07:00", "13:00")], []].map((d) => d.map((x) => ({ ...x })));
   record.profile = {
-    username: "bharat.trains", photo: null, experience: "6–9 years",
+    photo: null, experience: "6–9 years",
     bio: "I coach strength and everyday movement. We start with clean technique, add load when it is earned, and keep every session practical and measurable.",
     specialisations: ["Strength Training", "Functional Training", "Rehabilitation / Mobility", "Muscle Building"], languages: ["English", "Hindi", "Marathi"], certifications: [],
   };

@@ -55,6 +55,8 @@ export const weekOf = (day: IsoDate): IsoDate[] => Array.from({ length: 7 }, (_,
 
 export const initials = (name: string) => name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 export const first = (name: string) => name.split(" ")[0]!;
+/** "@sara.shah", or the member code for a gym member without a username. */
+export const handle = (c: Pick<TrainerClient, "username" | "memberCode">) => (c.username ? `@${c.username}` : c.memberCode);
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -83,7 +85,7 @@ export interface Booked { booking: TrainerBooking; pack: ClientPack; clients: Tr
 export function describe(booking: TrainerBooking, v: TrainerView): Booked {
   const pack = v.packs.find((p) => p.id === booking.packId)!;
   const clients = pack.clientIds.map((id) => v.clients.find((c) => c.id === id)!);
-  return { booking, pack, clients, names: clients.map((c) => c.name).join(" + "), handles: clients.map((c) => `@${c.username}`).join(", "), number: sessionNumber(booking, v.bookings) };
+  return { booking, pack, clients, names: clients.map((c) => c.name).join(" + "), handles: clients.map(handle).join(", "), number: sessionNumber(booking, v.bookings) };
 }
 export const sessionText = (b: Booked) => `Session ${b.number} of ${b.pack.sessions}`;
 export const balanceOf = (pack: ClientPack, v: TrainerView) => packUse(pack, v.bookings, dayOf(v.now));

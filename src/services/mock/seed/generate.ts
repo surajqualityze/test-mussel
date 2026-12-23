@@ -23,6 +23,7 @@ import type { MemberWorkoutPlan } from "@/types/domain/workouts";
 import type { IsoDate, LeadActivityId, LeadId, MemberCode, MemberId, PhoneE164, QrCredentialId, QrToken, UserId, WorkoutPlanDayId, WorkoutPlanId } from "@/types/primitives";
 import { gymInstant } from "../clock";
 import type { DemoData, MemberRecord, QrCredentialRecord, UserRecord } from "../store/records";
+import { seedDesk } from "./desk";
 import { seedHistory } from "./history";
 import { createRng, demoQrToken } from "./prng";
 
@@ -193,6 +194,7 @@ export function generateDemoData(today: IsoDate, seed = DEFAULT_SEED): DemoData 
   };
   // A separate random stream, so adding history leaves the F2b records unchanged.
   seedHistory(data, today, createRng(seed + 1), { owner: owner.userId as UserId, desk: (staffPersonas[1]?.userId ?? owner.userId) as UserId });
+  seedDesk(data, today, createRng(seed + 3), owner.userId as UserId, (staffPersonas[1]?.userId ?? owner.userId) as UserId);
   return data;
 }
 

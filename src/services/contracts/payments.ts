@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 import { paymentMethods } from "@/types/enums";
-import type { MemberPayments, MyPayments, Payment, Receipt } from "@/types/domain/payments";
+import type { MemberPayments, MyPayments, LedgerPayment, Payment, Receipt } from "@/types/domain/payments";
 import type { GymId, IsoDate, MemberId, PaymentId } from "@/types/primitives";
 import {
   idempotencyKeySchema,
@@ -86,6 +86,10 @@ export const paidOnNotInFuture = <S extends z.ZodType<{ paidOn: IsoDate }>>(sche
   schema.refine((v) => v.paidOn <= today, { error: "The payment date can't be in the future.", path: ["paidOn"] });
 
 export interface PaymentsService {
+  /** Owner-only payment history, including reversal links. */
+  history(gymId: GymId): Promise<LedgerPayment[]>;
+  /** What the caller recorded today, to check the drawer. `payments.create`. */
+  recordedByMe(gymId: GymId): Promise<LedgerPayment[]>;
   /** AMOUNT_EXCEEDS_OUTSTANDING (without `payments.overpay`; with it, REASON_REQUIRED unless `overpayReason`), PAID_ON_FUTURE, PAID_ON_BACKDATED, REFERENCE_REQUIRED. Issues a receipt number. */
   record(gymId: GymId, input: RecordPaymentInput): Promise<Payment>;
   /** REFUND_EXCEEDS_NET_PAID. Refunds share the receipt series (A-15). */

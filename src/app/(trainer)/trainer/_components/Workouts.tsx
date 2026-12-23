@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSearchParam } from "@/features/auth/use-search-param";
 import { onDay } from "@/features/trainer/agenda";
-import { describe, dose, first, midDay, midWhen, plural, shortDay, timeOf, WEEKDAYS, when } from "@/features/trainer/format";
+import { describe, dose, first, handle, midDay, midWhen, plural, shortDay, timeOf, WEEKDAYS, when } from "@/features/trainer/format";
 import { clientState, dayOf, HOUR, isOpen, recommendationEnds } from "@/lib/trainer/rules";
 import { cn } from "@/lib/utils";
 import type { Recommendation, TemplateExercise, TrainerAction, TrainerTemplate, TrainerView } from "@/services/contracts/trainer";
@@ -153,7 +153,7 @@ function ClientPicker({ template, onClose }: { template: TrainerTemplate; onClos
     <Sheet title="Recommend to a client" onClose={onClose}>
       <p className="text-glass-note text-fg-muted">{template.name}</p>
       <div role="group" aria-label="Client" className="max-h-[45dvh] divide-y divide-divider overflow-y-auto">
-        {clients.map((c) => <button key={c.id} type="button" aria-pressed={c.id === id} onClick={() => setId(c.id)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-left"><Avatar name={c.name} /><span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{c.name}</span><span className="block text-glass-caption text-fg-muted">@{c.username} · {c.goal}</span></span><Icon name={c.id === id ? "check" : "plus"} className={c.id === id ? "text-success" : "text-fg-muted"} /></button>)}
+        {clients.map((c) => <button key={c.id} type="button" aria-pressed={c.id === id} onClick={() => setId(c.id)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-left"><Avatar name={c.name} /><span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{c.name}</span><span className="block text-glass-caption text-fg-muted">{handle(c)} · {c.goal}</span></span><Icon name={c.id === id ? "check" : "plus"} className={c.id === id ? "text-success" : "text-fg-muted"} /></button>)}
       </div>
       <p className="text-glass-caption text-fg-subtle">{clients.length ? "Only your active clients are listed. Clients without an active PT package can’t receive recommendations." : "You have no active clients yet."}</p>
       <Cta disabled={!chosen} onClick={() => router.push(`/trainer/workouts/recommend?client=${id}&template=${template.id}`)}>{chosen ? `Continue with ${first(chosen.name)}` : "Continue"}</Cta>
@@ -247,7 +247,7 @@ export const Recommend = portalScreen(function RecommendScreen() {
   if (askedClient && !client && view.clients.some((c) => c.id === askedClient)) return <Page title="Recommend" back={back} close><StateCard icon="lock" title="No active package" actions={<Btn href={back}>Go back</Btn>}><p>Clients without an active PT package can’t receive recommendations.</p></StateCard></Page>;
   return (
     <Page title="Recommend" back={back} close>
-      {client && <Card className="py-1"><Row lead={<Avatar name={client.name} />} title={client.name} sub={`@${client.username} · current plan: ${client.currentPlan}`} /></Card>}
+      {client && <Card className="py-1"><Row lead={<Avatar name={client.name} />} title={client.name} sub={`${handle(client)} · current plan: ${client.currentPlan}`} /></Card>}
       {!askedClient && <Choice label="Client" value={client?.id ?? ""} onChange={(v) => setPicked({ ...picked, client: v })} options={[["", "Choose a client"], ...clients.map((c) => [c.id, c.name] as const)]} />}
       {!askedTemplate && <Choice label="Template" value={template?.id ?? ""} onChange={(v) => setPicked({ ...picked, template: v })} options={[["", "Choose a template"], ...view.templates.map((t) => [t.id, t.name] as const)]} />}
       <h2 className="text-glass-note">How should {name} see it?</h2>
@@ -321,7 +321,7 @@ export const WorkoutLogScreen = portalScreen(function LogScreen() {
     return <Page title={client.name} back="/trainer/workouts"><StateCard icon="lock" title={`${name} hasn’t shared their workout logs`} actions={<Btn disabled={busy || client.askedToShare} onClick={() => void go({ type: "ask-share", clientId: client.id }, `${name} gets one notification`)}>{client.askedToShare ? "Asked" : `Ask ${name} to share`}</Btn>}><p>You still see your PT sessions together. Workouts they do on their own stay private unless they turn on sharing in their app.</p></StateCard><p className="text-glass-caption text-fg-muted">Asking sends {name} one notification. You can’t turn sharing on for them.</p></Page>;
   return (
     <Page title="Workout log" back="/trainer/workouts">
-      <Card className="py-1"><Row href={`/trainer/clients/${client.id}`} lead={<Avatar name={client.name} />} title={client.name} sub={`@${client.username} · ${log.title} · ${when(log.at, view.now)} · ${log.minutes} min`} /></Card>
+      <Card className="py-1"><Row href={`/trainer/clients/${client.id}`} lead={<Avatar name={client.name} />} title={client.name} sub={`${handle(client)} · ${log.title} · ${when(log.at, view.now)} · ${log.minutes} min`} /></Card>
       <div className="flex flex-wrap gap-2"><Pill tone="info" icon="check">Shared with you by {name}</Pill>{log.session && <Pill>PT session {log.session}</Pill>}{log.reviewed && <Pill icon="check">Reviewed</Pill>}</div>
       <List>{log.entries.map((e) => <Row key={e.name} title={e.name} sub={e.sets} extra={e.highlight && <span className="block text-glass-caption text-success">{e.highlight}</span>} />)}</List>
       <Section title={`Comment for ${name}`}><Area label={`${name} sees this under their log`} value={comment} onChange={setComment} max={500} rows={3} /></Section>

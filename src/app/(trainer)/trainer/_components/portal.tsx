@@ -20,7 +20,7 @@ interface PortalContext extends Omit<Portal, "view"> { query: Query<TrainerView>
 const Context = createContext<PortalContext | null>(null);
 
 export function PortalProvider({ gate, children }: { gate: Gate; children: ReactNode }) {
-  const query = useTrainerQuery(gate.session.gymId);
+  const query = useTrainerQuery(gate.session);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string } | null>(null);
   const toast = useCallback((text: string) => setMessage({ text }), []);

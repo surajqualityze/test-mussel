@@ -54,7 +54,7 @@ test.describe("role routing", () => {
     await signIn(page, "receptionist");
     await expect(page).toHaveURL(/\/admin\/scanner$/);
     await expect(page.getByRole("heading", { level: 1, name: "Scanner" })).toBeVisible();
-    await expect(page.getByText("Coming soon")).toBeVisible();
+    await expect(page.getByLabel("Manual check-in", { exact: true })).toBeVisible();
     await signOutFromAdmin(page);
 
     await signIn(page, "memberA");
@@ -107,29 +107,93 @@ async function signOutFromAdmin(page: Page) {
 }
 
 test.describe("admin shell", () => {
+  for (const role of ["owner", "receptionist"] as const) {
+    test(`member directory search, quick view and restrictions for ${role}`, async ({ page, isMobile }, testInfo) => {
+      await signIn(page, role);
+      await expect(page).toHaveURL(role === "owner" ? /\/admin$/ : /\/admin\/scanner$/);
+      if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+      await page.getByRole("link", { name: "Members", exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Members", exact: true })).toBeVisible();
+      const search = page.getByRole("searchbox", { name: "Search members" });
+      await expect(page.getByRole("button", { name: "Balance due", exact: true })).toHaveCount(role === "owner" ? 1 : 0);
+      const code = page.getByText(/^MH-\d+/).first();
+      const value = (await code.innerText()).match(/^MH-\d+/)![0];
+      await search.fill("no-such-member-000");
+      await expect(page.getByText("No members found")).toBeVisible();
+      await search.fill(value);
+      await code.click();
+      await expect(page.getByRole("dialog")).toContainText(value);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.getByRole("button", { name: "Clear all" }).click();
+      await expect(search).toHaveValue("");
+      await page.getByRole("button", { name: "Next page" }).click();
+      await expect(page.getByText(/Showing 11–20/)).toBeVisible();
+      await page.getByRole("button", { name: "Previous page" }).click();
+      await page.getByRole("button", { name: /^Active(?: ·|$)/ }).click();
+      await expect(page.getByRole("button", { name: /^Active(?: ·|$)/ })).toHaveAttribute("aria-pressed", "true");
+      await page.getByRole("button", { name: "Clear all" }).click();
+      for (const [width, height] of isMobile ? [[360, 800], [390, 844], [430, 932]] : [[768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await expect(page.getByRole("heading", { name: "Members" })).toBeInViewport();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await page.screenshot({ path: testInfo.outputPath(`members-${role}-${width}.png`), scale: "css", fullPage: true });
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`members-${role}.png`), scale: "css", fullPage: true });
+    });
+  }
+  test("responsive navigation keeps every group reachable", async ({ page, isMobile }, testInfo) => {
+    await signIn(page, "owner");
+    await expect(page).toHaveURL(/\/admin$/);
+    const sizes = isMobile ? [[360, 800], [390, 844], [430, 932]] : [[768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+      const nav = page.getByRole("navigation", { name: "Admin" }).filter({ visible: true });
+      await expect(nav).toBeVisible();
+      if (!isMobile) await expect(page.locator("aside").filter({ visible: true })).toHaveCSS("width", width < 1280 ? "72px" : "264px");
+      await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await page.screenshot({ path: testInfo.outputPath(`admin-${width}.png`), animations: "disabled", scale: "css" });
+      if (isMobile || width >= 1280) {
+        const people = nav.getByRole("button", { name: "People" });
+        await people.click();
+        await expect(nav.getByText("Members", { exact: true })).toBeHidden();
+        await people.click();
+        await expect(nav.getByText("Members", { exact: true })).toBeVisible();
+      }
+      await nav.getByText("Gym Settings", { exact: true }).scrollIntoViewIfNeeded();
+      if (isMobile) await page.getByRole("button", { name: "Close menu" }).click();
+      else await nav.evaluate((node) => node.scrollTo(0, 0));
+    }
+  });
+
   test("the receptionist's menu shows only what their role can use, and unbuilt items don't link", async ({ page, isMobile }) => {
     await signIn(page, "receptionist");
     await expect(page).toHaveURL(/\/admin\/scanner$/);
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     const nav = page.getByRole("navigation", { name: "Admin" }).filter({ visible: true });
 
-    for (const item of ["Overview", "Scanner", "Attendance", "Members", "Leads", "Memberships", "Reports"]) {
+    for (const item of ["Overview", "QR Scanner", "Attendance", "Members", "Leads", "Memberships", "Payments", "Reports & Analytics"]) {
       await expect(nav.getByText(item, { exact: true }).first()).toBeAttached();
     }
-    for (const item of ["Plans", "Payments", "Expenses", "Exercises", "Templates", "Announcements", "Settings", "Staff", "Audit log"]) {
+    for (const item of ["PT packages", "Expenses", "Exercise Library", "Workout Plans", "Notifications", "Gym Settings", "Staff", "Trainers", "Audit History"]) {
       await expect(nav.getByText(item, { exact: true })).toHaveCount(0);
     }
-    // Only Overview is a link; every unbuilt item is disabled text.
-    await expect(nav.getByRole("link")).toHaveCount(1);
+    await expect(nav.getByRole("link")).toHaveCount(8);
+    await expect(nav.getByRole("link", { name: "Members", exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
-    await expect(nav.locator('[aria-disabled="true"]').filter({ visible: true })).toHaveCount(6);
+    await expect(nav.locator('[aria-disabled="true"]').filter({ visible: true })).toHaveCount(0);
   });
 
   test("the owner sees every group", async ({ page, isMobile }) => {
     await signIn(page, "owner");
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     const nav = page.getByRole("navigation", { name: "Admin" }).filter({ visible: true });
-    for (const item of ["Plans", "Payments", "Expenses", "Reports", "Settings", "Staff", "Audit log"]) {
+    for (const item of ["PT packages", "Payments", "Expenses", "Reports & Analytics", "Gym Settings", "Staff", "Audit History", "Trainers", "Notifications", "Exercise Library", "Workout Plans"]) {
       await expect(nav.getByText(item, { exact: true }).first()).toBeAttached();
     }
   });
@@ -159,10 +223,10 @@ test.describe("admin shell", () => {
   test("the theme toggle switches admin between light and dark", async ({ page }) => {
     await signIn(page, "owner");
     const bg = () => page.locator("main#main").evaluate((el) => getComputedStyle(el.closest("[data-surface]")!).backgroundColor);
-    await page.getByRole("radio", { name: "Dark" }).click();
+    await page.getByRole("button", { name: "Use dark theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const dark = await bg();
-    await page.getByRole("radio", { name: "Light" }).click();
+    await page.getByRole("button", { name: "Use light theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await bg()).not.toBe(dark);
   });
@@ -331,10 +395,9 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
 
   test("admin shell, light and dark", async ({ page }) => {
     await signIn(page, "receptionist");
-    await expect(page.getByText("Coming soon")).toBeVisible();
-    await page.getByRole("radio", { name: "Light" }).click();
+    await expect(page.getByLabel("Manual check-in", { exact: true })).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
-    await page.getByRole("radio", { name: "Dark" }).click();
+    await page.getByRole("button", { name: "Use dark theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     // The toggle's colours fade for 150 ms after the switch; scan once they settle (a real
     // violation still fails when the poll times out).

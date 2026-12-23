@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { at, bookingChecks, clientState, dayOf, HOUR, overlaps, packUse, rangeProblem, slotsFor, usesSession } from "@/lib/trainer/rules";
 import { addDays } from "@/lib/iso-date";
-import { DEMO_PASSWORD, firstTrainerVisit } from "@/services/fixtures/demo-password";
+import { DEMO_PASSWORD } from "@/services/fixtures/demo-password";
 import type { TrainerView } from "@/services/contracts/trainer";
 import { demo, gymId, rejects } from "./helpers";
 
@@ -18,9 +18,12 @@ describe("the demo portfolio", () => {
   it("matches the Figma cast on Tuesday 8 December", async () => {
     const { view } = await asTrainer();
     const today = dayOf(view.now);
-    const states = view.clients.map((c) => clientState(c, view, today));
+    // The members the owner's demo records assign to this trainer come on top of the Figma cast.
+    const cast = view.clients.filter((c) => c.username);
+    expect(view.clients.length - cast.length).toBe(5);
+    const states = cast.map((c) => clientState(c, view, today));
     const count = (s: string) => states.filter((x) => x === s).length;
-    expect([view.clients.length, count("active") + count("expiring"), count("expiring"), count("completed"), count("inactive")]).toEqual([14, 11, 2, 2, 1]);
+    expect([cast.length, count("active") + count("expiring"), count("expiring"), count("completed"), count("inactive")]).toEqual([14, 11, 2, 2, 1]);
     expect(packUse(view.packs.find((p) => p.id === "PT-0142")!, view.bookings, today)).toMatchObject({ used: 9, left: 15 });
     expect(view.bookings.filter((b) => b.status === "pending")).toHaveLength(4);
     expect(view.bookings.filter((b) => dayOf(b.start) === today).map((b) => b.packId)).toEqual(["PT-0142", "PT-0139", "PT-0157", "PT-0118", "PT-0161"]);
@@ -31,7 +34,7 @@ describe("the demo portfolio", () => {
       const { view } = await asTrainer(new Date(Date.parse(FIGMA_NOW) + i * (24 * HOUR + 3.5 * HOUR)).toISOString());
       const booked = view.bookings.filter((b) => usesSession(b) || b.status === "confirmed");
       for (const [n, b] of booked.entries()) for (const other of booked.slice(n + 1)) expect(overlaps(b.start, other.start), `${b.start} ${other.start}`).toBe(false);
-      expect(view.packs.map((p) => packUse(p, view.bookings, dayOf(view.now)).used)).toEqual([9, 4, 12, 11, 2, 9, 10, 5, 3, 6, 12, 36, 10]);
+      expect(view.packs.map((p) => packUse(p, view.bookings, dayOf(view.now)).used)).toEqual([9, 4, 12, 11, 2, 9, 10, 5, 3, 6, 12, 36, 10, 0, 0, 0]); // the last three were sold at the desk
     }
   });
 
@@ -151,26 +154,6 @@ describe("workouts", () => {
 });
 
 describe("accounts", () => {
-  it("takes a new trainer from the temporary password to a finished profile", async () => {
-    const d = demo();
-    const signIn = (password: string) => d.services.auth.signIn({ email: firstTrainerVisit.email, password, portal: "trainer" });
-    await rejects(signIn("wrong-password"), "INVALID_CREDENTIALS");
-    expect((await signIn(firstTrainerVisit.temporary)).onboarding).toBe("password");
-    const portal = d.services.trainer;
-    await rejects(portal.update(gymId, { type: "username", username: "kavya.trains" }), "FORBIDDEN"); // password first
-    await rejects(portal.update(gymId, { type: "password", password: firstTrainerVisit.temporary, confirm: firstTrainerVisit.temporary }), "VALIDATION");
-    await portal.update(gymId, { type: "password", password: "a-long-new-one", confirm: "a-long-new-one" });
-    await rejects(portal.update(gymId, { type: "username", username: "admin" }), "VALIDATION");
-    await rejects(portal.update(gymId, { type: "username", username: "bharat.trains" }), "VALIDATION"); // taken before Bharat ever signs in
-    await rejects(portal.update(gymId, { type: "username", username: "9lives" }), "VALIDATION");
-    await portal.update(gymId, { type: "username", username: "Kavya.Trains" });
-    await rejects(portal.update(gymId, { type: "username", username: "kavya.again" }), "FORBIDDEN"); // C-69
-    const done = await portal.update(gymId, { type: "profile", value: { photo: null, bio: "I coach strength for beginners.", specialisations: ["Strength Training"], languages: ["English"], experience: "3–5 years" } });
-    expect(done.profile.username).toBe("kavya.trains");
-    expect((await d.services.auth.getSession())!.onboarding).toBeUndefined();
-    expect(JSON.stringify(d.store.getSnapshot().data)).not.toContain("a-long-new-one");
-  });
-
   it("signs in by username, and lets a suspended trainer look but not act", async () => {
     const d = demo();
     expect((await d.services.auth.signIn({ email: "Bharat.Trains", password: "bharat@123", portal: "trainer" })).fullName).toBe("Bharat");

@@ -117,6 +117,8 @@ export function createRuntime(options: MockRuntimeOptions) {
   function sessionFor(d: DemoData, stored: StoredSession): { session: Session; user: UserRecord; roles: AppRole[]; member: MemberRecord | null } | null {
     const user = d.users.find((u) => u.id === stored.userId);
     if (!user || stored.gymId !== d.gym.id) return null;
+    if (user.credential && (user.credential.revokedAt || stored.credentialVersion !== user.credential.salt ||
+        (user.credential.expiresAt && clock().now() >= user.credential.expiresAt))) return null;
     const roles = rolesOf(d, user.id, stored.gymId);
     const member = d.members.find((m) => m.userId === user.id && m.gymId === stored.gymId && m.anonymizedAt === null) ?? null;
     if (roles.length === 0 && !member) return null;
@@ -167,11 +169,12 @@ export function createRuntime(options: MockRuntimeOptions) {
   }
 
   /** Step 2: who is calling. UNAUTHENTICATED when signed out; NOT_FOUND for another gym's id. */
-  function actor(gymId: GymId): Actor {
+  function actor(gymId: GymId, settingPassword = false): Actor {
     const c = clock();
     const now = c.now();
     const current = currentSession(now);
     if (!current) fail("UNAUTHENTICATED");
+    if (!settingPassword && current.user.credential?.expiresAt) fail("FORBIDDEN");
     if (gymId !== current.session.gymId || gymId !== data().gym.id) fail("NOT_FOUND");
     if (Date.parse(now) - Date.parse(current.state.session!.lastActiveAt) >= TOUCH_EVERY_MS) {
       writeSessionState(storage, { ...current.state, session: { ...current.state.session!, lastActiveAt: now } });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { balanceOf, dayMonth, describe, duration, first, midDay, fullDate, monthYear, nextBooking, packName, packOf, plural, relativeDay, timeOf, weekdayShort, when } from "@/features/trainer/format";
+import { balanceOf, dayMonth, describe, duration, first, fullDate, handle, midDay, monthYear, nextBooking, packName, packOf, plural, relativeDay, timeOf, weekdayShort, when } from "@/features/trainer/format";
 import { clientState, dayOf, HOUR, isOpen, isLate, usesSession } from "@/lib/trainer/rules";
 import { cn } from "@/lib/utils";
 import type { TrainerBooking, TrainerClient, TrainerView } from "@/services/contracts/trainer";
@@ -87,12 +87,12 @@ export function ClientProfile({ client }: { client: TrainerClient }) {
         <Avatar name={client.name} size={72} />
         <div className="flex min-w-0 flex-col items-center gap-1.5 lg:items-start">
           <h2 className="text-glass-title">{client.name}</h2>
-          <p className="text-glass-lead text-fg-muted">@{client.username} · {client.memberCode}</p>
-          <div className="flex flex-wrap justify-center gap-2 lg:justify-start">{active ? <Pill tone={state === "active" ? "success" : "warning"}>{state === "active" ? `Active PT${buddy ? " · Buddy" : ""}` : "Expiring soon"}</Pill> : <ClientPill client={client} view={view} />}<Pill>Joined {monthYear(client.joined)}</Pill><Pill icon="lock" className="max-lg:hidden">Gym: {client.plan} to {fullDate(client.planUntil)}</Pill></div>
+          <p className="text-glass-lead text-fg-muted">{client.username ? `@${client.username} · ${client.memberCode}` : client.memberCode}</p>
+          <div className="flex flex-wrap justify-center gap-2 lg:justify-start">{active ? <Pill tone={state === "active" ? "success" : "warning"}>{state === "active" ? `Active PT${buddy ? " · Buddy" : ""}` : "Expiring soon"}</Pill> : <ClientPill client={client} view={view} />}<Pill>Joined {monthYear(client.joined)}</Pill><Pill icon="lock" className="max-lg:hidden">{client.planUntil ? `Gym: ${client.plan} to ${fullDate(client.planUntil)}` : "No gym membership"}</Pill></div>
         </div>
         <div className="flex w-full items-center gap-3 rounded-[18px] border border-border bg-surface px-3 py-3 text-left lg:hidden">
           <Icon name="membership" size={18} className="text-fg-muted" />
-          <p className="min-w-0 flex-1 text-glass-note">Gym membership · {client.plan}, active to {fullDate(client.planUntil)}<span className="block text-glass-caption text-fg-muted">Separate from training packages. Reception manages it; you can’t edit it.</span></p>
+          <p className="min-w-0 flex-1 text-glass-note">{client.planUntil ? `Gym membership · ${client.plan}, ${client.planUntil < dayOf(view.now) ? "ended" : "active to"} ${fullDate(client.planUntil)}` : "No gym membership on record"}<span className="block text-glass-caption text-fg-muted">Separate from training packages. Reception manages it; you can’t edit it.</span></p>
           <Icon name="lock" size={16} className="text-fg-subtle" />
         </div>
       </Card>
@@ -129,7 +129,7 @@ export function ClientProfile({ client }: { client: TrainerClient }) {
               <Card className="space-y-2"><p className="text-glass-body font-medium">No active package</p><p className="text-glass-note text-fg-muted">{pack && use ? `Last package: ${packName(pack)} (${pack.id}) expired ${fullDate(pack.expires)}${use.left ? ` with ${plural(use.left, "session")} unused. Whether unused sessions can be extended is the owner’s decision` : ""}. ` : ""}The gym membership is still active.</p></Card>
             </Section>
           )}
-          {buddy && <Section title="Buddy partner"><List><Row href={`/trainer/clients/${buddy.id}`} lead={<Avatar name={buddy.name} />} title={buddy.name} sub={`@${buddy.username} · shares ${pack!.id}`} /></List></Section>}
+          {buddy && <Section title="Buddy partner"><List><Row href={`/trainer/clients/${buddy.id}`} lead={<Avatar name={buddy.name} />} title={buddy.name} sub={`${handle(buddy)} · shares ${pack!.id}`} /></List></Section>}
           <Section title="Workouts" link={{ label: "Recommendations", href: "/trainer/workouts/recommendations" }}>
             <List>
               <Row lead={<IconDisc name="workouts" />} title="Goal" sub={client.goal} />
@@ -182,7 +182,7 @@ export const ClientBookings = portalScreen(function ClientBookingsScreen() {
   const parts = [["Upcoming", shown.filter(isOpen).reverse()], ["Past", shown.filter((b) => !isOpen(b))]] as const;
   return (
     <Page title={`Bookings · ${client.name}`} back={`/trainer/clients/${client.id}`}>
-      <p className="text-glass-note text-fg-muted">@{client.username}{pack && ` · ${packName(pack)} (${pack.id})`}</p>
+      <p className="text-glass-note text-fg-muted">{handle(client)}{pack && ` · ${packName(pack)} (${pack.id})`}</p>
       <Chips label="Show" value={group} onChange={setGroup} options={(Object.keys(groups) as Group[]).map((g) => [g, `${groups[g]} ${g === "all" ? all.length : all.filter((b) => groupOf(b) === g).length}`] as const)} />
       {parts.map(([title, rows]) => rows.length > 0 && <Section key={title} title={title}><List>{rows.map((b) => <SessionRow key={b.id} booking={b} view={view} />)}</List></Section>)}
       {!shown.length && <StateCard icon="attendance" title={`No ${group === "all" ? "" : `${groups[group].toLowerCase()} `}bookings`}><p>Bookings appear here as soon as {first(client.name)} requests one.</p></StateCard>}

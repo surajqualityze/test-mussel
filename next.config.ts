@@ -8,6 +8,8 @@ assertDataSourceAllowed();
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Trainer invitations already sent carry the old address. The query string, and so the token, comes along.
+  redirects: async () => [{ source: "/admin/trainer-invite", destination: "/trainer/invite", permanent: false }],
   images: {
     // AVIF first, then WebP (PERFORMANCE § Images).
     formats: ["image/avif", "image/webp"],

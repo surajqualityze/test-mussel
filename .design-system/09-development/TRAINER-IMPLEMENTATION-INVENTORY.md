@@ -1,12 +1,12 @@
 # Trainer Portal implementation inventory
 
-Branch `trainer`, based on `f9eb20d` (2026-12-22). Frontend only, on demo data (C-31, C-35). Figma source: the 12 "TRAINER PORTAL" sections of the MuscleHub file.
+Branch `trainer`, based on `f9eb20d`, with the Admin branch merged in on 2026-12-23 (see [After the Admin merge](#after-the-admin-merge)). Frontend only, on demo data (C-31, C-35). Figma source: the 12 "TRAINER PORTAL" sections of the MuscleHub file.
 
 ## Routes
 
 | Figma section | Routes under `/trainer` | Code (`src/app/(trainer)/trainer/_components`) |
 |---|---|---|
-| 01 Account access, first visit, account states | `/login`, `/forgot-password`, `/reset`; set-up and account states show in the shell | `Setup`, `PasswordForm`, `ProfileFields`, `AccountState` |
+| 01 Account access, first visit, account states | `/login`, `/invite`, `/forgot-password`, `/reset`; set-up and account states show in the shell | `invite/AcceptInvite`, `Setup`, `PasswordForm`, `ProfileFields`, `AccountState` |
 | 02 Home | `/` | `Home` |
 | 03 Shift pass, 04 Attendance | `/qr`, `/attendance` | `Shift` |
 | 05 Clients | `/clients`, `/clients/[id]`, `/clients/[id]/bookings` | `Clients`, `ClientProfile`, `sheets` |
@@ -18,7 +18,7 @@ Branch `trainer`, based on `f9eb20d` (2026-12-22). Frontend only, on demo data (
 | 11 Tablet and desktop | all of the above: tab bar below 1024 px, side rail from 1024 px | `TrainerShell`, `ui/layout` |
 | 12 States | loading, empty, error, blocked and not-found states inside each screen | `portal`, `ui/base` |
 
-Data: `src/features/trainer/data.ts` → `src/services/contracts/trainer.ts` → `src/services/mock/services/trainer.ts`. Rules shared by screens and service: `src/lib/trainer/rules.ts`. Tests: `tests/unit/services/trainer.test.ts`, `tests/e2e/trainer-portal.spec.ts`.
+Data: `src/features/trainer/data.ts` → `src/services/contracts/trainer.ts` → `src/services/mock/services/trainer.ts`. Rules shared by screens and service: `src/lib/trainer/rules.ts`. Who may open the portal, and what is theirs: `src/services/mock/services/trainer-access.ts`. Tests: `tests/unit/services/trainer.test.ts`, `trainer-access.test.ts`, `tests/e2e/trainer-portal.spec.ts`, `admin-trainer-invite.spec.ts`.
 
 ## Decisions and conflicts to confirm
 
@@ -26,9 +26,9 @@ These have no C-numbers yet: `main` is changing at the same time, so number them
 
 | Id | Now on this branch | Spec or Figma | Affects Admin | Safest approach | Owner |
 |---|---|---|---|---|---|
-| TI-01 | A trainer first signs in with a temporary password; no invite link | **Decided 2026-12-23: 24-hour invitation link** and mandatory approval. Not built yet | Yes, most of all | Follow [TRAINER-INVITATION-PLAN](TRAINER-INVITATION-PLAN.md) | Decided |
-| TI-02 | Set-up has 3 steps: password, username, profile | **Decided 2026-12-23:** 2 steps, as in Figma; the owner suggests the username, the trainer confirms or changes it once | Yes | Follow the plan | Decided |
-| TI-03 | The demo trainer stays Bharat, with Figma's client list; the new account is Kavya Rao | C-84 fixes Bharat; Figma shows Kavya | No | Keep | Confirm |
+| TI-01 | 24-hour invitation link, then the owner approves | **Decided 2026-12-23: 24-hour invitation link** and mandatory approval. Built | Yes, most of all | Follow [TRAINER-INVITATION-PLAN](TRAINER-INVITATION-PLAN.md) | Decided |
+| TI-02 | The invitation sets the password; set-up has 2 steps: username, profile | **Decided 2026-12-23:** 2 steps, as in Figma; the owner suggests the username, the trainer confirms or changes it once | Yes | Follow the plan | Decided |
+| TI-03 | The demo trainer stays Bharat, with Figma's client list and the members Admin assigns; the Kavya Rao account is gone | C-84 fixes Bharat; Figma shows Kavya | No | Keep | Confirm |
 | TI-04 | Neutral wording instead of "his" or "her" | Figma uses gendered words in a few places | No | Keep | Confirm |
 | TI-05 | Reset links last 1 hour | C-54 | No | Keep | None |
 | TI-06 | "Change password" sends a reset link | Figma has the row, no form | No | Keep: one password flow | Confirm |
@@ -37,7 +37,18 @@ These have no C-numbers yet: `main` is changing at the same time, so number them
 | TI-09 | Shift pass is also in the Profile menu; the template editor adds "Move up" and a note | Not in Figma | No | Keep | Confirm |
 | TI-10 | Time off, corrections, photos and member answers stay "waiting" | The owner approves them | Yes: Admin needs the approval screens | Keep; join when Admin has them | None |
 
+## After the Admin merge
+
+- The owner's record (`coaching.coaches`) decides access. Invited, incomplete, pending, suspended, inactive or unknown trainers get no client data and can't act.
+- A new trainer starts with no clients. Members appear when the owner assigns them or the desk sells them a package, and disappear when the assignment ends.
+- Username, shift hours, packages on offer and shifts now come from Admin's records.
+- The three demo account states also appear in Admin's trainer list, once someone has signed in to them.
+- How it works, evidence and limits: [integration plan](ADMIN-TRAINER-INTEGRATION-PLAN.md) §11.
+
 ## Final audit, 2026-12-23
+
+Written before the merge. "Joining the Admin work" is resolved in the integration plan §11.
+
 
 ### Figma comparison
 
@@ -95,6 +106,6 @@ Complete suite before the commit, 2026-12-23 (both projects together, 5 workers)
 ## Known limits
 
 - Demo bookings are not shared between the Member App and the Trainer Portal: each has its own demo data. The backend joins them.
-- The owner's side (creating trainers, approving time off, corrections and photos) belongs to the Admin Dashboard and is not on this branch.
+- Admin has no screens yet to approve time off, corrections and photos.
 - The trainer photo from Figma shows only in development (FQ-02). Other builds show initials until a photo is uploaded.
 - Messages says "Coming later", as in Figma.

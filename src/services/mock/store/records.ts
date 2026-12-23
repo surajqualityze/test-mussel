@@ -16,11 +16,17 @@ import type { AppRole } from "@/types/enums";
 import type { IsoDate, IsoInstant, MemberId, QrToken, UserId } from "@/types/primitives";
 
 export interface UserRecord {
+  credential?: { revokedAt?: IsoInstant; salt: string; digest: string; issuedAt: IsoInstant; expiresAt: IsoInstant | null };
+  accountEvents?: { at: IsoInstant; actor: UserId; action: string; reason?: string }[];
   onboarding?: Session["onboarding"];
   preferences?: { workouts: boolean; membership: boolean; announcements: boolean; achievements: boolean };
   deletionRequestedAt?: IsoInstant;
+  requestDecisions?: { request: import("@/services/contracts/member-account").MembershipRequest; approve: boolean; reason: string; actor: UserId; at: IsoInstant }[];
   membershipRequests?: import("@/services/contracts/member-account").MembershipRequest[];
   feedback?: { category: string; message: string; rating: number | null; attachment: string | null; at: IsoInstant }[];
+  deskOperations?: { kind: "export" | "checked"; record: string; at: IsoInstant }[];
+  deskReads?: string[];
+  deskMuted?: import("@/services/contracts/admin-activity").NoticeGroup[];
   notificationReads?: Record<string, IsoInstant>;
   demoPhone?: { pending: boolean; revision: number };
   seenAwards?: string[];
@@ -69,7 +75,15 @@ export interface IdempotencyRecord {
   createdAt: IsoInstant;
 }
 
+export interface ExpenseBook {
+  categories: import("@/types/domain/expenses").ExpenseCategory[];
+  entries: import("@/types/domain/expenses").Expense[];
+  edits: { before: import("@/types/domain/expenses").Expense; after: import("@/types/domain/expenses").Expense; actor: UserId; reason: string; at: IsoInstant }[];
+}
+
 export interface DemoData {
+  coaching?: import("@/services/contracts/coaching").Coaching;
+  expenseBook?: ExpenseBook;
   gym: Gym;
   settings: GymSettings;
   hours: OpeningHours[];

@@ -45,7 +45,7 @@ See the [Member implementation inventory](MEMBER-IMPLEMENTATION-INVENTORY.md#mem
 |---|---|---|---|---|---|---|---|
 | Foundations and components | 308:38186 photos, 309:38300, 309:38331, 318:39346, 318:39457, 318:39458, 315:39316 decisions, 368:51313 cross-role check | — | — | — | all | P0 | Member components, trainer scope |
 | Shell: tab bar / rail | 309:38300; rail in 365:139, 365:540 | ✓ | ✓ | ✓ | Tab bar | P0 | Foundations |
-| Sign in and account states (`/trainer/login`; sign-in, error and not-a-trainer **built (C-84)**) | 311:38226, 311:38270, 311:38321 not a trainer, 311:38370, 311:38415, 311:38448, 311:38508/38575/38634 username, 311:38696 pending, 311:38748 suspended, 311:38800 inactive, 311:38846 session expired | ✓ | — | — | Text field, Button | P1 | Auth service roles |
+| Sign in and account states (`/trainer/login`; **all built**; the username step and the account states show in the shell; `/trainer/invite` sets the password and has no frame of its own, so it reuses the set-up and state-card patterns) | 311:38226, 311:38270, 311:38321 not a trainer, 311:38370, 311:38415, 311:38448, 311:38508/38575/38634 username, 311:38696 pending, 311:38748 suspended, 311:38800 inactive, 311:38846 session expired | ✓ | — | — | Text field, Button | P1 | Auth service roles |
 | Home | 313:38527, 313:38886 checked in, 313:39247 no clients, 313:39357 no sessions, 313:39515 loading, 313:39598 error, 313:39686 full scroll; tablet 365:139 | ✓ | ✓ | — | Client card, Slot, Button | P1 | Shell |
 | QR attendance (staff shift pass) | 314:38984, 314:39056 check-out pass, 314:39120 expired, 314:39182, 314:39230, 314:39278 invalid, 314:39327, 314:39370, 314:39411 scanner unavailable, 314:39454 network, 314:39491 history, 314:39621 correction sheet; tablet 539:63970 shift pass + today, 539:64319 history + correction panel | ✓ | ✓ | — | QR plate, Button | P1 | QR service (shared with member) |
 | Clients and client profile | 320:39296, 320:39733 search, 320:39931 no results, 320:40011 filter, 320:40140 empty, 320:40208 loading, 320:40267 error, 320:40330 sort; 321:40109…321:41010 six client states; 322:40357 history; sheets 322:40510, 322:40551, 322:40595; tablet 325:41239 | ✓ | ✓ | — | Client card, Duration selector, Bottom sheet | P1 | Home |
@@ -77,6 +77,8 @@ Known limits:
 - Bookings, Week and Availability left columns scroll vertically, like the existing tablet frames.
 
 ## 3. Admin Dashboard (section 16:63) · tokens `admin/*` (Light/Dark), Admin text and effect styles
+
+See the [Owner/Admin implementation inventory](ADMIN-IMPLEMENTATION-INVENTORY.md) for individual variants, status, QA and remaining gaps.
 
 | Screen (route) | Figma frames | Dt | Tb | Ph | Dk | Components | Priority | Depends on |
 |---|---|---|---|---|---|---|---|---|

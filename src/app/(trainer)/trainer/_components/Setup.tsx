@@ -8,43 +8,29 @@ import { usernameFree } from "@/features/trainer/data";
 import { first } from "@/features/trainer/format";
 import { cn } from "@/lib/utils";
 import type { TrainerView } from "@/services/contracts/trainer";
-import { PasswordForm } from "./PasswordForm";
 import { usePortal } from "./portal";
 import { ProfileFields, profileValue } from "./ProfileFields";
 import { Card, Cta, Icon, Note, RoundButton, Title } from "./ui/base";
 import { useRun } from "./use-run";
 
 /**
- * A trainer's first visit: the owner created the account, so there is no registration. New password,
- * then username (Figma 311:38548…38650), then profile, then the dashboard. A reload returns to the step.
+ * A trainer's first visit, after the invitation set their password: username (Figma 311:38548…38650), then
+ * profile. That sends the account to the owner, who opens the portal. A reload returns to the step.
  */
 export function Setup({ gate, view }: { gate: Gate; view: TrainerView }) {
-  const step = gate.session.onboarding === "password" ? 1 : view.profile.username ? 3 : 2;
-  const Step = [PasswordStep, UsernameStep, ProfileStep][step - 1]!;
+  const Step = view.setup === "profile" ? ProfileStep : UsernameStep;
   return (
     <>
       <div className="grid grid-cols-[44px_1fr_44px] items-center gap-2">
         <RoundButton icon="close" label="Sign out" onClick={() => void gate.signOut()} />
         <p className="text-center text-glass-heading">Set up your account</p>
       </div>
-      <Step key={step} view={view} overline={`Invited by ${view.gym} · Step ${step} of 3`} />
+      <Step key={view.setup} view={view} overline={`Invited by ${view.gym} · Step ${view.setup === "profile" ? 2 : 1} of 2`} />
     </>
   );
 }
 
 interface StepProps { view: TrainerView; overline: string }
-
-function PasswordStep({ view, overline }: StepProps) {
-  const { run } = usePortal();
-  return (
-    <>
-      <Title overline={overline} light="Choose a new" bold="password" />
-      <p className="text-glass-lead text-fg-muted">Welcome, {first(view.name)}. Your gym gave you a temporary password. Replace it before you continue.</p>
-      <PasswordForm label="Continue" avoid={[view.email]} submit={(password, confirm) => run({ type: "password", password, confirm })} />
-      <Note icon="lock">Demo only. Use a made-up password: it won’t be stored. Next time, sign in with the shared demo password.</Note>
-    </>
-  );
-}
 
 const shape = (u: string): [string, boolean][] => [
   ["3–30 characters: a–z, 0–9, dot or underscore", /^[a-z0-9._]{3,30}$/.test(u)],
@@ -54,7 +40,7 @@ const shape = (u: string): [string, boolean][] => [
 function UsernameStep({ view, overline }: StepProps) {
   const { gate } = usePortal();
   const { go, busy, problem } = useRun();
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(view.profile.username);
   const [checked, setChecked] = useState<{ name: string; free: boolean } | null>(null);
   const username = value.trim();
   const rules = shape(username);
@@ -73,7 +59,7 @@ function UsernameStep({ view, overline }: StepProps) {
   return (
     <>
       <Title overline={overline} light="Choose a" bold="username" />
-      <p className="text-glass-lead text-fg-muted">Your username is how members and your gym find you. It is unique across every MuscleHub gym.</p>
+      <p className="text-glass-lead text-fg-muted">Your username is how members and your gym find you. The gym suggested one: keep it or change it now.</p>
       <form noValidate onSubmit={(e) => { e.preventDefault(); if (answer) void go({ type: "username", username }); }}>
         <Card className="flex flex-col gap-3">
           <GlassField label="Username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} error={error ?? problem ?? undefined} />
@@ -100,10 +86,10 @@ function ProfileStep({ view, overline }: StepProps) {
   return (
     <>
       <Title overline={overline} light="Complete your" bold="profile" />
-      <p className="text-glass-lead text-fg-muted">Members see this when they choose a trainer. You can change it later from Profile.</p>
+      <p className="text-glass-lead text-fg-muted">Members see this when they choose a trainer. The gym owner reviews it before your account opens.</p>
       <ProfileFields view={view} value={value} onChange={setValue} errors={errors} />
       {problem && <Note tone="danger" live>Check the highlighted details and try again.</Note>}
-      <Cta disabled={busy} onClick={() => void go({ type: "profile", value }, `Welcome to ${view.gym}, ${first(view.name)}`).then((ok) => { if (ok) router.replace("/trainer"); })}>{busy ? "Saving…" : "Open my dashboard"}</Cta>
+      <Cta disabled={busy} onClick={() => void go({ type: "profile", value }, "Sent to the gym owner").then((ok) => { if (ok) router.replace("/trainer"); })}>{busy ? "Saving…" : "Send for approval"}</Cta>
     </>
   );
 }

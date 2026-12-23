@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { balanceOf, dayMonth, first, nextBooking, packName, packOf, plural, when, weekOf } from "@/features/trainer/format";
+import { balanceOf, dayMonth, first, handle, nextBooking, packName, packOf, plural, weekOf, when } from "@/features/trainer/format";
 import { onDay } from "@/features/trainer/agenda";
 import { clientState, dayOf, type ClientState } from "@/lib/trainer/rules";
 import { cn } from "@/lib/utils";
@@ -75,7 +75,7 @@ function ClientList({ view, selected }: { view: TrainerView; selected: string })
   const has = (r: (typeof rows)[number], f: Filter) => f === "all" || r.state === f || (f === "active" && r.state === "expiring");
   const count = (f: Filter) => rows.filter((r) => has(r, f)).length;
   const q = query.trim().toLowerCase().replace(/^@/, "");
-  const found = rows.filter((r) => has(r, filter) && (r.client.name.toLowerCase().includes(q) || r.client.username.includes(q)));
+  const found = rows.filter((r) => has(r, filter) && (r.client.name.toLowerCase().includes(q) || handle(r.client).toLowerCase().includes(q)));
   found.sort((a, b) => ({ next: a.next.localeCompare(b.next), name: 0, left: a.left - b.left, expiry: (a.expires < today ? 1 : 0) - (b.expires < today ? 1 : 0) || a.expires.localeCompare(b.expires) })[sort] || a.client.name.localeCompare(b.client.name));
   const week = weekOf(today).flatMap((d) => onDay(d, view)).length;
   const clear = () => { setQuery(""); setFilter("all"); };
@@ -109,19 +109,19 @@ function ClientList({ view, selected }: { view: TrainerView; selected: string })
 }
 
 function ClientCard({ client, view, selected }: { client: TrainerClient; view: TrainerView; selected: boolean }) {
-  const pack = packOf(client, view)!;
-  const use = balanceOf(pack, view);
+  const pack = packOf(client, view); // none yet when the owner assigned them without a sale
+  const use = pack && balanceOf(pack, view);
   const next = nextBooking(pack, view);
-  const buddy = pack.clientIds.find((x) => x !== client.id);
+  const buddy = pack?.clientIds.find((x) => x !== client.id);
   return (
     <Link href={`/trainer/clients/${client.id}`} className={cn("block space-y-2.5 rounded-[24px] border bg-surface p-4 backdrop-blur-[24px] transition-colors hover:bg-surface-raised", selected ? "border-border-strong lg:border-accent lg:outline lg:outline-accent" : "border-border-strong")}>
       <span className="flex items-center gap-3">
         <Avatar name={client.name} size={44} />
-        <span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{client.name}</span><span className="block text-glass-caption text-fg-muted">@{client.username}</span><span className="block text-glass-caption text-fg-subtle">{packName(pack)}{buddy && ` with ${first(view.clients.find((c) => c.id === buddy)!.name)}`}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-glass-body font-medium">{client.name}</span><span className="block text-glass-caption text-fg-muted">{handle(client)}</span><span className="block text-glass-caption text-fg-subtle">{pack ? packName(pack) : "No package yet"}{buddy && ` with ${first(view.clients.find((c) => c.id === buddy)!.name)}`}</span></span>
         <ClientPill client={client} view={view} />
       </span>
-      <Meter label={`${client.name}: sessions used`} value={use.used / pack.sessions} tone={meterTone(use.state, use.left)} />
-      <span className="flex justify-between gap-3 text-glass-note"><span>{use.used} of {pack.sessions} used · {use.left} left</span><span className="text-glass-caption text-fg-muted">{pack.expires < dayOf(view.now) ? "ended" : "to"} {dayMonth(pack.expires)}</span></span>
+      {pack && use && <><Meter label={`${client.name}: sessions used`} value={use.used / pack.sessions} tone={meterTone(use.state, use.left)} />
+      <span className="flex justify-between gap-3 text-glass-note"><span>{use.used} of {pack.sessions} used · {use.left} left</span><span className="text-glass-caption text-fg-muted">{pack.expires < dayOf(view.now) ? "ended" : "to"} {dayMonth(pack.expires)}</span></span></>}
       <span className="flex items-center gap-2 border-t border-divider pt-2.5 text-glass-note text-fg-muted"><Icon name="clock" size={16} /><span className="flex-1">{next ? `Next · ${when(next.start, view.now)}${next.status === "pending" ? " (pending)" : ""}` : "No upcoming session"}</span><Icon name="chevron-right" size={16} className="text-fg-subtle" /></span>
     </Link>
   );

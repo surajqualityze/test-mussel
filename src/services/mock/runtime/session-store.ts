@@ -8,6 +8,7 @@ import type { GymId, IsoInstant, UserId } from "@/types/primitives";
 import { demoKey, type KeyValueStorage } from "../store/storage";
 
 export interface StoredSession {
+  credentialVersion?: string;
   userId: UserId;
   gymId: GymId;
   signedInAt: IsoInstant;

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { leadSources, leadStatuses, leadTypes, preferredTimes } from "@/types/enums";
 import type { Lead, LeadDetail } from "@/types/domain/leads";
 import type { Member } from "@/types/domain/members";
-import type { GymId, LeadId } from "@/types/primitives";
+import type { GymId, LeadId, UserId } from "@/types/primitives";
 import {
   gymSlugSchema,
   indianMobileSchema,
@@ -97,5 +97,7 @@ export interface LeadsService {
   detail(gymId: GymId, leadId: LeadId): Promise<LeadDetail>;
   update(gymId: GymId, input: UpdateLeadInput): Promise<Lead>;
   addActivity(gymId: GymId, input: AddLeadActivityInput): Promise<LeadDetail>;
+  /** Staff names for owners and activity lines; `active` marks who a lead can be given to. */
+  team(gymId: GymId): Promise<{ id: UserId; name: string; active: boolean }[]>;
   convert(gymId: GymId, input: ConvertLeadInput): Promise<{ lead: Lead; member: Member }>;
 }

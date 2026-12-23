@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { balanceOf, dayMonth, describe, duration, first, fullDate, hoursText, longDay, midDay, midWhen, nextBooking, packName, plural, sessionSpan, sessionText, shortDay, timeOf, until, weekdayShort, when, type Booked } from "@/features/trainer/format";
+import { balanceOf, dayMonth, describe, duration, first, fullDate, handle, hoursText, longDay, midDay, midWhen, nextBooking, packName, plural, sessionSpan, sessionText, shortDay, timeOf, type Booked, until, weekdayShort, when } from "@/features/trainer/format";
 import { onDay } from "@/features/trainer/agenda";
 import { bookingChecks, dayOf, endOf, EXPIRY_HOURS, HOUR, isLate, isOpen, MINUTE, NO_SHOW_MINUTES, NOTICE_HOURS, rangesFor, usesSession } from "@/lib/trainer/rules";
 import type { TrainerBooking, TrainerView } from "@/services/contracts/trainer";
@@ -38,7 +38,7 @@ export function BookingDetail({ booking }: { booking: TrainerBooking | undefined
   return (
     <Page pane="Booking details" title={booking.status === "pending" ? "Booking request" : "Booking"} back="/trainer/bookings">
       <Hero b={b} view={view} />
-      <List>{b.clients.map((c) => <Row key={c.id} href={`/trainer/clients/${c.id}`} lead={<Avatar name={c.name} />} title={c.name} sub={`@${c.username} · ${packName(b.pack)}`} />)}</List>
+      <List>{b.clients.map((c) => <Row key={c.id} href={`/trainer/clients/${c.id}`} lead={<Avatar name={c.name} />} title={c.name} sub={`${handle(c)} · ${packName(b.pack)}`} />)}</List>
       {booking.status === "pending" ? <Request b={b} open={setOpen} confirmed={() => setResult("confirmed")} /> : booking.status === "confirmed" ? <Confirmed b={b} open={setOpen} /> : <Closed b={b} />}
       {sheets}
     </Page>
