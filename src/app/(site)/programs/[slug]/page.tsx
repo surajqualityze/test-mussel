@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { clsx as cn } from "clsx";
+import { freeTrialHref } from "@/content/site/home";
 import { siteImages } from "@/content/site/images";
 import { programBySlug, programs, programsPage } from "@/content/site/programs";
 import { PageCta } from "../../_components/PageCta";
@@ -116,7 +117,7 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
         </ul>
       </nav>
 
-      <PageCta title="Start with a free trial." label="Try for free" href="/free-trial" />
+      <PageCta title="Start with a free trial." label="Try for free" href={freeTrialHref} />
       <SiteMotion />
     </>
   );

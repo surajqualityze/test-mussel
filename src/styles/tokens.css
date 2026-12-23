@@ -182,6 +182,13 @@
   --accent-fg: var(--neutral-950);
   --accent-text: var(--lime-700);
   --accent-subtle: var(--lime-100);
+  /* Figma web/* status pairs. Danger and success keep the darker text step: Figma's are 4.23:1 and 4.47:1. */
+  --status-warning-fg: var(--amber-700);
+  --status-info-fg: var(--blue-600);
+  --status-success-bg: #e8f5ec;
+  --status-warning-bg: #fbf1e6;
+  --status-danger-bg: #fdecec;
+  --status-info-bg: #eaf0fd;
 }
 
 /* Website black band */

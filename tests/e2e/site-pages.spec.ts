@@ -3,7 +3,6 @@ import { anchorFixedHeader, axeViolations } from "./axe";
 
 // F3.5a: inner content pages (PUBLIC-WEBSITE §2) [C-46].
 const pages = [
-  { path: "/about", crumb: "About", placeholder: "about" },
   { path: "/facilities", crumb: "Facilities", placeholder: "facilities" },
   { path: "/programs", crumb: "Programs", placeholder: "programs" },
   { path: "/programs/strength", crumb: "Strength", placeholder: "program" },
@@ -11,8 +10,6 @@ const pages = [
   { path: "/programs/beginners", crumb: "Beginners", placeholder: "program" },
   { path: "/programs/functional", crumb: "Functional", placeholder: "program" },
   { path: "/trainers", crumb: "Trainers", placeholder: "trainers" },
-  { path: "/privacy", crumb: "Privacy policy", placeholder: "legal" },
-  { path: "/terms", crumb: "Terms of use", placeholder: "legal" },
 ] as const;
 
 function consoleErrors(page: Page) {
@@ -75,15 +72,9 @@ test("trainers shows only coming-soon cards, with no invented people", async ({ 
   await expect(cards.locator("img")).toHaveCount(0);
 });
 
-test("about hides the timeline until real milestones exist", async ({ page }) => {
-  await page.goto("/about");
-  await expect(page.locator("#timeline-title")).toHaveCount(0);
-  await expect(page.locator("#values-title + ol > li")).toHaveCount(3);
-});
-
 test("home and footer links to the new pages now resolve", async ({ page }) => {
   await page.goto("/");
-  for (const href of ["/about", "/facilities", "/programs", "/trainers", "/privacy", "/terms"]) {
+  for (const href of ["/about", "/facilities", "/programs", "/trainers", "/contact", "/safety", "/help", "/faqs", "/report", "/feedback", "/privacy", "/terms", "/cookies", "/membership-policy", "/refund-policy", "/acceptable-use"]) {
     await expect(page.locator(`footer a[href="${href}"]`).first()).toBeVisible();
   }
 });

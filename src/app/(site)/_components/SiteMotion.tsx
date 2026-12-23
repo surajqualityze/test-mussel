@@ -15,7 +15,13 @@ export function SiteMotion() {
     let cancelled = false;
     import("@/lib/gsap/sections")
       .then(({ animateSections }) => {
-        if (!cancelled) cleanup = animateSections(root);
+        if (cancelled) return;
+        // The pinned row makes the page longer. Whoever followed a link to a section below it
+        // (`/#plans`) must keep that section in place.
+        const target = document.getElementById(window.location.hash.slice(1));
+        const before = target?.getBoundingClientRect().top ?? 0;
+        cleanup = animateSections(root);
+        if (target) window.scrollBy({ top: target.getBoundingClientRect().top - before, behavior: "instant" });
       })
       .catch(() => {
         // Enhancement only: the static sections are already complete.

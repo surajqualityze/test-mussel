@@ -20,7 +20,7 @@ test("§12 shows four equal placeholder plans priced 'Ask at reception'", async 
   await expect(section.getByText("Ask at reception")).toHaveCount(4);
   await expect(section.locator('[data-tone="inverse"]')).toHaveCount(0); // no highlighted plan until the owner picks one
   await expect(section.getByText("₹")).toHaveCount(0); // no invented prices
-  await expect(section.getByRole("link", { name: "Enquire about the Quarterly plan" })).toHaveAttribute("href", "/plans?plan=quarterly#enquire");
+  await expect(section.getByRole("link", { name: "Enquire about the Quarterly plan" })).toHaveAttribute("href", "/contact?topic=membership&plan=quarterly");
   await expect(section.getByText("Payments at the gym: cash, UPI or bank transfer.")).toBeVisible();
   await expect(section.locator('[data-placeholder="plans"]')).toBeVisible();
 });

@@ -72,5 +72,5 @@ export function monthlyEquivalent(plan: Pick<PublicPlan, "price" | "durationMont
   return `${rupees.format(Math.floor(plan.price / plan.durationMonths))}/month`;
 }
 
-/** Enquiry link for a plan: the plans page form, pre-selected (built in F3.5). */
-export const enquireHref = (slug: string) => `/plans?plan=${slug}#enquire`;
+/** Enquiry link for a plan: the contact form names the plan (`/plans` has no approved design, C-108). */
+export const enquireHref = (slug: string) => `/contact?topic=membership&plan=${slug}`;

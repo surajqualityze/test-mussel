@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { termsPage } from "@/content/site/pages";
-import { LegalPlaceholder } from "../_components/LegalPlaceholder";
+import { terms } from "@/content/site/legal";
+import { LegalPage } from "../_components/LegalPage";
 
-export const metadata: Metadata = { title: "Terms of use", description: "Terms for the MuscleHub website and member services. Being prepared." };
+export const metadata: Metadata = { title: terms.title, description: terms.intro };
 
+/** /terms (Figma 201:8048, 201:8190). */
 export default function TermsPage() {
-  return <LegalPlaceholder page={termsPage} href="/terms" />;
+  return <LegalPage doc={terms} />;
 }

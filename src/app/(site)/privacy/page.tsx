@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { privacyPage } from "@/content/site/pages";
-import { LegalPlaceholder } from "../_components/LegalPlaceholder";
+import { privacy } from "@/content/site/legal";
+import { LegalPage } from "../_components/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy policy", description: "How MuscleHub handles personal data. Being prepared with legal review." };
+export const metadata: Metadata = { title: privacy.title, description: privacy.intro };
 
+/** /privacy (Figma 201:7756, 201:7912). */
 export default function PrivacyPage() {
-  return <LegalPlaceholder page={privacyPage} href="/privacy" />;
+  return <LegalPage doc={privacy} />;
 }

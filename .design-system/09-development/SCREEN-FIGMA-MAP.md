@@ -107,7 +107,8 @@ See the [Owner/Admin implementation inventory](ADMIN-IMPLEMENTATION-INVENTORY.md
 
 | Screen | Frames | Dt | Ph | Priority |
 |---|---|---|---|---|
-| Error pages 401, 403, 404, 500, 503, offline, session expired | 192:7147…192:7612 (desktop + mobile pairs), notes 212:10078 | ✓ | ✓ | P1 (website already has its own) |
+| Error pages 401, 403, 404, 500, 503, offline, session expired **built (C-108)** | 192:7147…192:7612 (desktop + mobile pairs), notes 212:10078 | ✓ | ✓ | P1 (website: 404, 500, offline and `/errors/*`; the apps keep their own states) |
+| Website: About, Contact, Safety, Help, FAQs, Report, Feedback, six legal pages **built (C-108)** | Sections 190:7171, 190:7172, 190:7173; every frame and its status in `docs/qa/PUBLIC-WEBSITE-AND-SHARED-STATES-IMPLEMENTATION.md` | ✓ | ✓ | P1 |
 | State/Message, State/Skeleton card, gallery | 193:7479, 193:7480, 193:7490 | — | — | P1 |
 
 ## 5. Gaps (no Figma design)

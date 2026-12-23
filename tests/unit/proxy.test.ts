@@ -10,6 +10,11 @@ describe("proxy slug check", () => {
     for (const p of ["/blog/category/training", "/blog/category/nutrition", "/blog/category/gym-life"]) expect(isKnownPath(p), p).toBe(true);
   });
 
+  it("accepts only the shared system states under /errors", () => {
+    for (const p of ["/errors/401", "/errors/403", "/errors/500", "/errors/503", "/errors/offline", "/errors/session-expired"]) expect(isKnownPath(p), p).toBe(true);
+    for (const p of ["/errors", "/errors/404", "/errors/constructor"]) expect(isKnownPath(p), p).toBe(false);
+  });
+
   it("rejects unknown, empty and malformed slugs", () => {
     for (const p of ["/programs/nope", "/blog/nope", "/blog/category", "/blog/category/nope", "/blog/%E0%A4", "/programs/%ZZ", "/blog/Recovery-Basics"]) {
       expect(isKnownPath(p), p).toBe(false);

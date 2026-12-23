@@ -7,6 +7,7 @@ import { allPosts, loadPost, postBySlug, posts } from "@/content/blog";
 import { adjacentPosts, categoryByName, formatPostDate, relatedPosts, type PostMeta } from "@/content/blog/meta";
 import { articleJsonLd, jsonLdString, ogImage } from "@/content/blog/seo";
 import { collectHeadings } from "@/content/blog/headings";
+import { freeTrialHref } from "@/content/site/home";
 import { siteImages } from "@/content/site/images";
 import { mdxComponents } from "@/mdx-components";
 import { DraftChip, PostMetaLine } from "../../_components/blog/PostList";
@@ -212,7 +213,7 @@ export default async function BlogArticlePage({ params }: PageProps<"/blog/[slug
       )}
 
       <div className="pt-20 md:pt-28">
-        <PageCta title="Put it into practice on a free trial day." label="Try for free" href="/free-trial" />
+        <PageCta title="Put it into practice on a free trial day." label="Try for free" href={freeTrialHref} />
       </div>
       <SiteMotion />
     </>

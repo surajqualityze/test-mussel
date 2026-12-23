@@ -6,10 +6,13 @@ import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "moti
 import { X } from "lucide-react";
 import { duration, spring, stagger } from "@/lib/motion/tokens";
 import { usePrefersReducedMotion } from "@/lib/motion/use-prefers-reduced-motion";
-import { prefetchFor, siteCtas, siteNav } from "@/content/site/home";
+import { plansHref, prefetchFor, siteCtas, siteNav } from "@/content/site/home";
 import { isActive } from "./nav";
-import { ArrowPill } from "./ArrowPill";
+import { SiteButton } from "./SiteButton";
 import { Logo } from "@/components/shared/Logo";
+
+/** The header links, plus Plans: the phone header has no other way to it. */
+const links = [{ label: "Plans", href: plansHref }, ...siteNav];
 
 /**
  * Full-screen mobile menu sheet (COMPONENT-SYSTEM § SiteNav). Loaded on first open.
@@ -54,8 +57,8 @@ export function MobileMenu({
                     transition={sheetTransition}
                   >
                     <Dialog.Title className="sr-only">Site menu</Dialog.Title>
-                    <div className="mx-auto flex h-16 w-[min(100%-24px,1680px)] shrink-0 items-center justify-between px-4 sm:px-6">
-                      <Logo />
+                    <div className="mx-auto flex h-16 w-full max-w-[1680px] shrink-0 items-center justify-between px-5 sm:px-8">
+                      <Logo web />
                       <Dialog.Close
                         aria-label="Close menu"
                         className="grid size-11 place-items-center rounded-full border border-border-strong transition-transform duration-150 active:scale-[0.97]"
@@ -64,9 +67,9 @@ export function MobileMenu({
                       </Dialog.Close>
                     </div>
 
-                    <nav aria-label="Primary" className="mx-auto w-[min(100%-24px,1680px)] flex-1 px-4 pt-8 sm:px-6">
+                    <nav aria-label="Primary" className="mx-auto w-full max-w-[1680px] flex-1 px-5 pt-8 sm:px-8">
                       <ul className="flex flex-col">
-                        {siteNav.map((link, i) => (
+                        {links.map((link, i) => (
                           <m.li
                             key={link.href}
                             initial={{ opacity: 0, y: 8 }}
@@ -88,18 +91,13 @@ export function MobileMenu({
                       </ul>
                     </nav>
 
-                    <div className="mx-auto flex w-[min(100%-24px,1680px)] flex-col gap-3 px-4 pt-10 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-6">
-                      <ArrowPill href={siteCtas.freeTrial.href} onClick={() => onOpenChange(false)} className="w-full justify-between">
-                        {siteCtas.freeTrial.label}
-                      </ArrowPill>
-                      <Link
-                        href={siteCtas.login.href}
-                        prefetch={prefetchFor(siteCtas.login.href)}
-                        onClick={() => onOpenChange(false)}
-                        className="inline-flex h-13 items-center justify-center rounded-full border border-border-strong text-body-sm font-medium"
-                      >
+                    <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-3 px-5 pt-10 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-8">
+                      <SiteButton href={siteCtas.trialDay.href} tone="primary" onClick={() => onOpenChange(false)}>
+                        {siteCtas.trialDay.label}
+                      </SiteButton>
+                      <SiteButton href={siteCtas.login.href} onClick={() => onOpenChange(false)}>
                         {siteCtas.login.label}
-                      </Link>
+                      </SiteButton>
                     </div>
                   </m.div>
                 </Dialog.Content>

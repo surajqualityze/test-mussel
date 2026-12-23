@@ -4,18 +4,28 @@
 
 export type NavLink = { label: string; href: string };
 
-/** Header links (PUBLIC-WEBSITE §3 row 1). Routes per PUBLIC-WEBSITE §2. */
+/** Header links (Figma Web/Header 191:7165). */
 export const siteNav: readonly NavLink[] = [
-  { label: "Plans", href: "/plans" },
   { label: "Facilities", href: "/facilities" },
   { label: "Programs", href: "/programs" },
   { label: "Trainers", href: "/trainers" },
   { label: "Blog", href: "/blog" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
+/**
+ * `/plans` and `/free-trial` have no approved Figma design, so nothing links to them [C-108]: plans
+ * open the home page's plans section, and a free trial day is asked for on the contact page.
+ */
+export const plansHref = "/#plans";
+export const freeTrialHref = "/contact?topic=free-trial";
+
 export const siteCtas = {
-  freeTrial: { label: "Try for free", href: "/free-trial" },
-  login: { label: "Log in", href: "/login" },
+  freeTrial: { label: "Try for free", href: freeTrialHref },
+  /** The same action in the header, menu and footer (Figma wording). */
+  trialDay: { label: "Free trial day", href: freeTrialHref },
+  login: { label: "Member login", href: "/login" },
   seeTheSpace: { label: "See the space", href: "#facilities" },
 } as const;
 
@@ -55,20 +65,10 @@ export const trainingTips: readonly string[] = [
   "Write your sets down. Progress you can see is progress you keep.",
 ];
 
-/**
- * Routes linked from the shell that are not built yet (plans, contact, free trial: F3.5c;
- * /login: F4).
- * Links to them skip prefetching so previews don't log 404s; they still 404 when clicked.
- * Remove each entry when its page lands.
- */
-const unbuiltRoutes = [
-  "/plans",
-  "/contact",
-  "/free-trial",
-  "/login",
-];
+/** Sign-in and app routes: prefetching them would load the browser demo on public pages (C-57). */
+const appRoutes = ["/login", "/forgot-password", "/app"];
 
-/** `prefetch` value for a site link: off for routes (and their sub-pages) that do not exist yet. */
+/** `prefetch` value for a site link: off for routes outside the website. */
 export function prefetchFor(href: string): false | undefined {
-  return unbuiltRoutes.some((r) => href === r || href.startsWith(`${r}/`)) ? false : undefined;
+  return appRoutes.some((r) => href === r || href.startsWith(`${r}/`) || href.startsWith(`${r}?`)) ? false : undefined;
 }

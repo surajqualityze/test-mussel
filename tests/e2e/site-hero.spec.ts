@@ -6,7 +6,7 @@ test("home hero renders one h1, the CTAs and the three floating cards", async ({
   await page.goto("/");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Show up.");
-  await expect(page.getByRole("link", { name: /Try for free/ }).first()).toHaveAttribute("href", "/free-trial");
+  await expect(page.getByRole("link", { name: /Try for free/ }).first()).toHaveAttribute("href", "/contact?topic=free-trial");
   await expect(page.getByRole("link", { name: "See the space", exact: true })).toHaveAttribute("href", "#facilities");
   await expect(page.getByRole("list", { name: "At a glance" }).getByRole("listitem")).toHaveCount(3);
   // No invented gym facts: hours are a labelled placeholder until settings exist [C-03].

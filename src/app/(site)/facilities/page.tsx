@@ -53,7 +53,7 @@ export default function FacilitiesPage() {
                 </div>
                 <div className={cn("md:col-span-4", i % 2 === 1 ? "md:order-1 md:col-start-1" : "md:col-start-9")}>
                   <p className="text-label text-fg-muted tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-3 text-display-lg">{z.name}</h3>
+                  <h3 className="mt-3 text-display-lg md:max-lg:text-heading-xl">{z.name}</h3>
                   <p className="mt-4 text-body-lg text-pretty text-fg-muted">{z.line}</p>
                   <ul className="mt-6 border-b border-border">
                     {z.equipment.map((e) => (

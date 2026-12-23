@@ -11,9 +11,6 @@ const articles = [
   { slug: "recovery-basics", title: "Sleep, protein and recovery: the basics", category: "Recovery" },
 ] as const;
 
-/** Routes linked from the site that later milestones build (F3.5c). */
-const UNBUILT = ["/plans", "/free-trial", "/contact"];
-
 function consoleErrors(page: Page) {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -182,7 +179,6 @@ test("every internal link on the Journal pages resolves", async ({ page, request
   }
   const broken: string[] = [];
   for (const href of links) {
-    if (UNBUILT.some((r) => href === r || href.startsWith(`${r}?`))) continue;
     const status = (await request.get(href)).status();
     if (status !== 200) broken.push(`${href} → ${status}`);
   }

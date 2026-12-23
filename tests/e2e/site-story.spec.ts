@@ -28,22 +28,21 @@ test("community and first-day sections render with the trial CTA", async ({ page
   await expect(page.getByRole("heading", { name: "More than a gym." })).toBeVisible();
   const day = page.locator("section", { has: page.locator("#first-day-title") });
   await expect(day.getByRole("heading", { level: 3 })).toHaveText(["Explore", "Meet the team", "Start training"]);
-  await expect(day.getByRole("link", { name: /Try for free/ })).toHaveAttribute("href", "/free-trial");
+  await expect(day.getByRole("link", { name: /Try for free/ })).toHaveAttribute("href", "/contact?topic=free-trial");
 });
 
 test("the footer carries navigation, CTAs, labelled placeholders, legal links and the year", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");
-  for (const name of ["Explore", "Programs", "Membership"]) {
+  for (const name of ["Gym", "Membership", "Support", "Legal"]) {
     await expect(footer.getByRole("navigation", { name })).toBeVisible();
   }
-  await expect(footer.getByRole("link", { name: /Try for free/ })).toHaveAttribute("href", "/free-trial");
+  await expect(footer.getByRole("link", { name: "Free trial day" }).first()).toHaveAttribute("href", "/contact?topic=free-trial");
   await expect(footer.getByRole("link", { name: "Member login" }).first()).toHaveAttribute("href", "/login");
-  // Contact and socials are placeholders: no invented values, no fake social URLs [C-03].
+  // Contact details are placeholders: no invented values [C-03].
   await expect(footer.locator('[data-placeholder="contact"]')).toContainText("To be confirmed");
-  await expect(footer.getByRole("list", { name: "Social media" }).getByRole("link")).toHaveCount(0);
-  await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
-  await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+  await expect(footer.getByRole("link", { name: "Privacy Policy" }).first()).toHaveAttribute("href", "/privacy");
+  await expect(footer.getByRole("link", { name: "Terms & Conditions" }).first()).toHaveAttribute("href", "/terms");
   await expect(footer).toContainText(`© ${new Date().getFullYear()} MuscleHub`);
 });
 

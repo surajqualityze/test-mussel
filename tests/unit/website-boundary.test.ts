@@ -103,7 +103,7 @@ function walk(dir: string): string[] {
 }
 
 /** Everything a public page request can run: the website routes, the root layout, the proxy. */
-const WEBSITE_ENTRIES = [...walk("src/app/(site)"), "src/app/layout.tsx", "src/app/sitemap.ts", "src/proxy.ts"];
+const WEBSITE_ENTRIES = [...walk("src/app/(site)"), "src/app/layout.tsx", "src/app/not-found.tsx", "src/app/error.tsx", "src/app/global-error.tsx", "src/app/sitemap.ts", "src/proxy.ts"];
 
 /** Code the website must never load with a page. */
 const FORBIDDEN = [

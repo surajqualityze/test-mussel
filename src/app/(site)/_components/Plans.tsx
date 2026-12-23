@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { clsx as cn } from "clsx";
-import { prefetchFor } from "@/content/site/home";
 import {
   enquireHref,
   formatPlanPrice,
@@ -20,7 +19,7 @@ import { PlaceholderNote } from "./PlaceholderNote";
  */
 export function Plans() {
   return (
-    <section aria-labelledby="plans-title" className="mx-auto max-w-[1680px] px-5 py-24 sm:px-8 md:py-32 lg:px-12 lg:py-40">
+    <section id="plans" aria-labelledby="plans-title" className="mx-auto scroll-mt-16 max-w-[1680px] px-5 py-24 sm:px-8 md:py-32 lg:px-12 lg:py-40">
       <header className="max-w-4xl">
         <p className="text-eyebrow text-accent-text uppercase">{plansHeading.eyebrow}</p>
         <h2 id="plans-title" className="mt-4 text-display-lg text-balance">
@@ -72,7 +71,6 @@ export function Plans() {
 
               <Link
                 href={enquireHref(plan.slug)}
-                prefetch={prefetchFor("/plans")}
                 aria-label={`Enquire about the ${plan.name} plan`}
                 className={cn(
                   "group mt-6 inline-flex h-11 items-center justify-between rounded-full pr-1.5 pl-5 text-label transition-[background-color,transform] duration-150 active:scale-[0.97]",

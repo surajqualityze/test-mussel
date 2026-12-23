@@ -320,6 +320,37 @@
   --text-adm-note: 0.75rem;
   --text-adm-note--line-height: 1.4;
 
+  /* Figma C-81 Website text styles (Web/*, Geist) not covered by the scale above; fluid from the 390 to the 1440 frames. */
+  --text-web-display: clamp(2.5rem, 1.94rem + 2.29vw, 4rem);
+  --text-web-display--line-height: 1.05;
+  --text-web-display--letter-spacing: -0.035em;
+  --text-web-display--font-weight: 600;
+  --text-web-title: clamp(2rem, 1.81rem + 0.77vw, 2.5rem);
+  --text-web-title--line-height: 1.08;
+  --text-web-title--letter-spacing: -0.03em;
+  --text-web-title--font-weight: 600;
+  --text-web-h2: 2rem;
+  --text-web-h2--line-height: 1.2;
+  --text-web-h2--letter-spacing: -0.02em;
+  --text-web-h2--font-weight: 600;
+  --text-web-h3: 1.25rem;
+  --text-web-h3--line-height: 1.3;
+  --text-web-h3--letter-spacing: -0.01em;
+  --text-web-h3--font-weight: 600;
+  --text-web-h4: 1.0625rem;
+  --text-web-h4--line-height: 1.35;
+  --text-web-h4--letter-spacing: -0.005em;
+  --text-web-h4--font-weight: 600;
+  --text-web-label: 0.875rem;
+  --text-web-label--line-height: 1.4;
+  --text-web-label--font-weight: 500;
+  --text-web-eyebrow: 0.75rem;
+  --text-web-eyebrow--line-height: 1.3;
+  --text-web-eyebrow--letter-spacing: 0.08em;
+  --text-web-eyebrow--font-weight: 500;
+  --text-web-caption: 0.8125rem;
+  --text-web-caption--line-height: 1.45;
+
   /* Motion tokens used by CSS transitions (MOTION-TOKENS.md) */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }

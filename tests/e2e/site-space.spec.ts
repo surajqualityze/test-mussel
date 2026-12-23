@@ -33,7 +33,7 @@ test("amenities show every tile, the trial link and the placeholder note", async
   await page.goto("/");
   const bento = page.locator("section", { has: page.locator("#amenities-title") });
   await expect(bento.getByRole("heading", { level: 3 })).toHaveCount(6);
-  await expect(bento.getByRole("link", { name: /See it for yourself/ })).toHaveAttribute("href", "/free-trial");
+  await expect(bento.getByRole("link", { name: /See it for yourself/ })).toHaveAttribute("href", "/contact?topic=free-trial");
   await expect(page.locator('[data-placeholder="space"]')).toBeVisible();
 });
 

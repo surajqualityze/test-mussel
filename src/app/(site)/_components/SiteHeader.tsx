@@ -4,12 +4,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
 // clsx, not cn(): keeps tailwind-merge out of the home page bundle (PERFORMANCE budget).
 import { clsx as cn } from "clsx";
 import { prefetchFor, siteCtas, siteNav } from "@/content/site/home";
 import { isActive } from "./nav";
-import { ArrowPill } from "./ArrowPill";
+import { SiteButton } from "./SiteButton";
 import { Logo } from "@/components/shared/Logo";
 
 const loadMobileMenu = () => import("./MobileMenu");
@@ -45,7 +44,7 @@ function getSurface(): Surface {
 const getServerSurface = (): Surface => "top";
 
 /**
- * SiteNav (COMPONENT-SYSTEM § Navigation, PUBLIC-WEBSITE §3 row 1).
+ * Website header (Figma Web/Header 191:7165): 72 px on desktop, 64 px with a "Menu" pill below 1024 px.
  *
  * Over the home hero it is transparent with white text (an inverse scope, so focus rings turn
  * lime); after 80 px of scroll, or on any page without a hero, it becomes light glass with ink
@@ -103,13 +102,13 @@ export function SiteHeader() {
       />
       <div
         className={cn(
-          "relative mx-auto flex h-16 w-[min(100%-24px,1680px)] items-center gap-6 px-4 text-fg transition-[transform,color] duration-200 ease-out-quart sm:px-6 lg:px-10",
-          onHero && "translate-y-3 lg:h-18",
+          "relative mx-auto flex h-16 max-w-[1680px] items-center justify-between gap-6 px-5 text-fg transition-[transform,color] duration-200 ease-out-quart sm:px-8 lg:h-18 lg:px-12",
+          onHero && "translate-y-3",
         )}
       >
-        <Logo className="shrink-0" />
+        <Logo web className="shrink-0" />
 
-        <nav aria-label="Primary" className="mx-auto hidden lg:block">
+        <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-8">
             {siteNav.map((link) => {
               const active = isActive(pathname, link.href);
@@ -120,8 +119,8 @@ export function SiteHeader() {
                     prefetch={prefetchFor(link.href)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "rounded-xs py-2 text-label transition-colors duration-150",
-                      active ? "text-fg" : "text-fg/75 hover:text-fg",
+                      "rounded-xs py-2 text-web-label transition-colors duration-150",
+                      active ? "text-fg" : onHero || onDark ? "text-fg/75 hover:text-fg" : "text-fg-muted hover:text-fg",
                     )}
                   >
                     {link.label}
@@ -132,19 +131,13 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link
-            href={siteCtas.login.href}
-            prefetch={prefetchFor(siteCtas.login.href)}
-            className="hidden rounded-full px-3 py-2 text-label text-fg/85 transition-colors duration-150 hover:text-fg lg:inline-flex"
-          >
+        <div className="flex items-center gap-2.5">
+          <SiteButton href={siteCtas.login.href} className="max-lg:hidden">
             {siteCtas.login.label}
-          </Link>
-          <span className="hidden sm:inline-flex">
-            <ArrowPill href={siteCtas.freeTrial.href} tone={onHero ? "white" : "lime"} size="md">
-              {siteCtas.freeTrial.label}
-            </ArrowPill>
-          </span>
+          </SiteButton>
+          <SiteButton href={siteCtas.trialDay.href} tone="primary" className="max-lg:hidden">
+            {siteCtas.trialDay.label}
+          </SiteButton>
 
           <button
             ref={triggerRef}
@@ -159,9 +152,9 @@ export function SiteHeader() {
               setMenuLoaded(true);
               setOpen(true);
             }}
-            className="grid size-11 place-items-center rounded-full border border-border-strong text-fg transition-[background-color,transform] duration-150 active:scale-[0.97] lg:hidden"
+            className="relative inline-flex h-[42px] cursor-pointer items-center rounded-full border border-border-strong px-4 text-web-label text-fg transition-transform duration-150 after:absolute after:-inset-1 active:scale-[0.97] lg:hidden"
           >
-            <Menu aria-hidden className="size-5" />
+            Menu
           </button>
           {/* Radix Dialog + Motion load only once the menu is first opened (PERFORMANCE § JavaScript). */}
           {menuLoaded && (

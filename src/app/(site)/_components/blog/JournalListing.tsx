@@ -1,4 +1,5 @@
 import type { BlogCategory, PostMeta } from "@/content/blog";
+import { freeTrialHref } from "@/content/site/home";
 import { PageCta } from "../PageCta";
 import { PlaceholderNote } from "../PlaceholderNote";
 import { SiteMotion } from "../SiteMotion";
@@ -61,7 +62,7 @@ export function JournalListing({
       )}
 
       <div className="pt-20 md:pt-28">
-        <PageCta title="Put it into practice on a free trial day." label="Try for free" href="/free-trial" />
+        <PageCta title="Put it into practice on a free trial day." label="Try for free" href={freeTrialHref} />
       </div>
       <SiteMotion />
     </>

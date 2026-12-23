@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { articleSlugs, blogCategories } from "@/content/blog/routes";
 import { programs } from "@/content/site/programs";
+import { errorRoutes } from "@/content/site/system-states";
 
 // Real 404s for unknown slugs on the website's dynamic routes (SEO: no "soft 404s").
 // With Cache Components the prerendered shell is sent first with a 200, so a `notFound()` in
@@ -11,6 +12,7 @@ const known: Record<string, ReadonlySet<string>> = {
   programs: new Set(programs.map((p) => p.slug)),
   blog: new Set(articleSlugs),
   category: new Set(blogCategories.map((c) => c.slug)),
+  errors: new Set(Object.keys(errorRoutes)),
 };
 
 /** True when the path names a page that exists (or is a static 404 built from a known slug). */
@@ -36,5 +38,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/programs/:slug", "/blog/:slug", "/blog/category/:category"],
+  matcher: ["/programs/:slug", "/blog/:slug", "/blog/category/:category", "/errors/:state"],
 };

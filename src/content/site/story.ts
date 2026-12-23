@@ -3,6 +3,7 @@
 // gym offers [C-03]; contact details and social accounts are not supplied yet (Q-01) and render
 // as labelled placeholders, never invented values.
 
+import { freeTrialHref, plansHref, type NavLink } from "./home";
 import type { siteImages } from "./images";
 
 type ImageKey = keyof typeof siteImages;
@@ -102,56 +103,62 @@ export const firstDay = {
   },
 };
 
-export type FooterLink = { label: string; href: string };
+/** Shown wherever Figma puts a fact the gym has not supplied (Q-01) [C-03]. */
+export const toBeConfirmed = "[To be confirmed by the gym]";
 
+/** Figma Web/Footer 191:7318. */
 export const footer = {
   statement: "Strength for everyone who shows up.",
   positioning: "A premium strength gym for men and women, from first session to personal best.",
+  tagline: "Train better. Grow stronger.",
+  credit: "Built with care by @surajrandhari",
   columns: [
     {
-      title: "Explore",
+      title: "Gym",
       links: [
         { label: "Facilities", href: "/facilities" },
         { label: "Programs", href: "/programs" },
         { label: "Trainers", href: "/trainers" },
         { label: "Blog", href: "/blog" },
-        { label: "About", href: "/about" },
-        { label: "Contact", href: "/contact" },
-      ],
-    },
-    {
-      title: "Programs",
-      links: [
-        { label: "Strength training", href: "/programs/strength" },
-        { label: "Personal coaching", href: "/trainers" },
-        { label: "Group training", href: "/programs" },
-        { label: "Beginner start", href: "/programs/beginners" },
+        { label: "About MuscleHub", href: "/about" },
+        { label: "Contact Us", href: "/contact" },
       ],
     },
     {
       title: "Membership",
       links: [
-        { label: "Plans", href: "/plans" },
-        { label: "Free trial day", href: "/free-trial" },
+        { label: "Plans", href: plansHref },
+        { label: "Free trial day", href: freeTrialHref },
         { label: "Member login", href: "/login" },
+        { label: "Membership Policy", href: "/membership-policy" },
       ],
     },
-  ] as { title: string; links: FooterLink[] }[],
-  /** Not supplied yet (Q-01). Each renders as a labelled placeholder, never a guessed value. */
-  contact: [
-    { label: "Address", value: null },
-    { label: "Phone and WhatsApp", value: null },
-    { label: "Email", value: null },
-    { label: "Hours", value: null },
-  ] as { label: string; value: string | null }[],
-  /** Social accounts: names only until the owner supplies the real profile URLs. */
-  socials: [
-    { label: "Instagram", href: null },
-    { label: "YouTube", href: null },
-    { label: "Facebook", href: null },
-  ] as { label: string; href: string | null }[],
+    {
+      title: "Support",
+      links: [
+        { label: "Help Center", href: "/help" },
+        { label: "FAQs", href: "/faqs" },
+        { label: "Report a Problem", href: "/report" },
+        { label: "Feedback", href: "/feedback" },
+        { label: "Safety Guidelines", href: "/safety" },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms & Conditions", href: "/terms" },
+        { label: "Cancellation & Refund", href: "/refund-policy" },
+        { label: "Cookie Policy", href: "/cookies" },
+        { label: "Acceptable Use", href: "/acceptable-use" },
+      ],
+    },
+  ] as { title: string; links: NavLink[] }[],
+  contact: ["Address", "Phone and WhatsApp", "Email", "Hours"],
   legal: [
-    { label: "Privacy", href: "/privacy" },
-    { label: "Terms", href: "/terms" },
-  ] as FooterLink[],
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms & Conditions", href: "/terms" },
+    { label: "Cookie Policy", href: "/cookies" },
+    { label: "Contact Us", href: "/contact" },
+  ] as NavLink[],
 };
