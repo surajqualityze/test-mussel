@@ -1,4 +1,5 @@
 import { createTraining } from "./services/training";
+import { createTrainer } from "./services/trainer";
 // MH_MOCK_RUNTIME
 // MOCK RUNTIME: UI emulation only. The authoritative implementation is the database (Phase 1B).
 //
@@ -77,6 +78,7 @@ export function createMockServices(options: MockServicesOptions): MockServices {
     attendance: createMockAttendanceService(rt),
     leads: createMockLeadsService(rt),
     training: createTraining(rt),
+    trainer: createTrainer(rt),
     memberAccount: createMemberAccount(rt),
     notifications: createMemberNotifications(rt),
     progress: createMockProgressService(rt),

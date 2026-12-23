@@ -5,6 +5,7 @@
 @import "../styles/shadcn-aliases.css";
 @import "../styles/site.css";
 @import "../styles/app-surfaces.css";
+@import "../styles/trainer.css";
 
 /*
  * `dark:` in shadcn components means "this scope is dark": the member app, a website
@@ -129,6 +130,21 @@
   --shadow-glass-strong: var(--elev-glass-strong);
   --shadow-glass-selected: var(--elev-glass-selected);
   --shadow-live: var(--elev-live);
+
+  /* Trainer Portal (src/styles/trainer.css) */
+  --color-info-text: var(--status-info-text);
+  --color-divider: var(--divider);
+  --color-sheet: var(--sheet);
+  --color-slot-taken: var(--slot-taken);
+  --color-switch-off: var(--switch-off);
+  --color-cat-personal: var(--cat-personal);
+  --color-cat-strength: var(--cat-strength);
+  --color-cat-weight: var(--cat-weight);
+  --color-cat-muscle: var(--cat-muscle);
+  --color-cat-functional: var(--cat-functional);
+  --color-cat-sports: var(--cat-sports);
+  --color-cat-mobility: var(--cat-mobility);
+  --color-cat-custom: var(--cat-custom);
 }
 
 /* Type scale (TYPOGRAPHY.md). Usage: text-adm-body, text-app-title, text-display-xl… */

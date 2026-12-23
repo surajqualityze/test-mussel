@@ -1,0 +1,46 @@
+/*
+ * Trainer Portal tokens (Figma "TRAINER PORTAL", White Glass). They extend [data-surface="glass"]
+ * only inside the portal, so the Member App keeps its own values. Their classes are declared in
+ * globals.css, which clears every earlier colour.
+ */
+[data-portal="trainer"] {
+  --status-success-fg: #3dff6e;
+  --status-success-bg: rgb(61 255 110 / 0.16);
+  --status-info-fg: #c7d8ff;
+  --status-info-bg: rgb(157 190 255 / 0.16);
+  --status-info-text: #c7d8ff;
+  --divider: rgb(255 255 255 / 0.3);
+  --sheet: rgb(12 20 51 / 0.96);
+  --slot-taken: rgb(255 255 255 / 0.06);
+  --switch-off: #d9dbe3;
+  --elev-glass-strong: 0 24px 48px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  /* Package categories (06 Packages). */
+  --cat-personal: #f2f4fa;
+  --cat-strength: #ffb27a;
+  --cat-weight: #7fe3b0;
+  --cat-muscle: #9dbeff;
+  --cat-functional: #c9b6ff;
+  --cat-sports: #ffd36e;
+  --cat-mobility: #8fe0e8;
+  --cat-custom: #ff9ec2;
+}
+
+@theme {
+  /* Figma Trainer/stat-lg (times, timers) and the package count. */
+  --text-glass-number: 2.25rem;
+  --text-glass-number--line-height: 1;
+  --text-glass-number--letter-spacing: -0.02em;
+  --text-glass-number--font-weight: 600;
+  --text-glass-count: 2.75rem;
+  --text-glass-count--line-height: 1;
+  --text-glass-count--letter-spacing: -0.02em;
+  --text-glass-count--font-weight: 600;
+}
+
+/* Figma "Ambient": deep navy, a blue glow top left and a warm one bottom right. */
+@utility trainer-ambient {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 42% at 10% 2%, rgb(36 87 197 / 0.42), transparent),
+    radial-gradient(ellipse 70% 35% at 95% 95%, rgb(255 138 61 / 0.1), transparent);
+}

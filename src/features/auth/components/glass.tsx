@@ -38,14 +38,14 @@ export function GlassField({ label, error, className, ...input }: InputProps) {
 }
 
 /** White pill with the black arrow circle (52 px member, 56 px trainer). */
-export function GlassSubmit({ busy, size, children }: { busy: boolean; size: "member" | "trainer"; children: React.ReactNode }) {
+export function GlassSubmit({ busy, disabled, size, children }: { busy: boolean; disabled?: boolean; size: "member" | "trainer"; children: React.ReactNode }) {
   return (
     <button
       type="submit"
-      disabled={busy}
+      disabled={busy || disabled}
       aria-busy={busy || undefined}
       className={cn(
-        "flex w-full shrink-0 cursor-pointer items-center justify-between rounded-full bg-accent py-1.5 pr-1.5 pl-6 text-accent-fg transition-colors outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-ring active:bg-accent-pressed disabled:cursor-wait",
+        "flex w-full shrink-0 cursor-pointer items-center justify-between rounded-full bg-accent py-1.5 pr-1.5 pl-6 text-accent-fg transition-colors outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-ring active:bg-accent-pressed disabled:cursor-not-allowed aria-busy:cursor-wait",
         size === "member" ? "h-[52px] text-glass-body font-medium" : "h-14 text-glass-button",
       )}
     >

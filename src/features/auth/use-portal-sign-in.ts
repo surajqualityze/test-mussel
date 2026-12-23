@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInSchema, type SignInInput } from "@/services/contracts/auth";
+import { signInSchema, trainerSignInSchema, type SignInInput } from "@/services/contracts/auth";
 import type { Portal } from "@/types/enums";
 import { landingAfterSignIn, loginHref } from "./access";
 import { signIn, useSession } from "./data";
@@ -35,7 +35,7 @@ export function wrongPortalProblem(portal: Portal, account: Portal, email: strin
 
 const invalidText: Record<Portal, string> = {
   member: "That email and password don’t match. Check them or reset your password.",
-  trainer: "Check your email and password. After repeated failed attempts, sign-in pauses for a short time to protect your account.",
+  trainer: "Check your username and password. After repeated failed attempts, sign-in pauses for a short time to protect your account.",
   admin: "That email and password don’t match. Check them or reset your password.",
 };
 
@@ -48,7 +48,7 @@ export function usePortalSignIn(portal: Portal) {
   const next = useSearchParam("next");
   const session = useSession();
   const [problem, setProblem] = useState<SignInProblem | null>(null);
-  const form = useForm<SignInInput>({ resolver: zodResolver(signInSchema), defaultValues: { email: "", password: "" } });
+  const form = useForm<SignInInput>({ resolver: zodResolver(portal === "trainer" ? trainerSignInSchema : signInSchema), defaultValues: { email: "", password: "" } });
 
   const signedIn = session.status === "ready" ? session.session : null;
   useEffect(() => {

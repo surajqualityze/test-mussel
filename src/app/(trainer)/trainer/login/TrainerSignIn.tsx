@@ -16,6 +16,7 @@ import { DemoBadge } from "@/features/demo/components/DemoBadge";
 export function TrainerSignIn({ photo }: { photo: string }) {
   const { form, onSubmit, problem, session, signedIn } = usePortalSignIn("trainer");
   const { errors, isSubmitting } = form.formState;
+  const invalid = problem?.tone === "danger" && problem.attemptsLeft !== undefined;
 
   return (
     <div className="relative isolate min-h-dvh overflow-x-clip">
@@ -60,9 +61,9 @@ export function TrainerSignIn({ photo }: { photo: string }) {
               Signed in as {signedIn.fullName ?? signedIn.email}. Taking you to the right place…
             </p>
           )}
-          <GlassField label="Email" type="email" autoComplete="email" inputMode="email" error={errors.email?.message} {...form.register("email")} />
-          <GlassField label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...form.register("password")} />
-          <Link href="/forgot-password" className="self-end rounded-xs text-glass-note text-fg hover:underline">
+          <GlassField label="Username or email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} {...(invalid && { "aria-invalid": true })} error={errors.email?.message} {...form.register("email")} />
+          <GlassField label="Password" type="password" autoComplete="current-password" {...(invalid && { "aria-invalid": true })} error={errors.password?.message ?? (invalid ? "Username or password is incorrect." : undefined)} {...form.register("password")} />
+          <Link href="/trainer/forgot-password" className="self-end rounded-xs text-glass-note text-fg hover:underline">
             Forgot password?
           </Link>
           {problem && <GlassNote look="trainer" problem={problem} />}

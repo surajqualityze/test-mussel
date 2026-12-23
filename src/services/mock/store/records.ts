@@ -27,6 +27,7 @@ export interface UserRecord {
   monday?: import("@/types/primitives").WorkoutPlanDayId;
   schedule?: import("@/services/contracts/workouts").TrainingWeek;
   training?: import("@/services/contracts/training").TrainingRecord;
+  trainer?: import("@/services/contracts/trainer").TrainerRecord;
   metrics?: import("@/types/domain/progress").BodyMetric[];
   metricHistory?: import("@/types/domain/progress").BodyMetric[];
   goals?: { changedOn: IsoDate; goal: number; at: IsoInstant }[];

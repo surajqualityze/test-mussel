@@ -11,7 +11,7 @@ const ACCOUNTS = {
 type Role = keyof typeof ACCOUNTS;
 
 async function fill(page: Page, email: string, password: string) {
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/^(Email|Username or email)$/).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
@@ -44,7 +44,9 @@ for (const role of Object.keys(ACCOUNTS) as Role[]) {
       await page.getByRole("button", { name: /^Account: / }).click();
       await page.getByRole("menuitem", { name: "Sign out" }).click();
     } else {
+      await page.goto("/trainer/profile");
       await page.getByRole("button", { name: "Sign out" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
     }
     await expect(page).toHaveURL(new RegExp(`${a.login.replace(/\//g, "\\/")}$`));
     await page.goto(a.home.source.includes("admin") ? "/admin" : a.home.source.includes("trainer") ? "/trainer" : "/app");
@@ -56,7 +58,7 @@ for (const role of Object.keys(ACCOUNTS) as Role[]) {
     const a = ACCOUNTS[role];
     await page.goto(a.login);
     await fill(page, a.email, "wrong-password");
-    await expect(page.getByRole("alert").filter({ hasText: /match|Check your email and password/ })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: /match|Check your (username|email) and password/ })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(a.login);
     await page.goto(role === "member" ? "/app" : role === "trainer" ? "/trainer" : "/admin");
     await expect(page).toHaveURL(new RegExp(`${a.login.replace(/\//g, "\\/")}\\?next=`));
@@ -108,7 +110,7 @@ test("keyboard only: tab to the fields, submit with Enter", async ({ page, isMob
     const a = ACCOUNTS[role];
     await page.evaluate(() => localStorage.clear()).catch(() => {});
     await page.goto(a.login);
-    const email = page.getByLabel("Email");
+    const email = page.getByLabel(/^(Email|Username or email)$/);
     for (let i = 0; i < 12 && !(await email.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(email).toBeFocused();
     const ring = await email.evaluate((el) => getComputedStyle(el).borderColor);

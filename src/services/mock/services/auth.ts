@@ -7,9 +7,10 @@
 // clock (D3); owner MFA is not.
 
 import { accountKind, canUsePortal } from "@/lib/auth/portals";
-import { firstPasswordSchema, acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, type AuthService } from "@/services/contracts/auth";
+import { firstPasswordSchema, acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, trainerSignInSchema, type AuthService } from "@/services/contracts/auth";
 import { createMemberIn } from "./members";
-import { demoPasswordFor, firstVisit } from "@/services/fixtures/demo-password";
+import { DEMO_PASSWORD, demoPasswordFor, firstTrainerVisit, firstVisit, trainerStates } from "@/services/fixtures/demo-password";
+import { newTrainer } from "@/services/fixtures/trainer";
 import type { Session, SessionChange } from "@/types/domain/identity";
 import type { IsoInstant, MemberId, UserId } from "@/types/primitives";
 import { addDays, daysBetween, gymDate } from "../rules/calendar";
@@ -20,6 +21,10 @@ import type { Runtime } from "../runtime/context";
 /** AUTHENTICATION §3 (C-53 D3): 5 failed attempts per email in 5 minutes. */
 export const SIGN_IN_ATTEMPTS = 5;
 export const SIGN_IN_WINDOW_MS = 5 * 60 * 1000;
+/** For the trainer's first password: it must differ from the one the gym gave. */
+export const isTrainerTemporaryPassword = (password: string) => password.toLowerCase() === firstTrainerVisit.temporary.toLowerCase();
+/** Usernames of demo trainers whose records are only written once they sign in: they work, and are taken, from the start. */
+export const DEFAULT_USERNAMES: Readonly<Record<string, string>> = { "bharat.trains": "bharat@musclehub.com", ...Object.fromEntries(Object.entries(trainerStates).map(([email, s]) => [s.username, email])) };
 /** A-18: invites expire after 7 days; resending invalidates the earlier link. */
 export const INVITE_DAYS = 7;
 /**
@@ -46,6 +51,22 @@ export function createMockAuthService(rt: Runtime): AuthService {
     return found.session;
   }
 
+  /** The owner-created trainer account, and one per account state, exist once someone signs in to them. */
+  function loadTrainerFixture(email: string, password: string, now: IsoInstant) {
+    if (rt.data().users.some((u) => u.email === email)) return;
+    const first = email === firstTrainerVisit.email && password === firstTrainerVisit.temporary;
+    const state = password === DEMO_PASSWORD ? Object.entries(trainerStates).find(([key]) => key === email)?.[1] : undefined;
+    if (!first && !state) return;
+    rt.write((d) => {
+      const id = rt.newId() as UserId;
+      d.staff.push({ gymId: d.gym.id, userId: id, role: "trainer", isActive: true });
+      d.users.push({
+        id, email, fullName: state?.fullName ?? firstTrainerVisit.fullName, memberId: null, staffRoles: ["trainer"],
+        ...(first && { onboarding: "password" as const }), trainer: newTrainer(now, state?.status, state?.username),
+      });
+    });
+  }
+
   return {
     async getSession() {
       // Reads the saved session only (no network in Phase 1B either), so no latency or faults.
@@ -54,7 +75,9 @@ export function createMockAuthService(rt: Runtime): AuthService {
 
     async signIn(input) {
       await rt.enter();
-      const { email, password, portal } = rt.parse(signInSchema, input);
+      const { email: typed, password, portal } = rt.parse(input.portal === "trainer" ? trainerSignInSchema : signInSchema, input);
+      // SA-09: a username stands for its account's email. An unknown one fails like any wrong detail.
+      const email = typed.includes("@") ? typed : (rt.data().users.find((u) => u.trainer?.profile.username === typed)?.email ?? DEFAULT_USERNAMES[typed] ?? typed);
       const now = rt.clock().now();
       const state = rt.sessionState();
       const recent = (state.failures[email] ?? []).filter((t) => Date.parse(now) - Date.parse(t) < SIGN_IN_WINDOW_MS);
@@ -74,10 +97,11 @@ export function createMockAuthService(rt: Runtime): AuthService {
           d.users.push({ id: member.userId, email, fullName: member.fullName, memberId: member.id, staffRoles: [], onboarding: "password" });
         });
       }
+      if (portal === "trainer") loadTrainerFixture(email, password, now);
       const user = rt.data().users.find((u) => u.email === email);
       const usable = user && rt.sessionFor(rt.data(), { userId: user.id, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now });
       // One generic error whether the email or the password was wrong (no account enumeration).
-      if (!usable || password !== (user?.onboarding === "password" ? firstVisit.temporary : demoPasswordFor(email))) {
+      if (!usable || password !== (user?.onboarding === "password" ? (user.trainer ? firstTrainerVisit : firstVisit).temporary : demoPasswordFor(email))) {
         rt.saveSession({ ...state, failures: { ...state.failures, [email]: [...recent, now] } }, false);
         fail("INVALID_CREDENTIALS", { attemptsLeft: SIGN_IN_ATTEMPTS - recent.length - 1 });
       }
@@ -149,7 +173,7 @@ export function createMockAuthService(rt: Runtime): AuthService {
           gymId: rt.data().gym.id,
           toEmail: email,
           template: "password_reset",
-          payload: { token: resetToken, link: `/auth/reset?token=${resetToken}`, userId: user.id, usedAt: null, supersededAt: null, demoNotice: "Demo only: this email was not sent." },
+          payload: { token: resetToken, link: `${user.staffRoles.length === 1 && user.staffRoles[0] === "trainer" ? "/trainer/reset" : "/auth/reset"}?token=${resetToken}`, userId: user.id, usedAt: null, supersededAt: null, demoNotice: "Demo only: this email was not sent." },
           now,
         });
       }

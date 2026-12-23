@@ -28,6 +28,10 @@ export const signInSchema = z.object({
   /** When set, an account that can't use this portal is refused (FORBIDDEN) and not signed in. */
   portal: z.enum(portals).optional(),
 });
+/** SA-09: trainers may sign in with their username instead of their email. The value travels in `email`. */
+export const trainerSignInSchema = signInSchema.extend({
+  email: z.string().trim().toLowerCase().min(1, { error: "Enter your username or email." }).max(254).refine((v) => !v.includes("@") || z.email().safeParse(v).success, { error: "Enter a valid email address." }),
+});
 export type SignInInput = z.output<typeof signInSchema>;
 
 export const requestResetSchema = z.object({ email: emailSchema });

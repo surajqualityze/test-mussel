@@ -42,12 +42,15 @@ export function SessionGate({
   surface,
   rules,
   recovery,
+  holdExpired,
   frame,
   children,
 }: {
   surface: Surface;
   rules: readonly RouteRule[];
   recovery?: (reason: "unavailable" | "login" | "expired", retry?: () => void, href?: string) => React.ReactNode;
+  /** Keep the "expired" recovery on screen until the user chooses to sign in again, instead of redirecting at once. */
+  holdExpired?: boolean;
   frame: (gate: Gate, page: React.ReactNode) => React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -66,11 +69,12 @@ export function SessionGate({
   const verdict = ready ? accessFor({ surface, path: pathname, search: window.location.search, session, permissions: permissions ?? [], rules }) : null;
   const redirectTo = verdict?.kind === "redirect" ? verdict.to : null;
   const kind = verdict?.kind ?? null;
+  const expired = !!holdExpired && wasSignedIn && !session;
 
   useEffect(() => {
     // After "Sign out" the button sends the user to the sign-in screen itself, without a `next`.
-    if (redirectTo && !signingOut) replaceTo(router, redirectTo);
-  }, [redirectTo, signingOut, router]);
+    if (redirectTo && !signingOut && !expired) replaceTo(router, redirectTo);
+  }, [redirectTo, signingOut, expired, router]);
 
   const signOut = useCallback(async () => {
     setSigningOut(true);

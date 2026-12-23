@@ -20,3 +20,12 @@ export const demoPasswordFor = (email: string): string => ACCOUNT_PASSWORDS[emai
 
 /** Fixed staff-issued demo credentials for the first visit only. */
 export const firstVisit = { email: "member@musclehub.demo", fullName: "Sara Shah", temporary: "MuscleHub@123" };
+
+/** The trainer account the owner has just created: its temporary password opens the first visit. */
+export const firstTrainerVisit = { email: "trainer@musclehub.demo", fullName: "Kavya Rao", temporary: "Trainer@123" };
+/** Trainer accounts that show each account state after sign-in (Figma 311:38696…38846). They use DEMO_PASSWORD. */
+export const trainerStates = {
+  "pending.trainer@musclehub.demo": { fullName: "Rohan Iyer", status: "pending", username: "rohan.coaches" },
+  "suspended.trainer@musclehub.demo": { fullName: "Naina Shetty", status: "suspended", username: "naina.lifts" },
+  "inactive.trainer@musclehub.demo": { fullName: "Imran Qureshi", status: "inactive", username: "imran.trains" },
+} as const;

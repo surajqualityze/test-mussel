@@ -1,4 +1,5 @@
 import type { TrainingService } from "./training";
+import type { TrainerService } from "./trainer";
 // The full set of services one data source provides (FRONTEND-DATA-STRATEGY §3). This is a type,
 // not a re-export barrel: feature data layers depend on it to receive an implementation, while
 // schemas and input types are imported from each contract file directly.
@@ -33,6 +34,7 @@ export interface Services {
   gym: GymService;
   members: MembersService;
   training: TrainingService;
+  trainer: TrainerService;
   memberAccount: MemberAccountService;
   plans: PlansService;
   memberships: MembershipsService;
@@ -48,6 +50,6 @@ export interface Services {
 }
 
 /** The services with a Phase 1A demo implementation (C-49). */
-export type DemoServiceName = "auth" | "permissions" | "gym" | "members" | "plans" | "memberships" | "payments" | "attendance" | "leads" | "memberAccount" | "training";
+export type DemoServiceName = "auth" | "permissions" | "gym" | "members" | "plans" | "memberships" | "payments" | "attendance" | "leads" | "memberAccount" | "training" | "trainer";
 /** Contract only in Phase 1A; their demo implementations come with F8–F10. */
 export type ContractOnlyServiceName = Exclude<keyof Services, DemoServiceName>;
