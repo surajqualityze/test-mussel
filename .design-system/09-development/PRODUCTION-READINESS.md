@@ -192,7 +192,7 @@ The 15 skips are tests written for only one of the two screen types; the number 
 | 3 | Turn on branch protection for `main` | S6 |
 | 4 | Domain, and who owns the two `musclehub` addresses (Q-03) | Email, launch |
 | 5 | Must PT-hours changes wait for approval (TI-08)? Figma says yes | Trainer approvals |
-| 6 | PT rules: Buddy credits, validity, refunds, leaving trainers (Q-20, Q-22, Q-23, Q-28) | Packages, bookings |
+| 6 | PT rules: Buddy credits, validity, refunds, leaving trainers (Q-20, Q-22, Q-23, Q-28). Today, when a client is reassigned, their paid package stays with the previous trainer and neither trainer sees it | Packages, bookings |
 | 7 | Prices, joining fee, GSTIN (Q-01, Q-02) | Sales, receipts |
 | 8 | Legal texts, retention, under-18s, health form (Q-04, Q-05, Q-10) | Launch |
 | 9 | Designs for the screens listed in section 3 | S5, trainer corrections |
