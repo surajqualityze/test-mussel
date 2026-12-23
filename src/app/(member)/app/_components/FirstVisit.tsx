@@ -105,7 +105,7 @@ function PasswordStep({ email }: { email: string }) {
       <fieldset disabled={busy || short || mismatch || !privacy || !health} className="disabled:opacity-50">
         <GlassSubmit size="member" busy={busy}>Save password</GlassSubmit>
       </fieldset>
-      <p className="text-glass-caption text-fg-muted">Demo only. Use a made-up password. It won’t be stored. Sign in again with demo-password.</p>
+      <p className="text-glass-caption text-fg-muted">Demo only. Use a made-up password, never a real one. The shared demo member still signs in with demo-password afterwards.</p>
     </form>
   </>;
 }
