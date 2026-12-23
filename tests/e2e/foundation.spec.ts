@@ -52,7 +52,7 @@ test("admin dark theme applies the dark canvas without hydration errors", async 
   await page.goto("/admin");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const bg = await page.locator('[data-surface="admin"]').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe("rgb(11, 11, 12)"); // --neutral-950
+  expect(bg).toBe("rgb(6, 11, 34)"); // admin dark --bg
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

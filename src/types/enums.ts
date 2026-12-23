@@ -22,7 +22,7 @@ export type DurationUnit = (typeof durationUnits)[number];
 export const discountKinds = ["percent", "amount"] as const;
 export type DiscountKind = (typeof discountKinds)[number];
 
-export const adjustmentKinds = ["freeze", "freeze_end_early", "extension", "shift", "cancel"] as const;
+export const adjustmentKinds = ["freeze", "freeze_end_early", "extension", "shift", "cancel", "plan_change"] as const;
 export type AdjustmentKind = (typeof adjustmentKinds)[number];
 
 export const paymentKinds = ["payment", "refund", "reversal", "waiver"] as const;

@@ -46,6 +46,9 @@ export type Payment =
   | (PaymentBase & { kind: "reversal"; method: null; receiptNumber: null; reversesPaymentId: PaymentId })
   | (PaymentBase & { kind: "waiver"; method: null; receiptNumber: null; reversesPaymentId: null });
 
+/** A payment in the staff ledger: what it was for and who recorded it. */
+export type LedgerPayment = Payment & { planName: string; recordedByName: string };
+
 /** A member's view of their own payments: no staff notes, no staff identities. */
 export type PaymentForMember = DistributiveOmit<Payment, "notes" | "recordedBy">;
 

@@ -236,5 +236,20 @@ export function checkIntegrity(data: DemoData): DemoProblem[] {
   if (owners.length === 0) say("staff", "has no active owner");
   if ((data.counters.member ?? 0) < data.members.length) say("counters.member", "is lower than the number of members", "C-13");
 
+  if (data.expenseBook) {
+    const { categories, entries, edits } = data.expenseBook;
+    const ids = unique("expenseBook", categories, c => c.id);
+    const records = unique("expenseBook", entries, e => e.id);
+    if (categories.some(c => c.gymId !== data.gym.id)) say("expenseBook.categories", "Wrong gym");
+    for (const entry of entries) {
+      if (entry.gymId !== data.gym.id || !ids.has(entry.categoryId) || !users.has(entry.recordedBy) ||
+        (entry.voidedBy && !users.has(entry.voidedBy)) || !!entry.voidedAt !== !!entry.voidedBy || !!entry.voidedAt !== !!entry.voidReason)
+        say("expenseBook.entries", "Invalid expense reference or void");
+    }
+    for (const edit of edits) {
+      if (!records.has(edit.before.id) || edit.after.id !== edit.before.id || !users.has(edit.actor) ||
+        edit.before.gymId !== data.gym.id || edit.after.gymId !== data.gym.id) say("expenseBook.edits", "Invalid edit");
+    }
+  }
   return problems;
 }

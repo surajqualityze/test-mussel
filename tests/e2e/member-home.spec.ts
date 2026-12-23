@@ -111,10 +111,10 @@ const SIZES = [
   [1920, 1080],
 ] as const;
 
-test("Home and the menu fit every size: no sideways scroll, the menu on screen, no accessibility violations", async ({ page }, info) => {
-  test.slow();
-  await signIn(page);
-  for (const [width, height] of SIZES) {
+// One test per size: all twelve in one test ran past its time limit on a busy machine.
+for (const [width, height] of SIZES)
+  test(`Home and the menu fit ${width}×${height}: no sideways scroll, the menu on screen, no accessibility violations`, async ({ page }, info) => {
+    await signIn(page);
     await page.setViewportSize({ width, height });
     await page.goto("/app");
     await expect(page.getByRole("heading", { level: 1, name: "Good morning, Sara" })).toBeVisible();
@@ -140,9 +140,7 @@ test("Home and the menu fit every size: no sideways scroll, the menu on screen, 
     expect(await panel.locator("a").evaluateAll((links) => links.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))).toEqual([]);
     expect(await axeViolations(page), `axe with the menu open at ${width}×${height}`).toEqual([]);
     await page.screenshot({ path: info.outputPath(`menu-${width}x${height}.png`) });
-    await page.keyboard.press("Escape");
-  }
-});
+  });
 
 test("reduced motion: the menu opens without animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

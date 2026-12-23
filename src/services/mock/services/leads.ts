@@ -192,6 +192,12 @@ export function createMockLeadsService(rt: Runtime): LeadsService {
       });
     },
 
+    async team(gymId) {
+      await staff(gymId, "leads.view");
+      const d = rt.data();
+      return d.staff.filter((s) => s.role !== "trainer").map((s) => ({ id: s.userId, name: d.users.find((u) => u.id === s.userId)?.fullName ?? "Former staff", active: s.isActive }));
+    },
+
     async convert(gymId, input) {
       const a = await staff(gymId, "leads.manage");
       rt.need(a, "members.create");

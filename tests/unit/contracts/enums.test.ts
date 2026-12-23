@@ -10,7 +10,7 @@ member_status       : active | inactive
 invite_status       : not_invited | invited | accepted
 duration_unit       : month | day
 discount_kind       : percent | amount
-adjustment_kind     : freeze | freeze_end_early | extension | shift | cancel
+adjustment_kind     : freeze | freeze_end_early | extension | shift | cancel | plan_change
 payment_kind        : payment | refund | reversal | waiver
 payment_method      : cash | upi | bank_transfer | other
 scan_method         : qr | manual_search

@@ -78,6 +78,8 @@ Known limits:
 
 ## 3. Admin Dashboard (section 16:63) · tokens `admin/*` (Light/Dark), Admin text and effect styles
 
+See the [Owner/Admin implementation inventory](ADMIN-IMPLEMENTATION-INVENTORY.md) for individual variants, status, QA and remaining gaps.
+
 | Screen (route) | Figma frames | Dt | Tb | Ph | Dk | Components | Priority | Depends on |
 |---|---|---|---|---|---|---|---|---|
 | Foundations and components | 73:5070, 73:5169 tokens, 73:5268 type, 237:10264 icons, 239:10258 components light, 271:33277 dark, 288:38141 design-system board | — | — | — | ✓ | all | P0 | Admin tokens |

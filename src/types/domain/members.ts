@@ -70,6 +70,8 @@ export interface StaffMemberDetail extends Member {
   staffNotes?: string | null;
   validity: MemberValidity;
   qr: QrCredentialSummary | null;
+  /** Names of the gym's staff by user id, for "Sold by" and "Recorded by". */
+  staffNames: Record<string, string>;
 }
 
 /**

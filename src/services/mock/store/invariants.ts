@@ -30,7 +30,15 @@ export function checkDemoInvariants(data: DemoData): string[] {
     const originalStart = addDays(m.startDate, -shifted);
     if (membershipEndDate(originalStart, m.planSnapshot.durationUnit, m.planSnapshot.durationValue) !== m.endDate) say(`membership ${m.id}: end date doesn't follow MS-1`);
     if (effectiveEndOf(m, own) !== m.effectiveEndDate) say(`membership ${m.id}: effective end doesn't match its adjustments (MS-3)`);
-    if (m.effectiveEndDate < m.endDate) say(`membership ${m.id}: effective end before end`);
+    const changes = own.filter((row) => row.kind === "plan_change");
+    const adjustment = changes[0];
+    if (m.effectiveEndDate < m.endDate && !adjustment) say(`membership ${m.id}: effective end before end`);
+    if (adjustment) {
+      const targets = data.memberships.filter((next) => next.changedFromId === m.id);
+      if (changes.length !== 1 || adjustment.daysDelta > 0 || m.effectiveEndDate < m.startDate ||
+          targets.length !== 1 || targets[0].memberId !== m.memberId || targets[0].planId === m.planId ||
+          targets[0].startDate !== addDays(m.effectiveEndDate, 1)) say(`membership ${m.id}: invalid plan change`);
+    }
     if (m.finalPrice !== m.listPrice - m.discountAmount || m.finalPrice < 0 || m.discountAmount > m.listPrice) say(`membership ${m.id}: price doesn't add up (MS-10)`);
   }
   for (const [member, list] of byMember) {

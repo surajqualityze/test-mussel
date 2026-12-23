@@ -249,68 +249,6 @@
   --elev-neu: var(--shadow-dark-neu);
 }
 
-/* ---------- 3.3 Admin light (default) ---------- */
-[data-surface="admin"] {
-  color-scheme: light;
-  --bg: var(--neutral-50);
-  --bg-subtle: var(--neutral-100);
-  --surface: var(--neutral-0);
-  --surface-raised: var(--neutral-0);
-  --surface-glass: rgba(255, 255, 255, 0.72);
-  --fg: var(--neutral-950);
-  --fg-muted: var(--neutral-500);
-  --fg-subtle: var(--neutral-400);
-  --border: var(--neutral-200);
-  --border-strong: var(--neutral-300);
-  --ring: var(--neutral-950);
-  --accent: var(--lime-400);
-  --accent-hover: var(--lime-300);
-  --accent-pressed: var(--lime-500);
-  --accent-fg: var(--neutral-950);
-  --accent-text: var(--lime-800);
-  --accent-subtle: var(--lime-100);
-}
-
-/*
- * ---------- 3.4 Admin dark ----------
- * next-themes sets data-theme on <html>; the gallery can also pin data-theme on the
- * surface element itself, so both forms are supported. An explicit
- * data-theme="light" on the surface wins over a dark <html>.
- */
-[data-theme="dark"] [data-surface="admin"]:not([data-theme="light"]),
-[data-surface="admin"][data-theme="dark"] {
-  color-scheme: dark;
-  --bg: var(--neutral-950);
-  --bg-subtle: var(--neutral-1000);
-  --surface: var(--neutral-900);
-  --surface-raised: var(--neutral-850);
-  --surface-glass: rgba(26, 26, 29, 0.7);
-  --fg: #f2f2ef;
-  --fg-muted: var(--neutral-400);
-  --fg-subtle: var(--neutral-500);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --ring: var(--lime-400);
-  --accent-text: var(--lime-400);
-  --accent-subtle: rgba(200, 242, 48, 0.12);
-  --status-success-fg: var(--green-400);
-  --status-warning-fg: var(--amber-400);
-  --status-danger-fg: var(--red-400);
-  --status-info-fg: var(--blue-400);
-  --chart-1: var(--chart-dark-1);
-  --chart-2: var(--chart-dark-2);
-  --chart-3: var(--chart-dark-3);
-  --chart-4: var(--chart-dark-4);
-  --chart-5: var(--chart-dark-5);
-  --chart-6: var(--chart-dark-6);
-  --chart-grid: rgba(255, 255, 255, 0.06);
-  --chart-axis: var(--neutral-400);
-  --elev-xs: none;
-  --elev-sm: var(--shadow-dark-sm);
-  --elev-md: var(--shadow-dark-md);
-  --elev-lg: var(--shadow-dark-lg);
-  --elev-neu: var(--shadow-dark-neu);
-}
 
 /*
  * ---------- 3.5 White glass (Figma C-81: Member · White glass core + member/*) ----------
@@ -365,9 +303,38 @@
 
 /*
  * ---------- 3.6 Staff console (Figma C-81: Admin, "Minimal Navy & Frosted White") ----------
- * Admin sign-in first (C-84); the admin shell moves here in its own feature. DESIGN-TOKENS §4.
+ * Admin shell and staff sign-in (C-84). DESIGN-TOKENS §4.
  */
-[data-surface="staff"] {
+[data-surface="admin"], [data-surface="staff"] {
+  --admin-selected: #d9e5f6;
+  --admin-navigation: 0 1px 2px rgb(14 23 51 / 0.1), 0 6px 20px -8px rgb(14 23 51 / 0.1);
+  --admin-modal: rgb(255 255 255 / 0.96);
+  /* Overview hero (Figma 224:10056): the same navy band in both themes. */
+  --admin-hero: #141f45;
+  --admin-hero-border: #22305a;
+  --admin-hero-inset: #0b1330;
+  --admin-hero-fg: #eef2fa;
+  --admin-hero-muted: #a9b3cc;
+  --admin-hero-dim: #33437a;
+  --admin-hero-now: #3ec6e0;
+  --admin-hero-link: #8fb4ff;
+  --admin-hero-pill: rgb(143 180 255 / 0.14);
+  /* Charts (Figma 224:10056, 261:20962). */
+  --admin-bar: #46526e;
+  --admin-bar-now: #1a9fc0;
+  --admin-area: rgb(26 159 192 / 0.1);
+  --admin-meter: #13968a;
+  --admin-share-1: #0e1733;
+  --admin-share-2: #3a62b5;
+  --admin-share-3: #1a9fc0;
+  --admin-share-4: #a9c0e8;
+  --admin-heat-0: #eef2f8;
+  --admin-heat-1: #d3def2;
+  --admin-heat-2: #a9c0e8;
+  --admin-heat-3: #6f93d6;
+  --admin-heat-4: #3a62b5;
+  --admin-heat-5: #0e1733;
+  --overlay: rgb(14 23 51 / 0.32);
   color-scheme: light;
   --bg: #eef2f8;
   --bg-subtle: #e4eaf3;
@@ -404,8 +371,28 @@
   --elev-sm: 0 1px 1px rgb(14 23 51 / 0.1);
   --elev-md: 0 8px 24px -8px rgb(14 23 51 / 0.1), 0 1px 2px rgb(14 23 51 / 0.1); /* Admin/Card */
 }
+[data-theme="dark"] [data-surface="admin"]:not([data-theme="light"]),
+[data-surface="admin"][data-theme="dark"],
 [data-theme="dark"] [data-surface="staff"]:not([data-theme="light"]),
 [data-surface="staff"][data-theme="dark"] {
+  --admin-selected: #24366b;
+  --admin-navigation: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px -8px rgb(0 0 0 / 0.4);
+  --admin-modal: rgb(17 27 63 / 0.97);
+  --admin-bar: #6b7aa6;
+  --admin-bar-now: #3ec6e0;
+  --admin-area: rgb(62 198 224 / 0.12);
+  --admin-meter: #2cc4b5;
+  --admin-share-1: #e6ecf8;
+  --admin-share-2: #6f93d6;
+  --admin-share-3: #3ec6e0;
+  --admin-share-4: #46526e;
+  --admin-heat-0: #141f45;
+  --admin-heat-1: #22305a;
+  --admin-heat-2: #33437a;
+  --admin-heat-3: #3a62b5;
+  --admin-heat-4: #6f93d6;
+  --admin-heat-5: #d3def2;
+  --overlay: rgb(0 0 0 / 0.6);
   color-scheme: dark;
   --bg: #060b22;
   --bg-subtle: #0b1330;

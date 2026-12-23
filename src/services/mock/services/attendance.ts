@@ -6,12 +6,14 @@
 // each attendance read and command (C-53 D4). Live events come from store changes, which include
 // other tabs' writes (FRONTEND-DATA-STRATEGY §4).
 
+import { createDeskScanner } from "./desk-scanner";
 import { pageRequestSchema } from "@/services/contracts/common";
 import { attendanceCorrectionSchema, checkInSchema, checkOutSchema, correctionDateWindow, scanSchema, sessionFilterSchema, type AttendanceService, type DemoReception } from "@/services/contracts/attendance";
 import type { AttendanceSession, LiveAttendanceEvent, ScanOutcome } from "@/types/domain/attendance";
 import type { AttendanceSessionId, GymId, IsoInstant, MemberId, Paise, ScanEventId, ScannerDeviceId } from "@/types/primitives";
 import { ServiceError } from "@/lib/errors";
 import type { ScanMethod } from "@/types/enums";
+import { gymDateOf } from "../clock";
 import { checkOut, dayHours, decideScan } from "../rules/attendance";
 import { runAutoCheckout } from "../rules/auto-checkout";
 import { gymDate, isBefore, secondsBetween } from "../rules/calendar";
@@ -58,7 +60,7 @@ function liveEvents(before: ReadonlyMap<string, AttendanceSession>, after: reado
   return events;
 }
 
-export function createMockAttendanceService(rt: Runtime): AttendanceService & DemoReception {
+export function createMockAttendanceService(rt: Runtime): AttendanceService & DemoReception & { desk: ReturnType<typeof createDeskScanner> } {
   async function staff(gymId: GymId, ...anyOf: Parameters<Runtime["need"]>[1][]) {
     await rt.enter();
     const a = rt.actor(gymId);
@@ -180,6 +182,16 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService & De
   // A demo pass is an opaque, single-use reference in this tab. No credential reaches the UI.
   const passes = new Map<string, { owner: MemberId; session: AttendanceSessionId | null; expires: number; revision:number; credential: string }>();
   return {
+    desk: createDeskScanner(rt, (gymId, a, token, requestId) =>
+      admit(gymId, a, { method: "qr", requestId, deviceId: null, token, memberId: null, overrideReason: null }),
+      catchUp, async (gym, session) => {
+        const a = await staff(gym, "attendance.scan");
+        rt.write(d => {
+          rt.sameGym(d, gym);
+          closeDue(d, a.now);
+          replaceSession(d, checkOut(findSession(d, session as AttendanceSessionId), a.now, "scanner_staff", a.user.id));
+        });
+      }),
     async demoPhone(gymId) {
       await rt.enter();
       const a = rt.actor(gymId);
@@ -373,6 +385,25 @@ export function createMockAttendanceService(rt: Runtime): AttendanceService & De
           .sort((x, y) => Date.parse(y.checkInAt) - Date.parse(x.checkInAt))
           .map((s) => ({ session: s, member: toScanMember(d.members.find((m) => m.id === s.memberId)!) })),
       );
+    },
+
+    async recentScans(gymId, limit) {
+      const a = await staff(gymId, "attendance.view");
+      catchUp(a.now);
+      const d = rt.data();
+      const person = (id: string | null) => {
+        const m = id && d.members.find((x) => x.id === id);
+        return m ? toScanMember(m) : null;
+      };
+      const scans = d.scanEvents
+        .filter((e) => gymDateOf(e.scannedAt) === a.today)
+        .map((e) => ({ at: e.scannedAt, result: e.result, member: person(e.memberId), overridden: e.overrideReason !== null }));
+      // A staff check-out writes no scan event, only the phone pass does.
+      const scannedOut = new Set(d.scanEvents.filter((e) => e.result === "checked_out").map((e) => e.sessionId));
+      const outs = d.sessions
+        .filter((s) => s.gymDate === a.today && s.status === "completed" && s.checkOutAt && !scannedOut.has(s.id))
+        .map((s) => ({ at: s.checkOutAt!, result: "checked_out" as const, member: person(s.memberId), overridden: false }));
+      return copy([...scans, ...outs].sort((x, y) => Date.parse(y.at) - Date.parse(x.at)).slice(0, limit));
     },
 
     subscribeLive(gymId, onEvent) {

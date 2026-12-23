@@ -1,5 +1,5 @@
 // ReportsService (`admin_overview`, `report_*`; BUSINESS-ANALYTICS §5).
-// CONTRACT ONLY: shapes are fixed now; demo implementations and calculations come in F8 (C-49).
+// Demo implementation: src/services/mock/services/reports.ts.
 
 import { z } from "zod";
 import { reportGrains } from "@/types/enums";

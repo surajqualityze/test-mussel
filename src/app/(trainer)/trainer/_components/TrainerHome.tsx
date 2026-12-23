@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { LogOut } from "lucide-react";
-import { useGate } from "@/features/auth/components/SessionGate";
+import { useMine } from "@/features/admin-coaching/data";
+import { useGate, type Gate } from "@/features/auth/components/SessionGate";
 import { DemoBadge } from "@/features/demo/components/DemoBadge";
 
 /**
@@ -11,8 +13,13 @@ import { DemoBadge } from "@/features/demo/components/DemoBadge";
  */
 export function TrainerHome() {
   const gate = useGate();
+  return gate ? <Welcome gate={gate} /> : null;
+}
+
+function Welcome({ gate }: { gate: Gate }) {
+  const mine = useMine(gate);
   const [busy, setBusy] = useState(false);
-  if (!gate) return null;
+  const blocked = mine.status === "ready" && mine.data.status !== "active" && mine.data.status;
   const name = gate.session.fullName ?? gate.session.email;
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 py-16 text-center">
@@ -21,6 +28,12 @@ export function TrainerHome() {
         Hi <span className="font-semibold">{name}</span>
       </h1>
       <p className="max-w-sm text-glass-body text-fg-muted">You’re signed in to the Trainer Portal. Your dashboard, clients and sessions arrive with the next trainer release.</p>
+      {blocked && (
+        <p role="status" className="max-w-sm text-glass-body text-fg">
+          {blocked === "setup_incomplete" ? "Your set-up isn’t finished. " : blocked === "pending_approval" ? "Your account is waiting for the gym owner’s approval. " : "Your account is " + blocked + ". Contact the gym owner. "}
+          {blocked === "setup_incomplete" && <Link className="underline underline-offset-4" href="/admin/trainer-invite">Continue set-up</Link>}
+        </p>
+      )}
       <button
         type="button"
         disabled={busy}

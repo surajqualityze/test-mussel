@@ -7,7 +7,7 @@
 
 import { memberIdSchema, paymentIdSchema } from "@/services/contracts/common";
 import { recordPaymentSchema, recordRefundSchema, recordWaiverSchema, reversePaymentSchema, type PaymentsService } from "@/services/contracts/payments";
-import type { Payment, Receipt } from "@/types/domain/payments";
+import type { LedgerPayment, Payment, Receipt } from "@/types/domain/payments";
 import type { MembershipId, PaymentId, ReceiptNumber } from "@/types/primitives";
 import { fail } from "../rules/fail";
 import { checkRefund, checkReversal, checkWaiver, membershipBalance, type LedgerPermissions } from "../rules/payments";
@@ -55,6 +55,16 @@ function receiptOf(d: DemoData, p: Payment): Receipt {
     membership: { planName: m.planSnapshot.name, startDate: m.startDate, effectiveEndDate: m.effectiveEndDate },
     balanceAfter: { outstanding: after.outstanding, paymentStatus: after.paymentStatus },
   };
+}
+
+/** Every payment, newest first, with the names the staff ledger shows. */
+function ledger(d: DemoData): LedgerPayment[] {
+  const plans = new Map(d.memberships.map((m) => [m.id, m.planSnapshot.name]));
+  const staff = new Map(d.users.map((u) => [u.id, u.fullName ?? u.email]));
+  return d.members
+    .flatMap((member) => paymentsOf(d, member.id))
+    .map((p) => ({ ...p, planName: plans.get(p.membershipId) ?? "Membership", recordedByName: staff.get(p.recordedBy) ?? "Former staff" }))
+    .sort((a, b) => b.paidOn.localeCompare(a.paidOn) || b.createdAt.localeCompare(a.createdAt));
 }
 
 export function createMockPaymentsService(rt: Runtime): PaymentsService {
@@ -192,6 +202,17 @@ export function createMockPaymentsService(rt: Runtime): PaymentsService {
       // Staff with the permission, or the member for their own payment (S).
       if (!a.can("payments.print_receipt") && !(a.session.memberId && p.memberId === a.session.memberId)) fail("FORBIDDEN");
       return copy(receiptOf(d, p));
+    },
+
+    async history(gymId) {
+      await staff(gymId, "payments.view_all");
+      const d = rt.data();
+      return copy(ledger(d));
+    },
+
+    async recordedByMe(gymId) {
+      const a = await staff(gymId, "payments.create");
+      return copy(ledger(rt.data()).filter((p) => p.recordedBy === a.user.id && p.paidOn === a.today));
     },
 
     async memberPayments(gymId, memberId) {

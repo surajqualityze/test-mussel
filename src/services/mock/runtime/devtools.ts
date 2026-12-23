@@ -17,6 +17,7 @@ import type { OutboxEntry } from "@/types/domain/communications";
 import type { AttendanceSessionId, IdempotencyKey, IsoDate, IsoInstant } from "@/types/primitives";
 import { gymInstant, type ClockSetting } from "../clock";
 import { daysBetween, gymDate } from "../rules/calendar";
+import { expiredInvite, trainerInvite } from "../rules/invites";
 import { INVITE_DAYS, RESET_LINK_MS } from "../services/auth";
 import { runAutoCheckout } from "../rules/auto-checkout";
 import { dayHours, isDuplicate } from "../rules/attendance";
@@ -174,6 +175,15 @@ export function createDevtools(rt: Runtime, services: DemoServices, clockStore: 
           if (e.payload.usedAt) return "used";
           if (e.payload.supersededAt) return "replaced";
           return now >= Date.parse(e.createdAt) + RESET_LINK_MS ? "expired" : "valid";
+        }
+        if (e.template === "trainer_invite") {
+          const { status } = trainerInvite(d.coaching, entries, String(e.payload.token), c.now());
+          return status === "invalid" || status === "revoked" ? "expired" : status;
+        }
+        if (e.template === "staff_invite") {
+          if (d.users.some((u) => u.email === e.toEmail)) return "used";
+          if (entries.filter((x) => x.template === "staff_invite" && x.toEmail === e.toEmail).at(-1)?.id !== e.id) return "replaced";
+          return expiredInvite(e.createdAt, c.now()) ? "expired" : "valid";
         }
         // Same order of checks as auth.acceptInvite.
         const member = d.members.find((m) => m.id === e.payload.memberId);

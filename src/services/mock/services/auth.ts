@@ -9,6 +9,9 @@
 import { accountKind, canUsePortal } from "@/lib/auth/portals";
 import { firstPasswordSchema, acceptInviteSchema, requestResetSchema, resetPasswordSchema, signInSchema, type AuthService } from "@/services/contracts/auth";
 import { createMemberIn } from "./members";
+import { expiredInvite, trainerInvite } from "../rules/invites";
+import { deskInviteSchema } from "@/services/contracts/staff";
+import { deriveCredential } from "../rules/credentials";
 import { demoPasswordFor, firstVisit } from "@/services/fixtures/demo-password";
 import type { Session, SessionChange } from "@/types/domain/identity";
 import type { IsoInstant, MemberId, UserId } from "@/types/primitives";
@@ -39,7 +42,8 @@ export function createMockAuthService(rt: Runtime): AuthService {
 
   function start(userId: UserId, now: IsoInstant): Session {
     const state = rt.sessionState();
-    const stored = { userId, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now };
+    const version = rt.data().users.find((u) => u.id === userId)?.credential?.salt;
+    const stored = { userId, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now, ...(version && { credentialVersion: version }) };
     const found = rt.sessionFor(rt.data(), stored);
     if (!found) fail("INVALID_CREDENTIALS");
     rt.saveSession({ ...state, session: stored }, true);
@@ -75,9 +79,14 @@ export function createMockAuthService(rt: Runtime): AuthService {
         });
       }
       const user = rt.data().users.find((u) => u.email === email);
-      const usable = user && rt.sessionFor(rt.data(), { userId: user.id, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now });
+      const credential = user?.credential;
+      const valid = credential
+        ? (await deriveCredential(password, credential.salt)).digest === credential.digest
+        : password === (user?.onboarding === "password" ? firstVisit.temporary : demoPasswordFor(email));
+      const usable = user && rt.sessionFor(rt.data(), { userId: user.id, gymId: rt.data().gym.id, signedInAt: now, lastActiveAt: now,
+        ...(credential && { credentialVersion: credential.salt }) });
       // One generic error whether the email or the password was wrong (no account enumeration).
-      if (!usable || password !== (user?.onboarding === "password" ? firstVisit.temporary : demoPasswordFor(email))) {
+      if (!usable || !valid || usable.user.email !== email || usable.user.credential?.digest !== credential?.digest) {
         rt.saveSession({ ...state, failures: { ...state.failures, [email]: [...recent, now] } }, false);
         fail("INVALID_CREDENTIALS", { attemptsLeft: SIGN_IN_ATTEMPTS - recent.length - 1 });
       }
@@ -91,16 +100,25 @@ export function createMockAuthService(rt: Runtime): AuthService {
 
     async setFirstPassword(input) {
       await rt.enter();
-      const a = rt.actor(rt.data().gym.id);
+      const a = rt.actor(rt.data().gym.id, true);
       const { password } = rt.parse(firstPasswordSchema, input);
       if (password === firstVisit.temporary || ["1234567890", "password123", "qwerty12345"].includes(password.toLowerCase())) {
         fail("VALIDATION", undefined, { password: "Choose a different, less common password." });
       }
-      // C-53 D2 discards the submitted password. Persist only the two consent timestamps and step.
+      // Preserve fixture semantics. Staff-issued accounts replace the temporary verifier.
+      const credential = a.user.credential;
+      const replacement = credential && await deriveCredential(password, credential.salt);
+      if (replacement && replacement.digest === credential?.digest) fail("VALIDATION", undefined, { password: "Choose a different password." });
+      const current = rt.actor(rt.data().gym.id, true);
+      if (current.user.id !== a.user.id || current.user.credential?.digest !== credential?.digest) fail("FORBIDDEN");
       rt.write((d) => {
         const user = d.users.find((u) => u.id === a.user.id);
         const member = d.members.find((m) => m.userId === a.user.id);
         if (user?.onboarding !== "password" || member?.status !== "active") fail("FORBIDDEN");
+        if (replacement) {
+          user.credential = { ...replacement, issuedAt: current.now, expiresAt: null };
+          (user.accountEvents ??= []).push({ action: "replaced", actor: user.id, at: current.now });
+        }
         member.healthConsentAt = a.now;
         user.privacyConsentAt = a.now;
         user.onboarding = "profile";
@@ -157,7 +175,7 @@ export function createMockAuthService(rt: Runtime): AuthService {
 
     async resetPassword(input) {
       await rt.enter();
-      const { token } = rt.parse(resetPasswordSchema, input);
+      const { token, password } = rt.parse(resetPasswordSchema, input);
       const outbox = readOutbox(rt.storage);
       const entry = outbox.find((e) => e.template === "password_reset" && e.payload.token === token);
       if (!entry || entry.payload.usedAt) fail("VALIDATION", { token: "invalid" }, { token: "This reset link is invalid or has already been used." });
@@ -166,13 +184,72 @@ export function createMockAuthService(rt: Runtime): AuthService {
       const expiresAt = new Date(Date.parse(entry.createdAt) + RESET_LINK_MS).toISOString();
       // Exactly 1 hour after it was sent, the link has expired.
       if (Date.parse(now) >= Date.parse(expiresAt)) fail("VALIDATION", { token: "expired", expiredAt: expiresAt }, { token: "This reset link has expired. Request a new one." });
-      // The new password is checked by the schema and then discarded (C-53 D2).
+      // Seeded accounts keep the shared demo password (C-53 D2). An account with its own password gets the new one;
+      // a new salt also signs out its other sessions. A temporary password is replaced at first sign-in instead.
+      const own = rt.data().users.find((u) => u.id === entry.payload.userId);
+      if (own?.credential && !own.credential.revokedAt && own.onboarding !== "password") {
+        const hash = await deriveCredential(password);
+        rt.write((d) => {
+          const user = d.users.find((u) => u.id === own.id);
+          if (user?.credential?.digest !== own.credential!.digest) fail("FORBIDDEN");
+          user.credential = { ...hash, issuedAt: now, expiresAt: null };
+          (user.accountEvents ??= []).push({ action: "replaced", actor: user.id, at: now });
+        });
+      }
       writeOutbox(rt.storage, outbox.map((e) => (e.id === entry.id ? { ...e, payload: { ...e.payload, usedAt: now } } : e)));
+    },
+
+    async inspectInvite({ token }) {
+      await rt.enter();
+      const found = trainerInvite(rt.data().coaching, readOutbox(rt.storage), token, rt.clock().now());
+      if (found.status !== "valid") return { status: found.status };
+      const { fullName, email, username, invite } = found.coach;
+      return { status: "valid", fullName, email, username, gym: rt.data().gym.name, expiresAt: invite!.expiresAt };
     },
 
     async acceptInvite(input) {
       await rt.enter();
-      const { token } = rt.parse(acceptInviteSchema, input);
+      const { token, password } = rt.parse(acceptInviteSchema, input);
+      const link = trainerInvite(rt.data().coaching, readOutbox(rt.storage), token, rt.clock().now());
+      if (link.status !== "invalid") {
+        const { email, username } = link.coach;
+        if (["1234567890", "password123", "qwerty12345", email, username].includes(password.toLowerCase()))
+          fail("VALIDATION", undefined, { password: "Choose a different, less common password." });
+        const hash = await deriveCredential(password);
+        const at = rt.clock().now();
+        const id = link.coach.id;
+        rt.write((d) => {
+          // Checked again here, so of two open tabs only the first can use the link.
+          const { status, ...rest } = trainerInvite(d.coaching, readOutbox(rt.storage), token, at);
+          if (status !== "valid" || !("coach" in rest))
+            fail("INVITE_EXPIRED", { alreadyAccepted: status === "used", replacedByNewerInvite: status === "replaced", revoked: status === "revoked" });
+          const coach = rest.coach;
+          if (d.users.some((u) => u.email === coach.email || u.id === coach.id)) fail("DUPLICATE_EMAIL");
+          d.users.push({ id, email: coach.email, fullName: coach.fullName, memberId: null, staffRoles: ["trainer"], credential: { ...hash, issuedAt: at, expiresAt: null } });
+          // On from here in every state: a blocked trainer can still sign in and see why.
+          d.staff.push({ userId: id, role: "trainer", gymId: d.gym.id, isActive: true });
+          coach.status = "setup_incomplete";
+          coach.invite = null;
+          d.coaching!.events.push({ actor: id, at, action: "Trainer invite accepted", record: coach.fullName, reason: "" });
+        });
+        return start(id, at);
+      }
+      const staffInvites = () => readOutbox(rt.storage).filter(e=>e.template==="staff_invite"&&e.gymId===rt.data().gym.id);
+      const invite=staffInvites().find(e=>e.payload.token===token);
+      if(invite){
+        const { fullName,email }=rt.parse(deskInviteSchema,{fullName:invite.payload.fullName,email:invite.toEmail});
+        const hash=await deriveCredential(password);
+        const issuedAt=rt.clock().now();
+        if(expiredInvite(invite.createdAt,issuedAt)||staffInvites().filter(e=>e.toEmail===email).at(-1)?.id!==invite.id)fail("INVITE_EXPIRED");
+        const id=rt.newId() as UserId;
+        rt.write(d=>{
+          rt.sameGym(d,invite.gymId);
+          if(d.users.some(u=>u.email===email))fail("INVITE_EXPIRED");
+          d.users.push({id,fullName,email,memberId:null,staffRoles:["receptionist"],credential:{...hash,issuedAt,expiresAt:null}});
+          d.staff.push({gymId:d.gym.id,userId:id,role:"receptionist",isActive:true});
+        });
+        return start(id,issuedAt);
+      }
       const c = rt.clock();
       const now = c.now();
       const invites = readOutbox(rt.storage).filter((e) => e.template === "member_invite");

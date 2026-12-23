@@ -2,12 +2,15 @@
 // MEMBER-MANAGEMENT, API-ARCHITECTURE §1 Members and QR).
 
 import { z } from "zod";
+import { emailSchema } from "./common";
+import { newPasswordSchema } from "./auth";
 import { genders, memberStatuses } from "@/types/enums";
 import type { Member, MemberSearchHit, MemberSelf, MyQr, StaffMemberDetail, StaffQr } from "@/types/domain/members";
 import type { GymId, IsoDate, MemberId } from "@/types/primitives";
 import {
   idempotencyKeySchema,
   isoDateSchema,
+  leadIdSchema,
   memberIdSchema,
   optionalEmailSchema,
   optionalPhoneSchema,
@@ -111,7 +114,40 @@ export const withPastDateOfBirth = <S extends z.ZodType<{ dateOfBirth?: IsoDate 
     path: ["dateOfBirth"],
   });
 
+export const temporaryPassword = newPasswordSchema.refine(
+  (value) => !["1234567890", "password123", "qwerty12345", "password1234", "demo-password"].includes(value.toLowerCase()),
+  "Choose a different, less common password.",
+);
+
+export const registerSchema = createMemberSchema.omit({ idempotencyKey: true, healthConsent: true }).extend({
+  email: emailSchema,
+  phone: optionalPhoneSchema,
+  password: temporaryPassword,
+  leadId: leadIdSchema.optional(),
+});
+
+export type RegisterInput = z.input<typeof registerSchema>;
+export type IssuedAccount = Pick<Member, "id" | "fullName" | "memberCode"> & { email: string; expiresAt: string };
+export type AccountState = { state: "issued" | "expired" | "revoked" | "replaced" | "none"; expiresAt?: string; setAt?: string };
+
+export interface DirectoryMember extends MemberSearchHit {
+  account: AccountState;
+  email: Member["email"];
+  joinedOn: Member["joinedOn"];
+  lastVisit: Member["joinedOn"] | null;
+  visitsThisMonth: number;
+  expiring: boolean;
+  /** Start of the membership in `validity`. */
+  startDate: Member["joinedOn"] | null;
+  balanceDue: boolean | null;
+  /** Total owed; null without `payments.view_all`. */
+  outstanding: number | null;
+}
+
 export interface MembersService {
+  register(gymId: GymId, input: RegisterInput): Promise<IssuedAccount>;
+  issuePassword(gymId: GymId, memberId: MemberId, password: string): Promise<IssuedAccount>;
+  directory(gymId: GymId): Promise<DirectoryMember[]>;
   /** DUPLICATE_EMAIL, INVALID_PHONE. Issues the member code and the first QR. */
   create(gymId: GymId, input: CreateMemberInput): Promise<Member>;
   update(gymId: GymId, input: UpdateMemberInput): Promise<Member>;

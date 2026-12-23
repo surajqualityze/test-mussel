@@ -1,5 +1,5 @@
 // Report shapes from BUSINESS-ANALYTICS §5 and QR-ATTENDANCE §5 (metric definitions there are
-// authoritative). CONTRACT ONLY: no demo implementation or calculation exists until F8.
+// authoritative).
 //
 // Conventions: money in paise; rates are fractions 0–1 (null when the denominator is 0 or the
 // period isn't complete); periods are inclusive gym-local dates. Revenue is cash basis (A-08).
@@ -146,6 +146,12 @@ export interface RetentionReport {
   months: RetentionMonth[];
   cohorts: RetentionCohort[];
   growth: GrowthMonth[];
+  /** Mean paid time per member, first start to last end (today at the latest), in months. */
+  avgMembershipMonths: number | null;
+  /** Memberships sold this month to members whose last one ended before the renewal window. */
+  winBacks: number;
+  /** Members without a current membership, by the reason staff recorded when cancelling. */
+  lapsedReasons: { reason: string | null; count: number }[];
 }
 
 /** `report_plan_performance`. */
@@ -160,5 +166,11 @@ export interface PlanPerformanceReport extends ReportPeriod {
     shareOfSales: number | null;
     /** Average discount as a percentage (0–100). */
     avgDiscountPercent: number | null;
+    /** Members on the plan at the end of the period. */
+    active: number;
+    /** Renewals among the period's sales. */
+    renewed: number;
+    /** Renewed ÷ ending memberships of this plan in the period (A-13). */
+    renewalRate: number | null;
   }[];
 }

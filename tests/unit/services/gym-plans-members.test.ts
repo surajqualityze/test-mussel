@@ -10,6 +10,22 @@ const data = (d: ReturnType<typeof demo>) => d.store.getSnapshot().data;
 const newMember = (over: Partial<Record<keyof CreateMemberInput, unknown>> = {}) =>
   ({ fullName: "Test Person", phone: "9000099001", email: "test.person@example.com", emergencyContact: {}, idempotencyKey: key(), ...over }) as unknown as CreateMemberInput;
 
+describe("admin directory", () => {
+  it("limits account data and exposes cross-member balances only to the owner", async () => {
+    const d = demo();
+    await d.signIn("owner");
+    const owner = await d.services.members.directory(gymId);
+    expect(owner.length).toBeGreaterThan(0);
+    expect(owner.every((row) => typeof row.balanceDue === "boolean")).toBe(true);
+    const excluded = data(d).members.filter((m) => m.isTest || m.anonymizedAt).map((m) => m.id);
+    expect(owner.some((row) => excluded.includes(row.id))).toBe(false);
+    await d.signIn("receptionist");
+    const desk = await d.services.members.directory(gymId);
+    expect(desk).toEqual(owner.map((row) => ({ ...row, balanceDue: null, outstanding: null })));
+    expect(desk.some((row) => "staffNotes" in row || "qr" in row)).toBe(false);
+  });
+});
+
 describe("gym and settings (GYM-SETTINGS)", () => {
   it("lets the owner change settings and refuses the receptionist", async () => {
     const d = demo();

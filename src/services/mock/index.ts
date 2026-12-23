@@ -11,7 +11,7 @@ import { createTraining } from "./services/training";
 // - Demo records aren't real: payments and receipts are not financial records, and the demo
 //   scanner controls no door.
 // - Production builds stay blocked while the data source is mock (next.config.ts).
-// Expenses, reports and audit stay contract-only until their milestones; progress
+// Audit stays contract-only (Admin history reads `activity`); progress
 // offers only `memberStreaks` (C-62), and workouts only the member-facing part (C-65).
 
 import type { Services, DemoServiceName } from "@/services/contracts/services";
@@ -24,6 +24,12 @@ import { readUrlOptions } from "./runtime/url-options";
 import { createMockAttendanceService } from "./services/attendance";
 import { createMockAuthService } from "./services/auth";
 import { createMockGymService } from "./services/gym";
+import { createCoaching } from "./services/coaching";
+import { createLibrary } from "./services/admin-library";
+import { createReports } from "./services/reports";
+import { createStaff } from "./services/staff";
+import { createActivity } from "./services/admin-activity";
+import { createExpenses } from "./services/expenses";
 import { createMockLeadsService } from "./services/leads";
 import { createMockMembersService } from "./services/members";
 import { createMockMembershipsService } from "./services/memberships";
@@ -43,7 +49,7 @@ export { MH_MOCK_RUNTIME };
  * and the member-facing part of WorkoutsService (C-65). Phase 1B provides the full services;
  * screens only call what is listed here.
  */
-export type DemoServices = Pick<Services, DemoServiceName> & { attendance: ReturnType<typeof createMockAttendanceService>; notifications: ReturnType<typeof createMemberNotifications>; progress: DemoProgressService; workouts: DemoWorkoutsService };
+export type DemoServices = Pick<Services, DemoServiceName | "expenses" | "reports"> & { coaching: ReturnType<typeof createCoaching>; library: ReturnType<typeof createLibrary>; staff: ReturnType<typeof createStaff>; activity: ReturnType<typeof createActivity>; attendance: ReturnType<typeof createMockAttendanceService>; notifications: ReturnType<typeof createMemberNotifications>; progress: DemoProgressService; workouts: DemoWorkoutsService };
 
 export interface MockServices {
   /**
@@ -76,6 +82,12 @@ export function createMockServices(options: MockServicesOptions): MockServices {
     payments: createMockPaymentsService(rt),
     attendance: createMockAttendanceService(rt),
     leads: createMockLeadsService(rt),
+    coaching: createCoaching(rt),
+    library: createLibrary(rt),
+    staff: createStaff(rt),
+    activity: createActivity(rt),
+    expenses: createExpenses(rt),
+    reports: createReports(rt),
     training: createTraining(rt),
     memberAccount: createMemberAccount(rt),
     notifications: createMemberNotifications(rt),

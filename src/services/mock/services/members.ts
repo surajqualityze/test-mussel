@@ -7,6 +7,9 @@
 
 import type { z } from "zod";
 import { memberIdSchema } from "@/services/contracts/common";
+import { registerSchema, temporaryPassword } from "@/services/contracts/members";
+import { accountState, deriveCredential } from "../rules/credentials";
+import type { UserRecord } from "../store/records";
 import {
   anonymizeMemberSchema,
   createMemberSchema,
@@ -24,7 +27,7 @@ import {
 import { pageRequestSchema } from "@/services/contracts/common";
 import { fieldErrorsFrom } from "@/lib/result";
 import type { MemberSearchHit, StaffQr } from "@/types/domain/members";
-import type { IsoDate, IsoInstant, LeadId, MemberCode, MemberId, PhoneE164, QrCredentialId, QrToken, UserId } from "@/types/primitives";
+import type { IsoDate, IsoInstant, LeadActivityId, LeadId, MemberCode, MemberId, PhoneE164, QrCredentialId, QrToken, UserId } from "@/types/primitives";
 import { addDays } from "../rules/calendar";
 import { fail } from "../rules/fail";
 import { base64url } from "../seed/prng";
@@ -119,6 +122,16 @@ function staffQr(m: MemberRecord, q: QrCredentialRecord): StaffQr {
   return { token: q.token, memberCode: m.memberCode, issuedAt: q.createdAt, memberId: m.id, fullName: m.fullName };
 }
 
+function issue(user: UserRecord, member: MemberRecord, hash: Awaited<ReturnType<typeof deriveCredential>>, actor: Actor) {
+  const expiresAt = new Date(Date.parse(actor.now) + 7 * 86400000).toISOString() as IsoInstant;
+  const events = user.accountEvents ??= [];
+  if (user.credential?.expiresAt && !user.credential.revokedAt) events.push({ action: "revoked", at: actor.now, actor: actor.user.id });
+  events.push({ action: "issued", at: actor.now, actor: actor.user.id });
+  user.credential = { ...hash, issuedAt: actor.now, expiresAt };
+  user.onboarding = "password";
+  return { id: member.id, fullName: member.fullName, memberCode: member.memberCode, email: user.email, expiresAt };
+}
+
 export function createMockMembersService(rt: Runtime): MembersService {
   async function staff(gymId: Parameters<MembersService["create"]>[0], ...anyOf: Parameters<Runtime["need"]>[1][]) {
     await rt.enter();
@@ -140,6 +153,59 @@ export function createMockMembersService(rt: Runtime): MembersService {
   }
 
   return {
+    async register(gymId, input) {
+      const actor = await staff(gymId, "members.create");
+      const { password, leadId, ...profile } = rt.parse(registerSchema, input);
+      const hash = await deriveCredential(password);
+      const a = rt.actor(gymId);
+      if (a.user.id !== actor.user.id) fail("FORBIDDEN");
+      rt.need(a, "members.create");
+      if (profile.dateOfBirth && profile.dateOfBirth >= a.today) fail("VALIDATION", undefined, { dateOfBirth: "Date of birth must be in the past." });
+      return rt.write((d) => {
+        rt.sameGym(d, gymId);
+        if (d.users.some((u) => u.email === profile.email)) fail("DUPLICATE_EMAIL", undefined, { email: "This email is already in use." });
+        if (leadId) rt.need(a, "leads.manage");
+        const lead = leadId ? d.leads.find((entry) => entry.id === leadId) : null;
+        if (leadId && !lead) fail("NOT_FOUND");
+        if (lead?.status === "converted") fail("VALIDATION", undefined, { _form: "This lead is already a member." });
+        const m = createMemberIn(rt, d, { ...profile, healthConsent: false }, a, leadId);
+        if (lead) {
+          d.leadActivities.push({ id: rt.newId() as LeadActivityId, leadId: lead.id, kind: "status_change",
+            body: null, fromStatus: lead.status, toStatus: "converted", actorUserId: a.user.id, createdAt: a.now });
+          Object.assign(lead, { status: "converted", convertedMemberId: m.id, lostReason: null, followUpOn: null, updatedAt: a.now });
+        }
+        m.userId = rt.newId() as UserId;
+        m.inviteStatus = "accepted";
+        const user: UserRecord = { id: m.userId, email: profile.email, fullName: m.fullName, memberId: m.id, staffRoles: [] };
+        d.users.push(user);
+        return issue(user, m, hash, a);
+      });
+    },
+
+    async issuePassword(gymId, memberId, password) {
+      const actor = await staff(gymId, "members.edit");
+      const id = rt.parse(memberIdSchema, memberId);
+      const value = rt.parse(temporaryPassword, password);
+      const previous = findMember(rt.data(), id);
+      const before = rt.data().users.find((u) => u.id === previous.userId);
+      if (!before || before.staffRoles.length || !previous.email || previous.status !== "active") fail("FORBIDDEN");
+      if (before.credential && (await deriveCredential(value, before.credential.salt)).digest === before.credential.digest) {
+        fail("VALIDATION", undefined, { password: "Choose a different password." });
+      }
+      const hash = await deriveCredential(value);
+      const a = rt.actor(gymId);
+      if (a.user.id !== actor.user.id) fail("FORBIDDEN");
+      rt.need(a, "members.edit");
+      return rt.write((d) => {
+        rt.sameGym(d, gymId);
+        const m = findMember(d, id);
+        const user = d.users.find((u) => u.id === m.userId);
+        if (!user || user.id !== before.id || user.staffRoles.length || m.status !== "active" || m.anonymizedAt ||
+          user.credential?.digest !== before.credential?.digest || user.email !== before.email) fail("FORBIDDEN");
+        return issue(user, m, hash, a);
+      });
+    },
+
     async create(gymId, input) {
       const a = await staff(gymId, "members.create");
       const parsed = rt.parse(withPastDateOfBirth(createMemberSchema, a.today), input) as CreateMemberInput;
@@ -160,6 +226,15 @@ export function createMockMembersService(rt: Runtime): MembersService {
         const m = findMember(d, memberId);
         editable(m);
         if (patch.email !== undefined) checkEmailFree(d, patch.email, m.id);
+        const user = d.users.find((u) => u.id === m.userId);
+        if (user && (patch.email !== undefined || patch.fullName !== undefined)) {
+          if (user.staffRoles.length) fail("FORBIDDEN");
+          if (patch.email === null) fail("VALIDATION", undefined, { email: "Email is required." });
+          if (patch.email && d.users.some((u) => u.id !== user.id && u.email === patch.email)) fail("DUPLICATE_EMAIL");
+          if (patch.email) user.email = patch.email;
+          if (patch.fullName) user.fullName = patch.fullName;
+          (user.accountEvents ??= []).push({ at: a.now, actor: a.user.id, action: "edited" });
+        }
         const changes = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
         Object.assign(m, changes, { updatedAt: a.now });
         return toMember(m);
@@ -168,11 +243,17 @@ export function createMockMembersService(rt: Runtime): MembersService {
 
     async setStatus(gymId, input) {
       const a = await staff(gymId, "members.deactivate");
-      const { memberId, status } = rt.parse(setMemberStatusSchema, input);
+      const { memberId, status, reason } = rt.parse(setMemberStatusSchema, input);
       return rt.write((d) => {
         rt.sameGym(d, gymId);
         const m = findMember(d, memberId);
         editable(m);
+        const account = d.users.find((u) => u.id === m.userId);
+        if (account) (account.accountEvents ??= []).push({ at: a.now, actor: a.user.id, action: status, reason });
+        if (status === "inactive" && account?.credential?.expiresAt && !account.credential.revokedAt) {
+          account.credential.revokedAt = a.now;
+          (account.accountEvents ??= []).push({ at: a.now, actor: a.user.id, action: "revoked" });
+        }
         m.status = status;
         m.updatedAt = a.now;
         return toMember(m);
@@ -222,6 +303,37 @@ export function createMockMembersService(rt: Runtime): MembersService {
         .map((m) => copy(searchHit(d, m, a.today)));
     },
 
+    async directory(gymId) {
+      const a = await staff(gymId, "members.view");
+      const d = rt.data();
+      const cutoff = addDays(a.today, d.settings.expiringSoonDays);
+      const visits = new Map<MemberId, { latest: IsoDate; count: number }>();
+      for (const session of d.sessions) {
+        if (session.status === "voided" || !a.can("attendance.view")) continue;
+        const { memberId, gymDate } = session;
+        const entry = visits.get(memberId) ?? { latest: gymDate, count: 0 };
+        if (gymDate > entry.latest) entry.latest = gymDate;
+        if (gymDate.slice(0, 7) === a.today.slice(0, 7)) entry.count++;
+        visits.set(memberId, entry);
+      }
+      return copy(d.members.filter((m) => !m.isTest && !m.anonymizedAt).map((m) => {
+        const hit = searchHit(d, m, a.today);
+        const visit = visits.get(m.id);
+        return {
+          ...hit,
+          account: accountState(d.users.find((u) => u.id === m.userId), a.now),
+          email: m.email,
+          joinedOn: m.joinedOn,
+          lastVisit: visit?.latest ?? null,
+          visitsThisMonth: visit?.count ?? 0,
+          expiring: hit.validity.status === "active" && hit.validity.effectiveEndDate <= cutoff,
+          startDate: d.memberships.find((x) => x.id === hit.validity.membershipId)?.startDate ?? null,
+          balanceDue: a.can("payments.view_all") ? outstandingOf(d, m.id) > 0 : null,
+          outstanding: a.can("payments.view_all") ? outstandingOf(d, m.id) : null,
+        };
+      }));
+    },
+
     async list(gymId, filter, page) {
       const a = await staff(gymId, "members.view");
       const f = rt.parse(memberListFilterSchema, filter);
@@ -248,7 +360,8 @@ export function createMockMembersService(rt: Runtime): MembersService {
       const d = rt.data();
       const m = findMember(d, id);
       const qr = activeQr(d, id);
-      const base = { ...toMember(m), validity: validityOf(d, id, a.today), qr: qr && toQrSummary(qr) };
+      const staffNames = Object.fromEntries(d.users.filter((u) => u.staffRoles.length).map((u) => [u.id, u.fullName ?? u.email]));
+      const base = { ...toMember(m), validity: validityOf(d, id, a.today), qr: qr && toQrSummary(qr), staffNames };
       // MM-6: notes only with the permission; otherwise the field is absent, not null.
       return copy(a.can("members.view_staff_notes") ? { ...base, staffNotes: m.staffNotes } : base);
     },

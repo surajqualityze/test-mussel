@@ -7,6 +7,7 @@
 // the authority from Phase 1B.
 
 import { z } from "zod";
+import { membershipRequestSchema } from "./member-account";
 import { discountKinds } from "@/types/enums";
 import type {
   ExpiringMembership,
@@ -141,7 +142,29 @@ export interface MembershipSale {
   payment: Payment | null;
 }
 
+export const changePlanSchema = z.object({
+  membershipId: membershipIdSchema,
+  expectedEnd: isoDateSchema,
+  endOn: isoDateSchema,
+  planId: planIdSchema,
+  discount: discountInputSchema.nullable(),
+});
+export type ChangePlan = z.output<typeof changePlanSchema>;
+export const confirmPlanSchema = changePlanSchema.extend({ reason: reasonSchema(5, 200), expectedPrice: z.number().int().nonnegative() });
+
+export const reviewSchema = z.object({
+  memberId: memberIdSchema,
+  request: membershipRequestSchema,
+  approve: z.boolean(),
+  reason: reasonSchema(),
+  overrideLimits: z.boolean(),
+});
+export type RequestReview = z.output<typeof reviewSchema>;
 export interface MembershipsService {
+  requests(gymId: GymId): Promise<Pick<RequestReview, "memberId" | "request">[]>;
+  review(gymId: GymId, input: RequestReview): Promise<void>;
+  previewChange(gymId: GymId, input: ChangePlan): Promise<MembershipPreview>;
+  changePlan(gymId: GymId, input: z.output<typeof confirmPlanSchema>): Promise<MembershipSale>;
   /** No writes. */
   preview(gymId: GymId, input: PreviewMembershipInput): Promise<MembershipPreview>;
   sell(gymId: GymId, input: SellMembershipInput): Promise<MembershipSale>;

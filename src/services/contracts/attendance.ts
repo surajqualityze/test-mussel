@@ -5,7 +5,7 @@ import type { AttendanceSessionId } from "@/types/primitives";
 
 import { z } from "zod";
 import { sessionStatuses } from "@/types/enums";
-import type { AttendanceSession, InsideNow, LiveAttendanceEvent, ScanOutcome, SessionListRow } from "@/types/domain/attendance";
+import type { AttendanceSession, InsideNow, LiveAttendanceEvent, RecentScan, ScanOutcome, SessionListRow } from "@/types/domain/attendance";
 import type { GymId, IsoDate } from "@/types/primitives";
 import {
   attendanceSessionIdSchema,
@@ -108,6 +108,8 @@ export interface AttendanceService {
   correct(gymId: GymId, input: AttendanceCorrectionInput): Promise<AttendanceSession>;
   listSessions(gymId: GymId, filter: SessionFilter, page: PageRequest): Promise<Page<SessionListRow>>;
   currentlyInside(gymId: GymId): Promise<InsideNow[]>;
+  /** Today's desk activity, newest first: scans (refused ones included) and check-outs. */
+  recentScans(gymId: GymId, limit: number): Promise<RecentScan[]>;
   /** Phase 1A: other tabs of this browser. Phase 1B: Supabase Realtime. */
   subscribeLive(gymId: GymId, onEvent: (event: LiveAttendanceEvent) => void): Unsubscribe;
 }

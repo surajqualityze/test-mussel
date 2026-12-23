@@ -97,7 +97,7 @@ test("signed in, each role is kept out of the other surfaces", async ({ page }) 
 test("the admin screen returns to the page asked for", async ({ page }) => {
   await page.goto("/admin/scanner");
   await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin%2Fscanner$/);
-  await expect(page.getByRole("status").filter({ hasText: "Sign in to continue to Scanner." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Sign in to continue to QR Scanner." })).toBeVisible();
   await fill(page, ACCOUNTS.admin.email, ACCOUNTS.admin.password);
   await expect(page).toHaveURL(/\/admin\/scanner$/);
 });
